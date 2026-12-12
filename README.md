@@ -4,7 +4,7 @@ An interactive drawing of the pathways of neurodegeneration in Parkinson disease
 
 Made for [The Dawson Lab](https://www.thedawsonlab.org) at Johns Hopkins. Research The Dawson Lab · Drawing Gil Chen · Code Claude.
 
-**Live:** not published yet. The box texts are a draft under the lab's name and wait for the lab's approval.
+**Live:** [gil336699.github.io/pathway-explorer](https://gil336699.github.io/pathway-explorer/), for review. The box texts are a draft under the lab's name, marked on the sheet, until the lab approves them; the explorer goes on the lab's site after that.
 
 ## Run
 
@@ -71,7 +71,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 1. Hover a box: its note shows beside it.
 2. Click it, or find it by name, full name, or a lab paper's PMID or author.
 3. Read the detail sheet. Drag the molecule to turn it; Pause stops it.
-4. Follow the links in the sheet ("Leads to", "Blocked by", "Loops back to") to walk the pathway.
+4. Follow the links in the sheet ("Leads to", "Treated by", "Loops back to") to walk the pathway.
 5. Print or save a PDF: page 1 is the sheet with its title block, page 2 the detail of the chosen box.
 
 ## Feature reference
@@ -121,7 +121,7 @@ Tab reaches the drawing once, on the chosen box or the first box of the flow.
 - **Text in, drawing out.** The pathway is a short text (`src/data/m124.ts`): one line per box or arrow, `A -> B` leads to, `A -| B` blocks, `[loop]` for an arrow that runs back. `src/graph/parse.ts` reads it.
 - **Layout** (`src/graph/layout.ts`) is a port of the Flow Graph applet's engine: layers along the flow, fewer crossings by reordering, then lines routed as smooth curves around the boxes. Treatments that block one step fold into a red table on that step. The engine takes a text-measuring function, so tests run without a browser and give the same layout every time.
 - **The drawing** (`src/view/drawingView.ts`) is plain TypeScript writing SVG; React draws only the panels around it.
-- **Molecules** come straight from the RCSB PDB as mmCIF when a box is chosen, and are drawn by Molecule Studio's engine (WebGL 2): Goodsell-style flat colour, outlines and shadows. One drawing surface serves every box.
+- **Molecules** come straight from the RCSB PDB as mmCIF when a box is chosen, and are drawn by Molecule Studio's engine (WebGL 2) in its Molecule of the Month style: Illustrate's graded black outlines, flat Goodsell colours and soft crevice shadows. **Atoms** draws every atom as a ball; **Smooth surface** draws Molecule Studio's smooth (Gaussian) surface, built in a worker the first time (0.1 to 5 s for these 22 structures; the slowest are the NLRP3 decamer and mTORC1) while the atoms stay on screen. The choice is kept from box to box. A structure in more than one colour gets a colour key under it, made by Molecule Studio's legend code: one row per protein, a swatch per chain. One drawing surface serves every box.
 - **Honest limits.** The drawing follows the figure as drawn, including arrows a reader might question (see Known limits). Loop arrows are left out of a traced path so a path doesn't spread round a cycle; the detail sheet names where they go instead.
 
 ## Known limits
@@ -135,7 +135,8 @@ Measured on an M1 Max in Chrome, 12 Dec 2026.
 | Molecule ready after choosing a box | 0.2–1.9 s (first load of an entry; 5 ms when already loaded) |
 | Turning | 60 frames per second |
 | Drawing surfaces after 13 proteins | 1 |
-| Download | 113 KB (gzip) for the explorer; 146 KB more for the molecule engine, loaded when a box has a structure |
+| Download | 113 KB (gzip) for the explorer; 149 KB more for the molecule engine, loaded when a box has a structure, and 11 KB for the surface builder, loaded the first time a smooth surface is asked for |
+| Smooth surface, first time for a protein | 0.1–4.8 s across the 22 structures (NLRP3's decamer and mTORC1 take longest); the atoms stay on screen meanwhile, and the last 4 surfaces are kept |
 | Print | 1 page (sheet), or 2 with a chosen box, on Letter and A4 |
 
 - The molecule needs WebGL 2 with float render targets; without it the sheet says so and links to rcsb.org.
@@ -158,7 +159,7 @@ npm run preview    # serve dist/
 | --- | --- |
 | `src/graph/` | Parser, layout engine, text measuring (plain TypeScript, tested) |
 | `src/view/` | The SVG drawing and its pointer and keyboard handling; flow facts |
-| `src/molecule/` | The turntable controller and the chain lookup over Molecule Studio's engine |
+| `src/molecule/` | The turntable controller, the chain lookup, what of an entry to draw (`load.ts`) and the colour key (`legend.ts`), over Molecule Studio's engine |
 | `src/data/` | Sheet M-124 and its box content (`m124.content.json`) |
 | `src/lib/` | Search, address state, embedding |
 | `src/components/` | Toolbar search, hover note, detail sheet, turntable, title block, help, tooltips |
