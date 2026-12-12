@@ -130,7 +130,7 @@ Measured on an M1 Max in Chrome, 12 Dec 2026.
 
 | What | Measured |
 | --- | --- |
-| Layout of M-124 (50 boxes, 19 treatments, 66 arrows) | 2.3–2.9 ms (best and median of 12, headless Chrome) |
+| Layout of M-124 (50 boxes, 19 treatments, 67 arrows) | 2.8–3.4 ms (best and median of 12, headless Chrome) |
 | Crossings in M-124 | 14, in either flow |
 | Molecule ready after choosing a box | 0.2–1.9 s (first load of an entry; 5 ms when already loaded) |
 | Turning | 60 frames per second |

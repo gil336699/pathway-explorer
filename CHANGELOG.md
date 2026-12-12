@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 2026-12-12
+
+- The microglia route now runs in the order of the lab's 2024 preprint, at Gil's call: pathologic α-synuclein binds NOD2, NOD2 recruits RIPK2, RIPK2 switches the microglia on, and activated microglia release TNF-α, IL-1α and C1q. In 0.2.0 NOD2 and RIPK2 came after microglia activation, as the diagram draws them, so the NOD2 text and the drawing disagreed.
+- The microglia activation, pathologic α-synuclein and TNF-α, IL-1α, C1q texts follow the new order.
+- 67 arrows; 12 crossings in either flow, down from 14.
+
 ## 0.2.0 2026-12-12
 
 The pathway now follows Gil Chen's updated diagram, "Pathways of neurodegeneration in Parkinson's disease and therapeutics".

@@ -215,13 +215,14 @@
       "kind": "protein",
       "fullName": "Pathologic α-synuclein",
       "note": "Misfolded α-syn that seeds more pathology and spreads between cells",
-      "description": "The misfolded, aggregated α-synuclein that makes up Lewy pathology, most of it phosphorylated at Ser129. It acts as a seed, templating more aggregation in the cells it reaches, and moves on through Lag3; injected into the mouse gut or brain it spreads along connected pathways and kills dopamine neurons.",
+      "description": "The misfolded, aggregated α-synuclein of Lewy pathology, mostly phosphorylated at Ser129. It seeds more aggregation in the cells it reaches, passes on through Lag3 and, in the lab's 2024 preprint, binds microglial NOD2; injected into the mouse gut or brain it spreads along connected pathways and kills dopamine neurons.",
       "sources": [
         "39609631",
         "33177086",
         "31255487",
         "27708076",
-        "15944382"
+        "15944382",
+        "doi:10.1101/2024.02.19.580982"
       ],
       "pdb": {
         "id": "8A9L",
@@ -331,7 +332,7 @@
       "kind": "process",
       "fullName": null,
       "note": "Brain immune cells switch to an inflammatory state",
-      "description": "Microglia, the brain's resident immune cells, take up α-synuclein aggregates through receptors including Lag3 and become inflammatory. Here that state runs on through NOD2 and RIPK2 to the release of TNF-α, IL-1α and C1q; α-synuclein aggregates also set off STING and NLRP3 signaling in them.",
+      "description": "Microglia, the brain's resident immune cells, take up α-synuclein aggregates through receptors including Lag3 and become inflammatory; in the lab's 2024 preprint, pathologic α-synuclein switches them on through NOD2 and RIPK2. Activated, they release TNF-α, IL-1α and C1q, and aggregates also set off their STING and NLRP3 signaling.",
       "sources": [
         "28099414",
         "29892066",
@@ -404,7 +405,7 @@
       "kind": "protein",
       "fullName": "Tumor necrosis factor α, interleukin-1α and complement component 1q",
       "note": "Microglial signals that together make astrocytes neurotoxic",
-      "description": "Three signals secreted by activated microglia, raised here by NOD2 and RIPK2 signaling. Together they are necessary and sufficient to turn astrocytes into a neurotoxic reactive state (called A1); α-synuclein fibrils raise them in mice, and the GLP-1 receptor agonist NLY01 blocks this.",
+      "description": "Three signals secreted by microglia once NOD2 and RIPK2 signaling has switched them on. Together they are necessary and sufficient to turn astrocytes into a neurotoxic reactive state (called A1); α-synuclein fibrils raise them in mice, and the GLP-1 receptor agonist NLY01 blocks this.",
       "sources": [
         "28099414",
         "29892066",
