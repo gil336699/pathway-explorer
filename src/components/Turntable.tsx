@@ -33,6 +33,10 @@ function engine(): Engine | null {
 
 export default function Turntable({ pdb }: Props) {
   const wrap = useRef<HTMLDivElement>(null)
+  // the shared engine may still hold the last box's protein: only turn it once it holds this one
+  const mine = pdb.id + ':' + pdb.uniprot
+  const isMine = () => shownId === mine
+  const [attempt, setAttempt] = useState(0)
   // remounted for each protein (keyed by its id), so it always starts out loading
   const [status, setStatus] = useState<Status>(() => (engine() ? 'loading' : 'nogl'))
   const [msg, setMsg] = useState(() => sharedError)
@@ -55,13 +59,13 @@ export default function Turntable({ pdb }: Props) {
     size()
     const io = new IntersectionObserver(([en]) => {
       visible.current = en.isIntersecting
-      if (en.isIntersecting && playingRef.current && shownId) e.start()
+      if (en.isIntersecting && playingRef.current && isMine()) e.start()
       else if (e.running) e.stop()
     })
     io.observe(box)
     // print the frame on screen, drawn at full quality and holding still
     const before = () => { if (e.running) e.stop() }
-    const after = () => { if (playingRef.current && visible.current && shownId) e.start() }
+    const after = () => { if (playingRef.current && visible.current && isMine()) e.start() }
     window.addEventListener('beforeprint', before)
     window.addEventListener('afterprint', after)
     return () => {
@@ -72,6 +76,8 @@ export default function Turntable({ pdb }: Props) {
       e.stop()
       e.canvas.remove()
     }
+    // isMine reads a module variable and this component's fixed key: nothing to re-run for
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // a new protein
@@ -79,16 +85,15 @@ export default function Turntable({ pdb }: Props) {
     const e = engine()
     if (!e) return
     let live = true
-    const key = pdb.id + ':' + pdb.uniprot
     const box = wrap.current
-    e.stop()
+    if (e.running) e.stop()
     fetchCif(pdb.id)
       .then((text) => {
         if (!live) return
-        if (shownId !== key) {
+        if (shownId !== mine) {
           const l = load(text, pdb.id, pdb.uniprot)
           e.setMolecule(l)
-          shownId = key
+          shownId = mine
         }
         setStatus('ready')
         box?.setAttribute('data-ready', '1')
@@ -104,7 +109,12 @@ export default function Turntable({ pdb }: Props) {
       live = false
       box?.removeAttribute('data-ready')
     }
-  }, [pdb.id, pdb.uniprot])
+  }, [pdb.id, pdb.uniprot, mine, attempt])
+
+  const retry = () => {
+    setStatus('loading')
+    setAttempt((n) => n + 1)
+  }
 
   const toggle = () => {
     const next = !playing
@@ -161,12 +171,15 @@ export default function Turntable({ pdb }: Props) {
         {status === 'loading' && <span className="mat-msg">Loading {pdb.id} from the RCSB PDB…</span>}
         {status === 'error' && <span className="mat-msg">Couldn’t load {pdb.id}. {msg}</span>}
         {status === 'nogl' && <span className="mat-msg">This browser can’t draw the molecule live. See it at rcsb.org.</span>}
-        {status === 'ready' && <span className="mat-cap">protein only: no ligands, partners or water</span>}
       </div>
       <div className="mat-ctl">
-        <button type="button" className="btn" onClick={toggle} disabled={status !== 'ready'} aria-pressed={!playing} data-tip={playing ? 'Stop the turning' : 'Turn the molecule slowly'}>
-          {playing ? 'Pause' : 'Turn'}
-        </button>
+        {status === 'error' ? (
+          <button type="button" className="btn" onClick={retry} data-tip={`Ask the RCSB PDB for ${pdb.id} again`}>Try again</button>
+        ) : (
+          <button type="button" className="btn" onClick={toggle} disabled={status !== 'ready'} data-tip={playing ? 'Stop the turning' : 'Turn the molecule slowly'}>
+            {playing ? 'Pause' : 'Turn'}
+          </button>
+        )}
         <span className="hint">Drag to turn it by hand</span>
       </div>
     </div>

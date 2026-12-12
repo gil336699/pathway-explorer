@@ -38,7 +38,8 @@ function words(s: string): string[][] {
   return s.split(/[\s,/+()-]+/).filter(Boolean).map((w) => keys(w))
 }
 
-export function search(query: string, items: Findable[], content: Content, limit = 8): Hit[] {
+/** every match, best first (the list shows the first few and says how many more) */
+export function search(query: string, items: Findable[], content: Content): Hit[] {
   const q = query.trim()
   if (!q) return []
   const [qa, qb] = keys(q)
@@ -62,6 +63,8 @@ export function search(query: string, items: Findable[], content: Content, limit
       const [fa, fb] = keys(c.fullName)
       if (qa.length >= 3 && (fa.includes(qa) || fb.includes(qb))) add(it, 4, c.fullName)
     }
+    // a word from what the box does ("parthanatos", "dopamine"), whole words of 4 letters or more
+    if (qa.length >= 4 && !pmid && words(c.note + ' ' + c.description).some(([a]) => a.startsWith(qa))) add(it, 7, 'in its description')
     for (const id of c.papers) {
       const p = content.papers[String(id)]
       if (!p) continue
@@ -80,5 +83,5 @@ export function search(query: string, items: Findable[], content: Content, limit
       for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]
       return x.label.localeCompare(y.label) || (x.where ?? '').localeCompare(y.where ?? '')
     })
-    .slice(0, limit)
+
 }

@@ -524,8 +524,8 @@
     "TSC2": {
       "kind": "protein",
       "fullName": "Tuberin (tuberous sclerosis complex 2)",
-      "note": "Brake on mTORC1; lowered here, so mTORC1 runs unchecked",
-      "description": "The catalytic part of the TSC complex, a GTPase-activating protein that keeps Rheb, and thus mTORC1, switched off. With TSC2 lowered by pathologic α-synuclein, mTORC1 is overactive; extra TSC2 rescued α-synuclein flies.",
+      "note": "Brake on mTORC1; α-syn binds it and weakens the brake",
+      "description": "The catalytic part of the TSC complex, a GTPase-activating protein that keeps Rheb, and thus mTORC1, switched off. Pathologic α-synuclein binds TSC2 and destabilizes the TSC1–TSC2 complex, so the brake weakens and mTORC1 runs unchecked; extra TSC2 rescued α-synuclein flies.",
       "sources": [
         "38019930"
       ],
@@ -896,11 +896,12 @@
       "kind": "drug",
       "fullName": null,
       "note": "Antibodies or vaccines against misfolded α-syn",
-      "description": "Antibodies or vaccines aimed at misfolded α-synuclein outside cells, to clear it and stop its spread. In 2022 phase 2 trials, the antibodies prasinezumab and cinpanemab did not clearly slow early PD.",
+      "description": "Antibodies or vaccines aimed at misfolded α-synuclein outside cells, to clear it and stop its spread. Prasinezumab and cinpanemab did not clearly slow early PD in 2022 phase 2 trials; in the larger PADOVA trial (2026), prasinezumab again missed its primary endpoint, and phase 3 is under way.",
       "sources": [
         "35921451",
         "35921450",
-        "39849529"
+        "39849529",
+        "42208564"
       ],
       "pdb": null,
       "papers": [
@@ -927,7 +928,7 @@
       "kind": "drug",
       "fullName": null,
       "note": "Block the receptor that takes up α-syn fibrils",
-      "description": "Antibodies or other agents that block Lag3 so neurons take up less fibrillar α-synuclein. In mice, an anti-Lag3 antibody blocked fibril uptake and neurodegeneration; a Lag3-blocking antibody, relatlimab, is approved for melanoma.",
+      "description": "Antibodies or other agents that block Lag3 so neurons take up less fibrillar α-synuclein. In mice, an anti-Lag3 antibody blocked fibril uptake and neurodegeneration; a Lag3-blocking antibody, relatlimab, is approved for melanoma in a fixed combination with nivolumab.",
       "sources": [
         "38821932",
         "27708076",
@@ -977,11 +978,12 @@
       "kind": "drug",
       "fullName": "Glucagon-like peptide-1 receptor agonists",
       "note": "Diabetes drugs tested in PD to calm microglia",
-      "description": "Diabetes and obesity drugs that activate the GLP-1 receptor. NLY01 blocked microglia-driven astrocyte conversion in mice; in trials, lixisenatide modestly slowed motor decline, while exenatide and NLY01 showed no disease-modifying benefit.",
+      "description": "Diabetes and obesity drugs that activate the GLP-1 receptor. NLY01 blocked microglia-driven astrocyte conversion in mice; in trials, lixisenatide modestly slowed motor decline, while NLY01 and exenatide showed no disease-modifying benefit (the exenatide phase 3 report now carries an expression of concern).",
       "sources": [
         "29892066",
         "38598572",
         "39919773",
+        "42330995",
         "38101901"
       ],
       "pdb": null,
@@ -996,9 +998,10 @@
       "kind": "drug",
       "fullName": null,
       "note": "Block the DNA sensor upstream of STING",
-      "description": "Small molecules that stop cGAS from making cGAMP, which would quiet STING-driven interferon signaling. Human cGAS inhibitors work in cells; in PD models the evidence so far comes from removing STING, not from cGAS drugs.",
+      "description": "Small molecules that stop cGAS from making cGAMP, which would quiet STING-driven interferon signaling. Removing microglial cGAS, or giving a cGAS inhibitor, protected mice in the MPTP model of PD; in α-synuclein models the evidence so far comes from removing STING.",
       "sources": [
         "31113940",
+        "36914567",
         "35394877"
       ],
       "pdb": null,
@@ -1022,8 +1025,8 @@
     "mTORC1 inhibitors": {
       "kind": "drug",
       "fullName": null,
-      "note": "Damp overactive mTORC1, as rapamycin does",
-      "description": "Drugs such as rapamycin and its analogues that block mTORC1. In α-synuclein fibril-injected mice and α-synuclein flies, inhibiting mTOR or protein synthesis prevented dopamine neuron loss and movement problems.",
+      "note": "Damp overactive mTORC1; brain-penetrant ones are needed",
+      "description": "Drugs that block mTORC1. In α-synuclein fibril-injected mice and α-synuclein flies, inhibiting mTOR or protein synthesis prevented dopamine neuron loss and movement problems. Rapamycin itself is a poor candidate for PD, as it enters the brain poorly and suppresses the immune system; brain-penetrant mTORC1 inhibitors are what is needed.",
       "sources": [
         "38019930"
       ],
@@ -1058,12 +1061,14 @@
     "c-Abl inhibitors": {
       "kind": "drug",
       "fullName": null,
-      "note": "Kinase blockers such as nilotinib and IkT-148009",
-      "description": "Drugs that block c-Abl, keeping parkin active and limiting α-synuclein phosphorylation. They protected neurons in mouse models, but nilotinib, a cancer drug with poor brain entry, showed no benefit in a 2021 PD trial; brain-penetrant inhibitors are being developed.",
+      "note": "Kinase blockers such as nilotinib and risvodetinib",
+      "description": "Drugs that block c-Abl, keeping parkin active and limiting α-synuclein phosphorylation. They protected neurons in mice, but nilotinib, a cancer drug with poor brain entry, did not help in a 2021 PD trial, and the brain-penetrant vodobatinib and risvodetinib showed no clinical benefit in phase 2 trials (2026).",
       "sources": [
         "24786396",
         "36652533",
-        "33315105"
+        "33315105",
+        "41634026",
+        "41721133"
       ],
       "pdb": null,
       "papers": [
@@ -1078,7 +1083,7 @@
       "kind": "drug",
       "fullName": null,
       "note": "Cancer drugs that block PARP-1 and toxic PAR",
-      "description": "Drugs such as olaparib, approved for some cancers, that block PARP-1 so less toxic PAR forms. In mouse models they prevented α-synuclein- and AIMP2-induced dopamine neuron loss, and they have been proposed for repurposing in PD.",
+      "description": "Drugs that block PARP-1 so less toxic PAR forms; several, such as olaparib, are approved for some cancers. In mouse models, PARP inhibitors such as veliparib prevented α-synuclein- and AIMP2-induced dopamine neuron loss, and they have been proposed for repurposing in PD.",
       "sources": [
         "30385548",
         "23974709",
@@ -1124,7 +1129,7 @@
     "Parkin or PINK1 activators": {
       "kind": "drug",
       "fullName": null,
-      "note": "Switch parkin back on, directly or through PINK1",
+      "note": "Undo the loss of parkin activity, directly or through PINK1",
       "description": "Compounds meant to restore parkin's ubiquitin ligase activity, directly or by activating its upstream kinase PINK1, so substrates such as PARIS, AIMP2 and NLRP3 are cleared again. Candidates are in development; none is approved.",
       "sources": [
         "36378485",
@@ -2098,6 +2103,46 @@
       "year": 1994,
       "doi": "10.1126/science.8080500",
       "dawson": "TM+VL"
+    },
+    "36914567": {
+      "title": "Microglial cGAS drives neuroinflammation in the MPTP mouse models of Parkinson's disease",
+      "authors": "Ma C, Liu Y … Wang B",
+      "journal": "CNS Neurosci Ther",
+      "year": 2023,
+      "doi": "10.1111/cns.14157",
+      "dawson": null
+    },
+    "41634026": {
+      "title": "Evaluation of c-Abl inhibitor vodobatinib in subjects with early Parkinson's disease: a phase 2, randomized, double-blind, placebo-controlled study",
+      "authors": "Sarva H, Pahwa R … Hurko O",
+      "journal": "NPJ Parkinsons Dis",
+      "year": 2026,
+      "doi": "10.1038/s41531-026-01275-1",
+      "dawson": null
+    },
+    "41721133": {
+      "title": "The 201 Trial: a placebo-controlled randomized phase 2 study of safety and tolerance of the c-Abl kinase inhibitor risvodetinib in untreated Parkinson's disease",
+      "authors": "Werner MH, McGarry A … Olanow CW",
+      "journal": "Nat Aging",
+      "year": 2026,
+      "doi": "10.1038/s43587-026-01084-4",
+      "dawson": null
+    },
+    "42330995": {
+      "title": "Expression of Concern: Exenatide once a week versus placebo as a potential disease-modifying treatment for people with Parkinson's disease in the UK: a phase 3, multicentre, double-blind, parallel-group, randomised, placebo-controlled trial",
+      "authors": "The Editors of The Lancet",
+      "journal": "Lancet",
+      "year": 2026,
+      "doi": "10.1016/S0140-6736(26)01241-9",
+      "dawson": null
+    },
+    "42208564": {
+      "title": "Efficacy and safety of intravenous prasinezumab in individuals with early-stage Parkinson's disease on stable symptomatic monotherapy (PADOVA): a phase 2b, multicentre, randomised, double-blind, placebo-controlled study",
+      "authors": "Nikolcheva T, Pagano G … Bonni A",
+      "journal": "Lancet",
+      "year": 2026,
+      "doi": "10.1016/S0140-6736(26)00865-2",
+      "dawson": null
     }
   }
 }

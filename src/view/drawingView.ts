@@ -48,6 +48,9 @@ export class DrawingView {
   private gN: SVGGElement
   private mini: SVGSVGElement
   private miniView: SVGRectElement
+  private miniContent: SVGGElement
+  /** the node rects of the last layout, in drawing units, for placing the overview map */
+  private geoNodes: { n: LNode; x: number; y: number; w: number; h: number }[] = []
   model: Model | null = null
   private graph: Graph | null = null
   private dirMode: DirMode = 'auto'
@@ -92,7 +95,7 @@ export class DrawingView {
     // the overview map: the same drawing again, small, with the part on screen outlined
     this.mini = el('svg', { class: 'minimap', tabindex: -1, 'aria-hidden': 'true' })
     el('rect', { class: 'mini-paper', x: -1e5, y: -1e5, width: 2e5, height: 2e5 }, this.mini)
-    el('use', { href: '#' + id }, this.mini)
+    this.miniContent = el('g', { class: 'mini-content' }, this.mini)
     this.miniView = el('rect', { class: 'mini-view' }, this.mini)
     host.appendChild(this.mini)
     this.bind()
@@ -156,7 +159,8 @@ export class DrawingView {
   }
 
   /** lays the graph out; Auto picks the flow that fits the drawing area at the larger scale, keeping the current
-   * flow unless the other is clearly better, so a window near the balance point doesn't flip back and forth */
+   * flow unless the other is clearly better, so a window near the balance point doesn't flip back and forth. On a
+   * landscape area it starts from the figure's own left-to-right reading unless Down is clearly (20 %) bigger. */
   build(fresh = false) {
     if (!this.graph) return
     let m: Model
@@ -164,18 +168,28 @@ export class DrawingView {
       const a = this.make('LR'), b = this.make('TB')
       const sa = this.fitScale(a), sb = this.fitScale(b)
       const cur = fresh || !this.model ? null : this.dir
-      const bias = cur === 'TB' ? 1 / 1.15 : cur === 'LR' ? 1.15 : 1.05
+      const R = this.room()
+      const bias = cur === 'TB' ? 1 / 1.15 : cur === 'LR' ? 1.15 : R.width > R.height ? 1.2 : 1.05
       m = sb > sa * bias ? b : a
     } else m = this.make(this.dirMode)
     this.spread(m)
+    // a view moved by hand means nothing on a drawing turned the other way
+    const flipped = !!this.model && this.model.TB !== m.TB
     this.model = m
     const R = this.room()
     this.lastSize = { w: R.width, h: R.height }
+    this.svg.setAttribute('aria-label', m.TB
+      ? 'Pathway drawing, flowing down. Arrow keys move between boxes: down follows the flow, up goes back, left and right move across. Enter chooses a box.'
+      : 'Pathway drawing, flowing right. Arrow keys move between boxes: right follows the flow, left goes back, up and down move across. Enter chooses a box.')
+    // the boxes are made afresh: keep keyboard focus on the same box
+    const active = document.activeElement
+    const focusId = active && this.svg.contains(active) ? active.closest('[data-id]')?.getAttribute('data-id') : null
     this.makeDom()
     this.render()
     this.applyTrace()
-    if (fresh || this.autoView) this.home()
+    if (fresh || this.autoView || flipped) this.home()
     else this.setView()
+    if (focusId) this.focusBox(focusId)
     this.cb.onChange?.()
   }
 
@@ -282,6 +296,8 @@ export class DrawingView {
       d.mk.setAttribute('points', q.mark.pts)
     })
     this.bounds = geo.bounds
+    this.geoNodes = geo.nodes.map((q) => ({ n: q.n, x: q.x, y: q.y, w: q.w, h: q.h }))
+    this.refreshMini()
     const b = geo.bounds, p = 8
     this.mini.setAttribute('viewBox', `${b.x - p} ${b.y - p} ${b.w + 2 * p} ${b.h + 2 * p}`)
     const mw = Math.min(200, Math.max(120, 140 * Math.sqrt(b.w / b.h)))
@@ -299,13 +315,34 @@ export class DrawingView {
     const R = this.room(), b = this.bounds
     const x0 = -this.tx / this.k, y0 = -this.ty / this.k, w = R.width / this.k, h = R.height / this.k
     const all = x0 <= b.x + 2 && y0 <= b.y + 2 && x0 + w >= b.x + b.w - 2 && y0 + h >= b.y + b.h - 2
-    this.mini.classList.toggle('show', !all && R.width >= 420)
+    const show = !all && R.width >= 420
+    this.mini.classList.toggle('show', show)
+    if (show) this.placeMini(R)
     this.miniView.setAttribute('x', x0.toFixed(1))
     this.miniView.setAttribute('y', y0.toFixed(1))
     this.miniView.setAttribute('width', w.toFixed(1))
     this.miniView.setAttribute('height', h.toFixed(1))
     if (this.hoverId) this.emitHover(this.hoverId, null)
     this.cb.onChange?.()
+  }
+
+  /** puts the overview map in the bottom corner that covers less of what matters: the traced path if there is one,
+   * else any box */
+  private placeMini(R: { width: number; height: number }) {
+    const mw = parseFloat(this.mini.style.width) || 160, mh = parseFloat(this.mini.style.height) || 100
+    const tr = this.trace
+    const want = tr ? this.geoNodes.filter((q) => q.n === tr.node || tr.up.has(q.n) || tr.down.has(q.n)) : this.geoNodes
+    const cover = (left: boolean) => {
+      const x0 = left ? 10 : R.width - 10 - mw, x1 = x0 + mw, y0 = R.height - 10 - mh, y1 = R.height - 10
+      let n = 0
+      for (const q of want) {
+        const sx = this.tx + q.x * this.k, sy = this.ty + q.y * this.k, hw = (q.w * this.k) / 2, hh = (q.h * this.k) / 2
+        if (sx + hw > x0 && sx - hw < x1 && sy + hh > y0 && sy - hh < y1) n += tr && q.n === tr.node ? 10 : 1
+      }
+      return n
+    }
+    const r = cover(false)
+    this.mini.classList.toggle('left', r > 0 && cover(true) < r)
   }
 
   /** the scale at which the whole drawing fits */
@@ -329,11 +366,10 @@ export class DrawingView {
   home() {
     const b = this.bounds, R = this.room()
     const fk = this.fitK()
-    if (fk >= READABLE * 0.94 || R.width < 420) {
+    if (fk >= READABLE * 0.94) {
       this.k = fk
       this.tx = R.width / 2 - (b.x + b.w / 2) * this.k
-      // a phone keeps the drawing at the top, so the spare room is under it, where the detail sheet's head sits
-      this.ty = R.width < 420 ? PAD - b.y * this.k : R.height / 2 - (b.y + b.h / 2) * this.k
+      this.ty = R.height / 2 - (b.y + b.h / 2) * this.k
     } else if (this.sel && this.revealPath(true)) {
       return
     } else {
@@ -372,12 +408,13 @@ export class DrawingView {
     this.tx = x - (x - this.tx) * f
     this.ty = y - (y - this.ty) * f
     this.k = k
+    this.clamp()
     this.autoView = false
     this.setView()
   }
 
   /** frames the chosen box's traced path if it reads at that size, else centres the box at a readable zoom */
-  revealPath(quiet = false): boolean {
+  revealPath(frame = false): boolean {
     const m = this.model, tr = this.trace
     if (!m || !tr) return false
     const ids = new Set<LNode>([tr.node, ...tr.up, ...tr.down])
@@ -393,7 +430,7 @@ export class DrawingView {
     const R = this.room()
     const kPath = Math.min((R.width - 2 * PAD) / (x1 - x0), (R.height - 2 * PAD) / (y1 - y0), 1.4)
     const fk = this.fitK()
-    if (fk >= READABLE * 0.94) {
+    if (fk >= READABLE * 0.94 && !frame) {
       // the whole drawing reads: keep it whole, so the faded rest gives context
       this.k = fk
       this.tx = R.width / 2 - (this.bounds.x + this.bounds.w / 2) * this.k
@@ -409,8 +446,7 @@ export class DrawingView {
     }
     this.clamp()
     this.autoView = true
-    if (!quiet) this.setView()
-    else this.setView()
+    this.setView()
     return true
   }
 
@@ -455,6 +491,18 @@ export class DrawingView {
     const lit = (d: EdgeDom) => !d.g.classList.contains('dim')
     for (const d of tr ? this.z.filter((d) => !lit(d)).concat(this.z.filter(lit)) : this.z) this.gE.appendChild(d.g)
     this.svg.classList.toggle('tracing', !!tr)
+    this.refreshMini()
+  }
+
+  /** the overview map's copy of the drawing: lines and boxes only, with nothing focusable or named in it */
+  private refreshMini() {
+    const c = this.content.cloneNode(true) as SVGGElement
+    c.removeAttribute('id')
+    for (const t of c.querySelectorAll('text, .hit, .halo')) t.remove()
+    for (const e of c.querySelectorAll('[tabindex], [role], [aria-label], [aria-pressed], [data-id]')) {
+      for (const a of ['tabindex', 'role', 'aria-label', 'aria-pressed', 'data-id']) e.removeAttribute(a)
+    }
+    this.miniContent.replaceChildren(...c.childNodes)
   }
 
   /** the element for a box or drug row */
@@ -555,6 +603,7 @@ export class DrawingView {
         if (r && (r.x < 8 || r.y < 8 || r.x + r.w > R.width - 8 || r.y + r.h > R.height - 8)) {
           this.tx += R.width / 2 - (r.x + r.w / 2)
           this.ty += R.height / 2 - (r.y + r.h / 2)
+          this.clamp()
           this.autoView = false
           this.setView()
         }
@@ -599,6 +648,7 @@ export class DrawingView {
       if (g.moved && g.type === 'pan') {
         this.tx = g.tx! + p.x - g.p0!.x
         this.ty = g.ty! + p.y - g.p0!.y
+        this.clamp()
         this.autoView = false
         this.setView()
       }
@@ -623,15 +673,19 @@ export class DrawingView {
           return
         }
         e.preventDefault()
-        this.tx -= e.deltaX
-        this.ty -= e.deltaY
+        const line = e.deltaMode === 1 ? 16 : 1
+        this.tx -= e.deltaX * line
+        this.ty -= e.deltaY * line
+        this.clamp()
         this.autoView = false
         this.setView()
         return
       }
       e.preventDefault()
       const p = this.local(e)
-      this.zoomAt(Math.exp(-e.deltaY * 0.01), p.x, p.y)
+      // a trackpad pinch sends small steps; a wheel notch with ⌘ or Ctrl sends about 100: cap it at 1.4 times
+      const d = Math.max(-34, Math.min(34, e.deltaY * (e.deltaMode === 1 ? 16 : 1)))
+      this.zoomAt(Math.exp(-d * 0.01), p.x, p.y)
     }, { passive: false })
     // the overview map: press or drag to move the view there
     const miniMove = (e: PointerEvent) => {
@@ -642,6 +696,7 @@ export class DrawingView {
       const V = this.room()
       this.tx = V.width / 2 - wx * this.k
       this.ty = V.height / 2 - wy * this.k
+      this.clamp()
       this.autoView = false
       this.setView()
     }
@@ -658,6 +713,12 @@ export class DrawingView {
 
   /** sizes the drawing to its own bounds for printing; returns a function that puts the screen view back */
   preparePrint(): () => void {
+    // landscape paper: a downward flow is laid out to the right for printing, and put back after
+    const flowBack = this.dir === 'TB' ? this.dirMode : null
+    if (flowBack) {
+      this.dirMode = 'LR'
+      this.build()
+    }
     const b = this.bounds, pad = 10
     const prev = this.world.getAttribute('transform') ?? ''
     this.world.setAttribute('transform', '')
@@ -669,7 +730,10 @@ export class DrawingView {
       this.svg.removeAttribute('viewBox')
       this.svg.removeAttribute('preserveAspectRatio')
       this.world.setAttribute('transform', prev)
-      this.setView()
+      if (flowBack) {
+        this.dirMode = flowBack
+        this.build()
+      } else this.setView()
     }
   }
 }

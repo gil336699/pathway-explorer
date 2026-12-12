@@ -52,7 +52,7 @@ Check the page logged out as well: logged in, Squarespace shows the site on its 
 
 | Part | What it holds |
 | --- | --- |
-| Toolbar | Find, Flow (Auto, Right, Down), View (Fit, −, +), Path (Focus, Clear), Blueprint, Print or save PDF, Help |
+| Toolbar | Find, Flow (Auto, Right, Down), View (Fit, −, +), Path (Frame, Clear), Blueprint, Print or save PDF, Help |
 | Drawing | The pathway, with an overview map while part of it is off screen |
 | Detail sheet | The chosen box: name, full name, description, its place in the flow, structure, lab papers |
 | Title block | Title, sheet number, key, what is selected, credits, source, version, draft flag |
@@ -80,14 +80,14 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 | --- | --- |
 | Tracing | What leads to the chosen box and what follows it stay in ink and are drawn heavier; the rest fades to fixed grey that still reads (4.5:1) |
 | Treatments | Each red table sits on the step its treatments block; choosing a treatment traces its target |
-| Flow | Auto picks right or down, whichever draws larger in the window, and keeps the current flow unless the other is clearly better |
+| Flow | Auto picks right or down, whichever draws larger in the window, and keeps the current flow unless the other is clearly better. On a landscape window it starts with the figure's own left-to-right reading unless down draws at least 20 % larger. A flip re-frames the drawing |
 | Opening view | The whole drawing if its lettering reads; otherwise readable size, starting where the flow starts |
 | Overview map | Shows while part of the drawing is off screen; press or drag on it to move there |
-| Structure | The box's own protein only, from the entry's first biological assembly: no ligands, ions, water or partner proteins |
+| Structure | The box's own protein only, from the entry's first biological assembly: no ligands, ions, water or partner proteins. If the RCSB PDB can't be reached, the sheet says so and offers Try again |
 | Lab papers | Up to 5, newest first, each with PubMed and DOI links; only papers with Ted M. or Valina L. Dawson as an author |
-| Address | The chosen box, flow and theme live in the address (`#sel=MIF&flow=TB`), so a link opens the same view |
+| Address | The chosen box, flow and theme live in the address (`#sel=MIF&flow=TB`), so a link opens the same view; editing the address in an open tab moves the view too |
 | Blueprint | White lines on blueprint blue; the molecule keeps its white mat |
-| Print | Landscape, 10 mm margins, sized to fit both US Letter and A4; nothing fades on paper |
+| Print | Landscape, 10 mm margins, sized to fit both US Letter and A4; a traced path prints as on screen, in ink with the rest in grey |
 
 ## Controls
 
@@ -96,7 +96,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 | Find a protein or step | Finds boxes by name (α, alpha or a all work), full name, PMID or author |
 | Auto · Right · Down | The direction of the flow |
 | Fit · − · + | The whole drawing; zoom out; zoom in |
-| Focus | Frames the chosen box's path at a readable size |
+| Frame | Frames the chosen box's path at a readable size |
 | Clear | Clears the path |
 | Blueprint | Switches between ink on paper and the blueprint |
 | Print or save PDF | Prints; inside the lab's page it opens the explorer in its own tab to print |
@@ -126,22 +126,23 @@ Tab reaches the drawing once, on the chosen box or the first box of the flow.
 
 ## Known limits
 
-Measured on an M1 Max in Chrome, 11 Dec 2026.
+Measured on an M1 Max in Chrome, 12 Dec 2026.
 
 | What | Measured |
 | --- | --- |
-| Layout of M-124 (44 boxes, 17 treatments, 60 arrows) | 3.0–6.2 ms |
-| Crossings in M-124 | 14, in either flow |
+| Layout of M-124 (44 boxes, 17 treatments, 60 arrows) | 4.9–6.5 ms (best and median of 12) |
+| Crossings in M-124 | 11, in either flow (the three arrows into α-synuclein are drawn as loops, as the figure has nothing leaving it) |
 | Molecule ready after choosing a box | 0.2–1.9 s (first load of an entry; 5 ms when already loaded) |
 | Turning | 60 frames per second |
 | Drawing surfaces after 13 proteins | 1 |
-| Download | 112 KB (gzip) for the explorer; 146 KB more for the molecule engine, loaded when a box has a structure |
+| Download | 113 KB (gzip) for the explorer; 146 KB more for the molecule engine, loaded when a box has a structure |
 | Print | 1 page (sheet), or 2 with a chosen box, on Letter and A4 |
 
 - The molecule needs WebGL 2 with float render targets; without it the sheet says so and links to rcsb.org.
 - Printing a live molecule is checked in Chrome only. Safari fires `beforeprint` only in the outer page, so print from inside the lab's page opens a new tab.
 - Not yet checked on real phones and tablets, in Safari or in Firefox.
 - Arrows a content reviewer flagged as questionable, kept because the figure draws them: α-synuclein aggregation → α-synuclein, mitochondrial dysfunction → AIMP2, and the immune system activation box has no outgoing arrow.
+- If the molecule engine's file fails to load (a dropped connection, or a tab left open across an update), the sheet asks for a reload; the rest of the explorer keeps working.
 
 ## Development
 

@@ -25,7 +25,9 @@ export default function Tooltips() {
       cur = null
       setTip(null)
     }
-    const over = (e: Event) => {
+    const over = (e: PointerEvent) => {
+      // touch and pen taps fire pointerover too, and nothing would ever hide the tip again
+      if (e.pointerType !== 'mouse') return
       const el = (e.target as Element | null)?.closest?.('[data-tip]')
       if (el && el !== cur) show(el, 450)
       else if (!el && cur) hide()
@@ -35,7 +37,7 @@ export default function Tooltips() {
       if (el && (e.target as Element).matches(':focus-visible')) show(el, 0)
       else hide()
     }
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') hide() }
+    const key = () => hide()
     document.addEventListener('pointerover', over)
     document.addEventListener('pointerdown', hide)
     document.addEventListener('focusin', focus)

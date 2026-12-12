@@ -6,7 +6,11 @@ import type { LNode, Model, Trace } from '../graph/layout'
 import { boxContent, doiUrl, papersFor, pubmedUrl, rcsbUrl } from '../data/content'
 import { kindName } from '../view/drawingView'
 import { flowFacts, regArrow } from '../view/facts'
+import ErrorBoundary from './ErrorBoundary'
 
+// its own chunk (three.js and the engine). If the chunk fails to load (a dropped connection, or a tab left open
+// across a deploy, so its old file name is gone), only a reload helps: Chrome remembers a failed import and fails
+// it again, and after a deploy the file isn't there to fetch. The address keeps the chosen box.
 const Turntable = lazy(() => import('./Turntable'))
 
 interface Props {
@@ -85,17 +89,30 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
               <div>
                 <dt>Path</dt>
                 <dd>
-                  {f.up} {f.up === 1 ? 'box leads' : 'boxes lead'} to it · {f.down} {f.down === 1 ? 'follows' : 'follow'}
+                  {f.up} {f.up === 1 ? 'box leads' : 'boxes lead'} to it, {f.down} {f.down === 1 ? 'follows' : 'follow'}
                 </dd>
               </div>
-              {f.ends.length > 0 && (
+              {f.from.length > 0 && (
+                <div>
+                  <dt>Comes from</dt>
+                  <dd>
+                    {f.from.map((e, i) => (
+                      <span key={e.id}>
+                        {i > 0 && ', '}
+                        <button type="button" className="btn link" onClick={() => onJump(e.id)}>{regArrow(e)}{e.label}</button>
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              )}
+              {f.next.length > 0 && (
                 <div>
                   <dt>Leads to</dt>
                   <dd>
-                    {f.ends.map((e, i) => (
+                    {f.next.map((e, i) => (
                       <span key={e.id}>
                         {i > 0 && ', '}
-                        <button type="button" className="btn link" onClick={() => onJump(e.id)}>{e.label}</button>
+                        <button type="button" className="btn link" onClick={() => onJump(e.id)}>{regArrow(e)}{e.label}</button>
                       </span>
                     ))}
                   </dd>
@@ -139,10 +156,20 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
                 {' · '}{c.pdb.method}{c.pdb.resolution ? ` ${c.pdb.resolution} Å` : ''}
               </span>
             </div>
-            <Suspense fallback={<div className="turntable"><div className="mat"><span className="mat-msg">Loading the drawing engine…</span></div></div>}>
-              <Turntable key={c.pdb.id} pdb={c.pdb} />
-            </Suspense>
-            <p className="mol-cap">{c.pdb.chains.replace(/^./, (x) => x.toUpperCase())}.</p>
+            <ErrorBoundary
+              key={c.pdb.id}
+              fallback={() => (
+                <div className="turntable">
+                  <div className="mat"><span className="mat-msg">Couldn’t start the molecule viewer. Check the connection, then reload.</span></div>
+                  <div className="mat-ctl"><button type="button" className="btn" onClick={() => location.reload()} data-tip="Reload the page; the chosen box stays chosen">Reload</button></div>
+                </div>
+              )}
+            >
+              <Suspense fallback={<div className="turntable"><div className="mat"><span className="mat-msg">Loading the drawing engine…</span></div></div>}>
+                <Turntable key={c.pdb.id} pdb={c.pdb} />
+              </Suspense>
+            </ErrorBoundary>
+            <p className="mol-cap">{c.pdb.chains.replace(/^./, (x) => x.toUpperCase())}. Protein only: no ligands, partners or water.</p>
           </div>
         )}
         <div className="sec">
@@ -162,7 +189,7 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
                     </span>
                     <span className="links">
                       <a href={pubmedUrl(p.pmid)} target="_blank" rel="noreferrer">PubMed {p.pmid}</a>
-                      {p.doi && <a href={doiUrl(p.doi)} target="_blank" rel="noreferrer">DOI</a>}
+                      {p.doi && <a href={doiUrl(p.doi)} target="_blank" rel="noreferrer">DOI<span className="print-only"> {p.doi}</span></a>}
                       {p.labPost && <a href={p.labPost} target="_blank" rel="noreferrer">Lab post</a>}
                     </span>
                   </span>

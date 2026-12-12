@@ -18,7 +18,10 @@ const Search = forwardRef<SearchHandle, Props>(function Search({ items, onPick }
   const input = useRef<HTMLInputElement>(null)
   const listId = useId()
   useImperativeHandle(ref, () => ({ focus: () => input.current?.focus() }))
-  const hits = useMemo(() => search(q, items, CONTENT), [q, items])
+  const all = useMemo(() => search(q, items, CONTENT), [q, items])
+  const SHOW = 12
+  const hits = all.slice(0, SHOW)
+  const more = all.length - hits.length
   const pick = (i: number) => {
     const h = hits[i]
     if (!h) return
@@ -57,7 +60,7 @@ const Search = forwardRef<SearchHandle, Props>(function Search({ items, onPick }
         aria-controls={listId}
         aria-activedescendant={showList && hits[act] ? `${listId}-${act}` : undefined}
         aria-autocomplete="list"
-        placeholder="Find a protein or step"
+        placeholder="Find a protein, step or paper"
         value={q}
         onChange={(e) => {
           setQ(e.target.value)
@@ -67,8 +70,6 @@ const Search = forwardRef<SearchHandle, Props>(function Search({ items, onPick }
         onFocus={() => setOpen(true)}
         onBlur={() => window.setTimeout(() => setOpen(false), 120)}
         onKeyDown={key}
-        data-tip="Find a box by name, full name, or a lab paper’s PMID or author"
-        data-key="/"
       />
       {showList && (
         <ul className="hits" id={listId} role="listbox" aria-label="Matching boxes">
@@ -91,7 +92,15 @@ const Search = forwardRef<SearchHandle, Props>(function Search({ items, onPick }
                 {h.where && <span className="hw"> {h.where}</span>}
                 {h.why && <span className="hy">{h.why}</span>}
               </li>
-            ))
+            )).concat(
+              more > 0
+                ? [
+                    <li key="more" className="none" role="option" aria-selected={false} aria-disabled="true">
+                      {more} more: type more to narrow the list
+                    </li>,
+                  ]
+                : [],
+            )
           ) : (
             <li className="none" role="option" aria-selected={false} aria-disabled="true">
               No box matches “{q.trim()}”

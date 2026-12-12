@@ -17,7 +17,7 @@ import type { EdgeType, Graph, Kind, SourceNode } from './parse'
 
 export const S = {
   name: 13, mono: 12.5, drug: 12, sub: 11, lh: 16, subLh: 14, padX: 8, padY: 5,
-  wrapText: 108, wrapBox: 130, wrapDrug: 104,
+  wrapText: 108, wrapBox: 150, wrapDrug: 132,
   annGap: 14, // node to its drug table
   layerGap: 44, layerGapMax: 120,
   gapNode: 18, gapNodeTB: 26, gapDummy: 12, gapDD: 8,

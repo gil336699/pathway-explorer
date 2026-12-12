@@ -20,7 +20,7 @@ export default function TitleBlock({ selected }: Props) {
       </div>
       <div className="tb-key">
         <span className="k">Key</span>
-        <svg viewBox="0 0 300 34" width="300" height="34" role="img" aria-label="Key: a line with an arrowhead leads to; a dashed line loops back; a red line with a bar blocks; ↑ raised, ↓ lowered; red tables list treatments">
+        <svg viewBox="0 0 300 36" width="300" height="36" role="img" aria-label="Key: a line with an arrowhead leads to; a dashed line loops back; a red line with a bar blocks; ↑ raised, ↓ lowered; red tables list treatments">
           <g className="key-ink">
             <path d="M2 8H18" />
             <polygon points="23,8 16,5 16,11" className="fill" />
@@ -35,8 +35,9 @@ export default function TitleBlock({ selected }: Props) {
             <text x="28" y="12">leads to</text>
             <text x="126" y="12">loops back</text>
             <text x="224" y="12">blocks</text>
-            <text x="2" y="29">↑ raised  ↓ lowered</text>
-            <text x="126" y="29" className="red">red table: treatments</text>
+            <text x="2" y="31">↑ raised</text>
+            <text x="58" y="31">↓ lowered</text>
+            <text x="126" y="31" className="red">red table: treatments</text>
           </g>
         </svg>
       </div>

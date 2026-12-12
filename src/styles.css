@@ -15,7 +15,8 @@
   /* the faded part of a traced drawing: fixed colours, not opacity, so faded text still reads (4.5:1 on paper) */
   --ghost-ink: #767676;
   --ghost-line: #949494;
-  --ghost-red: color-mix(in srgb, var(--red) 55%, var(--paper));
+  --ghost-red: #bd5249;
+  --ghost-red-text: #bd5249;
 
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -43,6 +44,9 @@
   --red: #ffa597;
   --ghost-ink: #a9c4e6;
   --ghost-line: #8eaedb;
+  /* blueprint red is only 4.7:1 already, so faded red text stays full red and only frames and lines fade */
+  --ghost-red: #d99a93;
+  --ghost-red-text: var(--red);
 }
 
 @media (pointer: coarse) {
@@ -61,7 +65,7 @@ body {
   font: 400 var(--step-0)/1.45 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
-#root { min-height: 100%; }
+#root { min-height: 100%; display: flow-root; }
 a { color: inherit; text-underline-offset: 2px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
@@ -107,7 +111,7 @@ body:has(.app.embedded) { background: transparent; }
 }
 .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 7%, var(--paper)); }
 .btn[aria-pressed='true'], .btn[aria-pressed='true']:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
-.btn:disabled { color: var(--ink-2); border-color: var(--hair); cursor: not-allowed; }
+.btn:disabled, .btn[aria-disabled='true'] { color: var(--ink-2); border-color: var(--hair); cursor: not-allowed; }
 .btn.link {
   min-height: 0; min-width: 0; padding: 0; border: 0; background: none; font-size: inherit; line-height: inherit;
   text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; white-space: normal; text-align: left;
@@ -125,7 +129,7 @@ body:has(.app.embedded) { background: transparent; }
 }
 .grp { display: inline-flex; align-items: center; gap: 6px; }
 .lbl { font-size: var(--step--1); color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; }
-.grow { flex: 1; }
+.grp.end { margin-left: auto; }
 kbd { font-size: 0.85em; border: var(--rule) solid currentColor; padding: 0 4px; margin-left: 6px; }
 
 .search { position: relative; flex: 0 1 260px; min-width: 180px; }
@@ -209,14 +213,15 @@ svg.drawing:focus { outline: none; }
 .n.dim .box { stroke: var(--ghost-line); }
 .n.dim text, .n.dim text.sub { fill: var(--ghost-ink); }
 .n.drug.dim .box { stroke: var(--ghost-red); }
-.n.drug.dim text { fill: var(--ghost-red); }
+.n.drug.dim text { fill: var(--ghost-red-text); }
+.n.text.dim .box { stroke: none; }
 .e.dim .ln { stroke: var(--ghost-line); }
 .e.dim .mk { fill: var(--ghost-line); }
 .e.red.dim .ln { stroke: var(--ghost-red); }
 .e.red.dim .mk { fill: var(--ghost-red); }
 .sc.dim .frame, .sc.dim .rule { stroke: var(--ghost-red); }
 .sc.dim .bar { fill: var(--ghost-red); }
-.sc.dim text, .row.dim text { fill: var(--ghost-red); }
+.sc.dim text, .row.dim text { fill: var(--ghost-red-text); }
 
 /* the overview map, shown while part of the drawing is off screen */
 .minimap {
@@ -224,6 +229,7 @@ svg.drawing:focus { outline: none; }
   background: var(--paper); border: var(--rule) solid var(--line); cursor: pointer; touch-action: none;
 }
 .minimap.show { display: block; }
+.minimap.left { right: auto; left: 10px; }
 .minimap .mini-paper { fill: var(--paper); }
 .minimap .mini-view { fill: color-mix(in srgb, var(--red) 8%, transparent); stroke: var(--red); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .minimap .e .halo { display: none; }
@@ -243,7 +249,7 @@ svg.drawing:focus { outline: none; }
   padding: 6px 10px; background: var(--ink); color: var(--paper); font-size: var(--step--1); pointer-events: none;
 }
 .quick {
-  position: absolute; left: 12px; bottom: 12px; z-index: 4; max-width: calc(100% - 24px);
+  position: absolute; left: 12px; top: 12px; z-index: 4; max-width: calc(100% - 24px);
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 8px 10px; background: var(--paper); border: var(--rule-heavy) solid var(--line); font-size: var(--step--1);
 }
@@ -276,9 +282,9 @@ svg.drawing:focus { outline: none; }
 }
 .turntable .mat:active { cursor: grabbing; }
 .turntable canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.mat-msg, .mat-cap { position: absolute; left: 8px; right: 8px; font: var(--step-note) var(--mono); color: #5c5c5c; pointer-events: none; }
-.mat-msg { top: 50%; transform: translateY(-50%); text-align: center; }
-.mat-cap { bottom: 6px; }
+/* the shared canvas may still hold the last box's protein until this one is in */
+.turntable .mat:not([data-ready]) canvas { visibility: hidden; }
+.mat-msg { position: absolute; left: 8px; right: 8px; top: 50%; transform: translateY(-50%); text-align: center; font: var(--step-note) var(--mono); color: #5c5c5c; pointer-events: none; }
 .mat-ctl { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
 .mol-cap { margin: 6px 0 0; font-size: var(--step--1); color: var(--ink-2); line-height: 1.4; }
 .mat-ctl .hint { font: var(--step--1) var(--mono); color: var(--ink-2); }
@@ -303,6 +309,7 @@ svg.drawing:focus { outline: none; }
 .tblock .k { display: block; font-size: var(--step-note); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
 .tblock b { font-weight: 600; font-size: var(--step-ui); }
 .tb-credit span:not(.k) { display: block; }
+.print-only { display: none; }
 .tb-key svg { display: block; max-width: 100%; height: auto; }
 .key-ink path { stroke: var(--line); fill: none; stroke-width: 1px; }
 .key-ink .fill { fill: var(--line); stroke: none; }
@@ -345,14 +352,20 @@ dialog.help::backdrop { background: color-mix(in srgb, var(--page) 70%, transpar
   .tb-sel { border-left: 0 !important; grid-column: 1 / 3; }
   .tb-credit { grid-column: 3; }
 }
-@media (max-width: 900px) {
+@media (pointer: coarse) {
+  .pubs .links a, .facts a, .sec-head .num a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (max-width: 1180px) {
   .lbl { display: none; }
+}
+@media (max-width: 900px) {
   .bar { gap: 6px 8px; }
 }
 @media (max-width: 719px) {
   /* the page scrolls: the drawing gets most of the screen, the title block follows it */
   .app:not(.embedded) { margin: 0; border: 0; height: auto; grid-template-rows: auto auto auto; }
-  .app:not(.embedded) .work { height: calc(100dvh - 120px); min-height: 420px; }
+  .app:not(.embedded) .work { height: calc(100dvh - var(--bar-h, 120px)); min-height: 420px; }
+  .grp[aria-label='Flow'] { display: none; }
   .bar .long { display: none; }
   .search { flex: 1 1 100%; }
   .work { grid-template-columns: minmax(0, 1fr); position: relative; }
@@ -372,7 +385,7 @@ dialog.help::backdrop { background: color-mix(in srgb, var(--page) 70%, transpar
   }
   .grab-name { font: 600 var(--step-ui) var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .grab-act { font: var(--step--1) var(--mono); text-decoration: underline; }
-  .quick { bottom: 10px; left: 10px; right: 10px; max-width: none; gap: 8px; padding: 6px 8px; }
+  .quick { top: auto; bottom: 10px; left: 10px; right: 10px; max-width: none; gap: 8px; padding: 6px 8px; }
   .quick ol { flex-direction: column; gap: 4px; }
   .has-sel .quick { display: none; }
   .tblock { grid-template-columns: 1fr 1fr; }
@@ -398,7 +411,9 @@ dialog.help::backdrop { background: color-mix(in srgb, var(--page) 70%, transpar
   .e .mk, .sc .bar { fill: CanvasText; }
   .n text, .sc text { fill: CanvasText; }
   .e .halo { stroke: Canvas; }
-  .n.dim text, .e.dim .ln { fill: GrayText; stroke: GrayText; }
+  .n.dim text, .sc.dim text, .row.dim text { fill: GrayText; }
+  .n.dim .box, .e.dim .ln, .sc.dim .frame, .sc.dim .rule { stroke: GrayText; }
+  .e.dim .mk, .sc.dim .bar { fill: GrayText; }
 }
 
 /* ---------- print: the sheet on page 1, the detail on page 2 (US Letter or A4, landscape) ---------- */
@@ -407,7 +422,8 @@ dialog.help::backdrop { background: color-mix(in srgb, var(--page) 70%, transpar
   :root, :root[data-theme='blueprint'] {
     color-scheme: light;
     --page: #fff; --paper: #fff; --ink: #111; --ink-2: #5c5c5c; --line: #111; --hair: #d6d6d6; --red: #b3261e;
-    --ghost-ink: #111; --ghost-line: #111; --ghost-red: #b3261e;
+    /* the trace prints: what's off the path stays faded, as on screen */
+    --ghost-ink: #767676; --ghost-line: #949494; --ghost-red: #bd5249; --ghost-red-text: #bd5249;
   }
   html, body { height: auto; background: #fff; }
   .bar, .note, .hint-toast, .quick, .minimap, .mat-ctl, .skip, .btn.x, .tip, .rule-v, .grab-act, dialog { display: none !important; }
@@ -426,8 +442,13 @@ dialog.help::backdrop { background: color-mix(in srgb, var(--page) 70%, transpar
   .sheet-head, .sheet-title, .full { column-span: all; }
   .sec { break-inside: avoid; }
   .turntable .mat { height: 70mm; border: 1px solid #111; }
-  .mat-cap { position: static; display: block; padding: 2mm; }
+  .print-only { display: inline; }
   a { text-decoration: none; }
   .pubs .links a[href]::after { content: ''; }
   .tracing .e.lit .ln { stroke-width: 1px; }
 }
+
+/* shown in place of the app if it fails to draw at all */
+.crash { max-width: 40rem; margin: 2rem auto; padding: 1rem 1.25rem; background: var(--paper); border: var(--rule-heavy) solid var(--line); }
+.crash h1 { margin: 0 0 0.5rem; font: 600 var(--step-1) var(--sans); }
+.crash pre { white-space: pre-wrap; font: var(--step--1) var(--mono); color: var(--ink-2); }

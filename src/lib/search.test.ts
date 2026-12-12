@@ -37,6 +37,13 @@ describe('search', () => {
     expect(h.length).toBeGreaterThan(0)
     expect(h.every((x) => x.why === null || /^paper by Kam/.test(x.why))).toBe(true)
   })
+  it('finds words from what a box does', () => {
+    expect(ids('parthanatos')).toContain('MIF')
+  })
+  it('returns every match, not just the first few', () => {
+    const kam = search('Kam', items, CONTENT).filter((h) => h.why?.startsWith('paper by'))
+    expect(kam.length).toBeGreaterThan(12)
+  })
   it('gives nothing for an empty or symbol-only query', () => {
     expect(search('', items, CONTENT)).toEqual([])
     expect(search('  - ', items, CONTENT)).toEqual([])

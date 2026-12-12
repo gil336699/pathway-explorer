@@ -22,8 +22,13 @@ export function postHeight(el: HTMLElement): () => void {
     if (Math.abs(h - last) < 2) return
     last = h
     window.parent.postMessage({ type: HEIGHT_MESSAGE, height: h }, '*')
-    // Chrome and Edge 154+ can size the frame themselves (frame-sizing: content-height) when asked
-    ;(window as Window & { requestResize?: () => void }).requestResize?.()
+    // Chrome and Edge 154+ can size the frame themselves (frame-sizing: content-height) when asked. It throws when
+    // the host page hasn't opted in, and an error here would take the whole explorer down, so it stays optional.
+    try {
+      ;(window as Window & { requestResize?: () => void }).requestResize?.()
+    } catch {
+      // the postMessage above does the job
+    }
   }
   const ro = new ResizeObserver(send)
   ro.observe(el)

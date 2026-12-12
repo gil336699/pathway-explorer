@@ -162,6 +162,24 @@ export default function App() {
     return () => mq.removeEventListener('change', on)
   }, [])
   useEffect(() => (EMBEDDED ? postHeight(appEl.current!) : undefined), [])
+  // the toolbar's real height, so a phone's drawing fills the screen under it exactly
+  useEffect(() => {
+    const bar = appEl.current!.querySelector('.bar') as HTMLElement
+    const ro = new ResizeObserver(() => appEl.current?.style.setProperty('--bar-h', bar.offsetHeight + 'px'))
+    ro.observe(bar)
+    return () => ro.disconnect()
+  }, [])
+  // a link pasted into the address bar of an open tab
+  useEffect(() => {
+    const on = () => {
+      const h = readHash(location.hash, (id) => GRAPH.nodes.some((n) => n.id === id))
+      setDirMode(h.flow)
+      if (h.theme) setTheme(h.theme)
+      if (h.sel !== selRef.current) choose(h.sel, 'link')
+    }
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [choose])
 
   // ---- printing: the drawing sized to its paper, then put back ----
   useEffect(() => {
@@ -190,7 +208,7 @@ export default function App() {
       const ready = !needsMol || document.querySelector('.turntable .mat[data-ready]')
       if (ready || tries > 24) {
         window.clearInterval(t)
-        history.replaceState(null, '', writeHash({ sel: selRef.current, flow: dirMode, theme: null }) || location.pathname)
+        // the address effect has already dropped print=1, so a reload won't print again
         window.setTimeout(() => window.print(), 300)
       }
     }, 250)
@@ -252,7 +270,7 @@ export default function App() {
     }))
   }, [model])
   const selectedText = useMemo(() => {
-    if (!model || !node || !trace) return 'Nothing: click a box to trace its path'
+    if (!model || !node || !trace) return 'Nothing: choose a box to trace its path'
     const f = flowFacts(model, node, trace)
     if (node.kind === 'drug') return `${node.label}: blocks ${f.target.label}`
     return `${regArrow(node)}${node.label}: ${f.up} ${f.up === 1 ? 'leads' : 'lead'} to it, ${f.down} ${f.down === 1 ? 'follows' : 'follow'}`
@@ -306,11 +324,12 @@ export default function App() {
         <div className="grp" role="group" aria-label="Path">
           <span className="lbl" aria-hidden="true">Path</span>
           <div className="seg">
-            <button type="button" className="btn" onClick={() => view.current?.revealPath()} disabled={!sel} data-tip={sel ? 'Frame the chosen box’s path' : 'Choose a box first'}>Focus</button>
-            <button type="button" className="btn" onClick={() => choose(null, 'pointer')} disabled={!sel} data-tip={sel ? 'Clear the path' : 'Nothing is chosen'} data-key="Esc">Clear</button>
+            {/* aria-disabled rather than disabled, so keyboard users can still reach them and hear why */}
+            <button type="button" className="btn" onClick={() => sel && view.current?.revealPath(true)} aria-disabled={!sel} aria-description={sel ? undefined : 'Choose a box first'} data-tip={sel ? 'Frame the chosen box’s path' : 'Choose a box first'}>Frame</button>
+            <button type="button" className="btn" onClick={() => sel && choose(null, 'pointer')} aria-disabled={!sel} aria-description={sel ? undefined : 'Nothing is chosen'} data-tip={sel ? 'Clear the path' : 'Nothing is chosen'} data-key="Esc">Clear</button>
           </div>
         </div>
-        <span className="grow" />
+        <div className="grp end">
         <button
           type="button"
           className="btn"
@@ -333,12 +352,13 @@ export default function App() {
           </a>
         )}
         <button type="button" className="btn" onClick={() => setHelp(true)} aria-label="Help and shortcuts" data-tip="Help and shortcuts" data-key="?">?</button>
+        </div>
       </header>
 
       <main className="work">
         <div className="stage" aria-label={`${SHEET.title}, sheet ${SHEET.id}`}>
           <div className="host" ref={host} />
-          {hover && hoverNode && !(hover.id === sel && hover.by === 'keyboard') && (
+          {hover && hoverNode && hover.id !== sel && (
             <HoverNote
               rect={hover.rect}
               room={room}
@@ -385,7 +405,7 @@ export default function App() {
 
       <TitleBlock selected={selectedText} />
       <div className="sr-only" aria-live="polite">{say}</div>
-      <Help open={help} onClose={() => setHelp(false)} />
+      <Help open={help} touch={touch} onClose={() => setHelp(false)} />
       <Tooltips />
     </div>
   )
