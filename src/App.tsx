@@ -100,7 +100,7 @@ export default function App() {
     const n = id ? m?.byId.get(id) : null
     if (m && n && v.trace) {
       const f = flowFacts(m, n, v.trace)
-      setSay(n.kind === 'drug' ? `${n.label} chosen. It blocks ${f.target.label}. Details are on the detail sheet.` : `${n.label} chosen. ${f.up} ${f.up === 1 ? 'leads' : 'lead'} to it, ${f.down} ${f.down === 1 ? 'follows' : 'follow'}. Details are on the detail sheet.`)
+      setSay(n.kind === 'drug' ? `${n.label} chosen. It acts on ${f.target.label}. Details are on the detail sheet.` : `${n.label} chosen. ${f.up} ${f.up === 1 ? 'leads' : 'lead'} to it, ${f.down} ${f.down === 1 ? 'follows' : 'follow'}. Details are on the detail sheet.`)
     } else if (!id) setSay('Path cleared.')
   }, [])
 
@@ -272,7 +272,7 @@ export default function App() {
   const selectedText = useMemo(() => {
     if (!model || !node || !trace) return 'Nothing: choose a box to trace its path'
     const f = flowFacts(model, node, trace)
-    if (node.kind === 'drug') return `${node.label}: blocks ${f.target.label}`
+    if (node.kind === 'drug') return `${node.label}: acts on ${f.target.label}`
     return `${regArrow(node)}${node.label}: ${f.up} ${f.up === 1 ? 'leads' : 'lead'} to it, ${f.down} ${f.down === 1 ? 'follows' : 'follow'}`
   }, [model, node, trace])
 
@@ -365,7 +365,7 @@ export default function App() {
               by={hover.by}
               chosen={hover.id === sel}
               title={`${regArrow(hoverNode)}${hoverNode.label}${hoverNode.sub ? ' ' + hoverNode.sub : ''}`}
-              note={hoverC?.note ?? (hoverNode.host ? `A treatment that blocks ${hoverNode.host.label}` : kindName(hoverNode).replace(/^./, (c) => c.toUpperCase()))}
+              note={hoverC?.note ?? (hoverNode.host ? `A treatment that acts on ${hoverNode.host.label}` : kindName(hoverNode).replace(/^./, (c) => c.toUpperCase()))}
             />
           )}
           {hint && <div className="hint-toast" role="status">{hint}</div>}

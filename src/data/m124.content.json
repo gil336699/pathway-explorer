@@ -998,7 +998,7 @@
       "kind": "drug",
       "fullName": null,
       "note": "Block the DNA sensor upstream of STING",
-      "description": "Small molecules that stop cGAS from making cGAMP, which would quiet STING-driven interferon signaling. Removing microglial cGAS, or giving a cGAS inhibitor, protected mice in the MPTP model of PD; in α-synuclein models the evidence so far comes from removing STING.",
+      "description": "Small molecules that stop cGAS from making cGAMP, which would quiet STING-driven interferon signaling. Mice lacking cGAS in brain-resident cells (likely microglia), or given a cGAS inhibitor, were protected in the MPTP model of PD; in α-synuclein models the evidence so far comes from removing STING.",
       "sources": [
         "31113940",
         "36914567",
@@ -1062,7 +1062,7 @@
       "kind": "drug",
       "fullName": null,
       "note": "Kinase blockers such as nilotinib and risvodetinib",
-      "description": "Drugs that block c-Abl, keeping parkin active and limiting α-synuclein phosphorylation. They protected neurons in mice, but nilotinib, a cancer drug with poor brain entry, did not help in a 2021 PD trial, and the brain-penetrant vodobatinib and risvodetinib showed no clinical benefit in phase 2 trials (2026).",
+      "description": "Drugs that block c-Abl, keeping parkin active and limiting α-synuclein phosphorylation. They protected neurons in mice. In PD trials, nilotinib (poor brain entry) did not help (2021), brain-penetrant vodobatinib did not slow early PD over 40 weeks, and risvodetinib was safe in a 12-week trial not powered for benefit (2026).",
       "sources": [
         "24786396",
         "36652533",

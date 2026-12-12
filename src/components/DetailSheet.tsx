@@ -79,7 +79,7 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
         <dl className="facts">
           {node.kind === 'drug' ? (
             <div>
-              <dt>Blocks</dt>
+              <dt>Acts on</dt>
               <dd>
                 <button type="button" className="btn link" onClick={() => onJump(f.target.id)}>{regArrow(f.target)}{f.target.label}</button>
               </dd>
@@ -133,7 +133,7 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
               )}
               {f.blockers.length > 0 && (
                 <div>
-                  <dt>Blocked by</dt>
+                  <dt>Treated by</dt>
                   <dd>
                     {f.blockers.map((d, i) => (
                       <span key={d.id}>

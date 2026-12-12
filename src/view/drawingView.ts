@@ -276,7 +276,7 @@ export class DrawingView {
 
   private ariaLabel(n: LNode) {
     const reg = n.reg === 'up' ? ', raised' : n.reg === 'down' ? ', lowered' : ''
-    const host = n.host ? `, blocks ${n.host.label}` : ''
+    const host = n.host ? `, acts on ${n.host.label}` : ''
     return `${n.label}${n.sub ? ' ' + n.sub : ''}, ${kindName(n)}${reg}${host}`
   }
 
