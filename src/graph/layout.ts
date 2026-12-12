@@ -23,6 +23,7 @@ export const S = {
   gapNode: 18, gapNodeTB: 26, gapDummy: 12, gapDD: 8,
   portStep: 7, arrowL: 8, arrowW: 2.2, tbar: 5,
   barT: 1.6, // thickness of a T-bar, in drawing units, so it scales like an arrowhead
+  barGap: 4, // clear space between a T-bar and the box it blocks, so the T reads as a T and not as part of the box
   stub: 3, // straight run where a line meets a box
   clear: 5, // least room a curve keeps from any box it passes
 } as const
@@ -665,8 +666,10 @@ export function layout(graph: Graph, opts: LayoutOptions): Model {
     const ch = e.chain, sg = e.segs, A = ch[0] as LNode, Z = ch[ch.length - 1] as LNode
     const inh = e.type === 'inh', markL = inh ? S.barT : S.arrowL
     const v0 = A.v + sg[0].pa, vE = Z.v + sg[sg.length - 1].pb
-    // the mark sits at the true target: the end of the chain, or its start when the arrow was turned round
-    const uS = A.u + A.hu + (e.rev ? tipGap(A) : 0), uE = Z.u - Z.hu - (e.rev ? 0 : tipGap(Z))
+    // the mark sits at the true target: the end of the chain, or its start when the arrow was turned round; a T-bar
+    // stands a little off its box
+    const gapT = (n: LNode) => tipGap(n) + (inh ? S.barGap : 0)
+    const uS = A.u + A.hu + (e.rev ? gapT(A) : 0), uE = Z.u - Z.hu - (e.rev ? 0 : gapT(Z))
     const stubS = e.rev ? markL + S.stub : S.stub, stubE = e.rev ? S.stub : markL + S.stub
     const K: Knot[] = [{ u: uS + stubS, v: v0, r: A.rank }]
     for (let k = 1; k < ch.length - 1; k++) K.push({ u: ch[k].u, v: ch[k].v, r: ch[k].rank })
@@ -750,9 +753,10 @@ export function layout(graph: Graph, opts: LayoutOptions): Model {
       if (n.sched) {
         const sc = n.sched, sv = n.v - n.hv - S.annGap - sc.hv, top = n.v - n.hv
         const [sx, sy] = xy(n.u, sv)
-        // the bar is a filled strip that ends on the box edge, so it touches the box at every zoom
-        const bar = [[n.u - S.tbar, top - S.barT], [n.u + S.tbar, top - S.barT], [n.u + S.tbar, top], [n.u - S.tbar, top]]
-        g.scheds.push({ n, x: sx, y: sy, w: sc.w, h: sc.h, line: 'M' + P(n.u, sv + sc.hv) + ' L' + P(n.u, top - S.barT / 2), bar: poly(bar) })
+        // the bar is a filled strip standing barGap off the box edge, so the T reads clearly at every zoom
+        const b1 = top - S.barGap, b0 = b1 - S.barT
+        const bar = [[n.u - S.tbar, b0], [n.u + S.tbar, b0], [n.u + S.tbar, b1], [n.u - S.tbar, b1]]
+        g.scheds.push({ n, x: sx, y: sy, w: sc.w, h: sc.h, line: 'M' + P(n.u, sv + sc.hv) + ' L' + P(n.u, b0 + S.barT / 2), bar: poly(bar) })
         grow(sx, sy, sc.w, sc.h)
       }
     }

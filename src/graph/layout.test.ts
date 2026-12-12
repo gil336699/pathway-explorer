@@ -12,6 +12,16 @@ const build = (text: string, dir: Dir = 'LR') => {
   return m
 }
 
+// boxes for the T-bar gap tests: a mark's points, a node's rectangle, and the clear space between two rectangles
+type Box = { x0: number; y0: number; x1: number; y1: number }
+const pointsBox = (pts: string): Box => {
+  const p = pts.trim().split(/\s+/).map((s) => s.split(',').map(Number))
+  const xs = p.map((q) => q[0]), ys = p.map((q) => q[1])
+  return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }
+}
+const nodeBox = (g: { x: number; y: number; w: number; h: number }): Box => ({ x0: g.x - g.w / 2, y0: g.y - g.h / 2, x1: g.x + g.w / 2, y1: g.y + g.h / 2 })
+const rectGap = (a: Box, b: Box) => Math.max(b.x0 - a.x1, a.x0 - b.x1, b.y0 - a.y1, a.y0 - b.y1)
+
 // a random flow like the applet's stress tests: hidden levels, arrows forward, a few unmarked loops and blockers
 function random(n: number, seed: number): string {
   let a = seed
@@ -127,6 +137,23 @@ describe('layout of sheet M-124', () => {
   it('traces a drug as its target', () => {
     const m = build(M124)
     expect(m.trace('MIF nuclease inhibitors')!.node.id).toBe('MIF')
+  })
+  for (const dir of ['LR', 'TB'] as const) {
+    it(`stands every red table's T-bar off its box (${dir})`, () => {
+      const geo = build(M124, dir).geometry()
+      expect(geo.scheds.length).toBe(14) // 17 treatments in 14 tables
+      for (const sc of geo.scheds) {
+        const node = geo.nodes.find((g) => g.n === sc.n)!
+        expect(rectGap(pointsBox(sc.bar), nodeBox(node))).toBeGreaterThanOrEqual(3)
+      }
+    })
+  }
+  it('stands a routed T-bar off its box too', () => {
+    const geo = build('A [mol]\nB [mol]\nC [mol]\nD [mol]\nA -> B\nC -> D\nB -| D').geometry()
+    const e = geo.edges.find((g) => g.e.type === 'inh')!
+    expect(e.mark.kind).toBe('tbar')
+    const node = geo.nodes.find((g) => g.n.id === 'D')!
+    expect(rectGap(pointsBox(e.mark.pts), nodeBox(node))).toBeGreaterThanOrEqual(3)
   })
   it('gives the same layout every time', () => {
     const a = build(M124).geometry(), b = build(M124).geometry()
