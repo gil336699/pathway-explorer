@@ -8,7 +8,7 @@ import HoverNote from './components/HoverNote'
 import Search, { type SearchHandle } from './components/Search'
 import TitleBlock from './components/TitleBlock'
 import Tooltips from './components/Tooltips'
-import { boxContent } from './data/content'
+import { boxContent, kindOf } from './data/content'
 import { M124, SHEET } from './data/m124'
 import type { LNode, Model, Trace } from './graph/layout'
 import { canvasMeasure } from './graph/measure'
@@ -16,7 +16,7 @@ import { parse } from './graph/parse'
 import { fullPageUrl, isEmbedded, postHeight } from './lib/embed'
 import type { Findable } from './lib/search'
 import { readHash, writeHash, type Theme } from './lib/state'
-import { DrawingView, kindName, type DirMode, type Rect } from './view/drawingView'
+import { DrawingView, type DirMode, type Rect } from './view/drawingView'
 import { flowFacts, regArrow } from './view/facts'
 
 const GRAPH = parse(M124)
@@ -129,6 +129,7 @@ export default function App() {
       EMBEDDED,
     )
     view.current = v
+    v.kindOf = kindOf
     v.setGraph(GRAPH, first.flow)
     if (first.sel) {
       v.setSelection(first.sel)
@@ -365,7 +366,7 @@ export default function App() {
               by={hover.by}
               chosen={hover.id === sel}
               title={`${regArrow(hoverNode)}${hoverNode.label}${hoverNode.sub ? ' ' + hoverNode.sub : ''}`}
-              note={hoverC?.note ?? (hoverNode.host ? `A treatment that acts on ${hoverNode.host.label}` : kindName(hoverNode).replace(/^./, (c) => c.toUpperCase()))}
+              note={hoverC?.note ?? (hoverNode.host ? `A treatment that acts on ${hoverNode.host.label}` : kindOf(hoverNode).replace(/^./, (c) => c.toUpperCase()))}
             />
           )}
           {hint && <div className="hint-toast" role="status">{hint}</div>}

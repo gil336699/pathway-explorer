@@ -37,10 +37,14 @@ function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, 
 export const kindName = (n: { kind: string }) =>
   n.kind === 'drug' ? 'treatment' : n.kind === 'mol' ? 'protein' : n.kind === 'hub' ? 'key step' : 'process'
 
+export interface KindSource { id: string; label: string; kind: string }
+
 interface EdgeDom { e: Model['E'][number]; g: SVGGElement; halo: SVGPathElement; ln: SVGPathElement; mk: SVGPolygonElement; red: boolean }
 
 export class DrawingView {
   readonly svg: SVGSVGElement
+  /** what a box is, for its accessible name; the app sets it to read the box texts */
+  kindOf: (n: KindSource) => string = kindName
   private world: SVGGElement
   private content: SVGGElement
   private gE: SVGGElement
@@ -277,7 +281,7 @@ export class DrawingView {
   private ariaLabel(n: LNode) {
     const reg = n.reg === 'up' ? ', raised' : n.reg === 'down' ? ', lowered' : ''
     const host = n.host ? `, acts on ${n.host.label}` : ''
-    return `${n.label}${n.sub ? ' ' + n.sub : ''}, ${kindName(n)}${reg}${host}`
+    return `${n.label}${n.sub ? ' ' + n.sub : ''}, ${this.kindOf(n)}${reg}${host}`
   }
 
   private render() {

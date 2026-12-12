@@ -1,17 +1,192 @@
-// Sheet M-124: pathways of neurodegeneration in Parkinson disease, and therapeutics.
-// Transcribed from Fig. 4 in Park H, Kam TI, Dawson VL, Dawson TM, Nat Rev Neurol 21, 32-47 (2025), and checked arrow
-// by arrow against an independent reading and a content check on 11 Dec 2026 (60 arrows, 17 drug T-bars).
-// As in the figure, alpha-synuclein aggregation and LAG3 both point down into alpha-synuclein, and nothing leaves it.
-// Its three inputs from later steps are drawn as loops, so alpha-synuclein sits at the start with its causes, where
-// the figure puts it (11 vs 14 crossings, and a smaller drawing). Mitochondrial dysfunction and nitrative
-// oxidative stress, drawn twice in the figure, are one node each here, so the loops close.
+// Sheet M-124: pathways of neurodegeneration in Parkinson's disease and therapeutics.
+// Transcribed from Gil Chen's updated pathway diagram (12 Dec 2026), which redraws and extends Fig. 4 in Park H,
+// Kam TI, Dawson VL, Dawson TM, Nat Rev Neurol 21, 32-47 (2025). Against that figure it adds pathologic
+// alpha-synuclein (made by aggregation, seeding more of it, and passed on through LAG3 to microglia), the
+// NOD2 -> RIPK2 step in microglia, and the reactive astrocytes' route to cell death through released lysosomal
+// contents, low pH and ASIC1a; alpha-synuclein now leads to aggregation; it drops nitrative stress -> PARP-1 and
+// the Parkin or PINK1 activators treatment (Gil, 12 Dec 2026). Mitochondrial dysfunction and nitrative oxidative
+// stress, drawn twice in the figure, are one node each here, so the loops close.
 // Format: see src/graph/parse.ts.
 
 export const SHEET = {
   id: "M-124",
-  title: "Pathways of neurodegeneration in Parkinson disease",
-  source: "After Fig. 4 in Park, Kam, Dawson and Dawson, Nat Rev Neurol 2025",
+  title: "Pathways of neurodegeneration in Parkinson's disease and therapeutics",
+  source: "After Gil Chen's updated diagram of Fig. 4 in Park, Kam, Dawson and Dawson, Nat Rev Neurol 2025",
   sourceUrl: "https://doi.org/10.1038/s41582-024-01043-w",
 } as const
 
-export const M124 = "# M-124 Pathways of neurodegeneration in Parkinson disease, and therapeutics\n# After Fig. 4 in Park H, Kam TI, Dawson VL, Dawson TM, Nat. Rev. Neurol. 21, 32-47 (2025)\n\n# Causes\nAutosomal dominant PD [text, g=cause]\nα-Syn mutations [text, g=cause]\nSporadic PD [text, g=cause]\nAge [text, g=cause]\nGBA mutations [text, g=cause]\nα-Syn~p [mol, sub=p-Y39, g=cause]\nα-Syn [mol, g=cause]\nLag3 [mol, sub=cell-to-cell transmission, g=cause]\nα-Syn aggregation [hub, g=shared]\nCell death [hub, g=shared]\n\nAutosomal dominant PD -> α-Syn mutations\nα-Syn mutations -> α-Syn aggregation\nSporadic PD -> α-Syn\nAge -> α-Syn\nGBA mutations -> α-Syn\nα-Syn~p -> α-Syn\nα-Syn~p -> α-Syn aggregation\nα-Syn aggregation -> α-Syn [loop]\nα-Syn aggregation -> Lag3\nLag3 -> α-Syn [loop]\n\n# Shared steps, merged into one node each (the figure draws each one twice)\nNitrative oxidative stress [text, g=shared]\nMitochondrial dysfunction [text, g=neuron]\n\nα-Syn aggregation -> Nitrative oxidative stress\nα-Syn aggregation -> Mitochondrial dysfunction\nMitochondrial dysfunction -> Nitrative oxidative stress\nNitrative oxidative stress -> α-Syn [loop]\nNitrative oxidative stress -> α-Syn aggregation [loop]\nNitrative oxidative stress -> c-Abl\nNitrative oxidative stress -> PARP-1\nPAR -> Mitochondrial dysfunction [loop]\nNRF-1 -> Mitochondrial dysfunction [loop]\nMitochondrial dysfunction -> AIMP2\nMitochondrial dysfunction -> Inflammasome activation~n\n\n# Glia and immune routes\nImmune system activation [text, g=glia]\nMicroglia activation [text, g=glia]\nTNF-α, IL-1α, C1q [mol, up, g=glia]\nNeurotoxic reactive astrocytes [text, g=glia]\ncGAS [mol, up, g=glia]\nSTING [mol, up, g=glia]\nInterferon response [text, up, g=glia]\nNLRP3~g [mol, up, g=glia]\nInflammasome activation~g [text, g=glia]\nASC~g [mol, up, g=glia]\nCaspase-1~g [mol, up, g=glia]\nIL-1β [mol, up, g=glia]\n\nα-Syn aggregation -> Immune system activation\nα-Syn aggregation -> Microglia activation\nα-Syn aggregation -> cGAS\nα-Syn aggregation -> NLRP3~g\nMicroglia activation -> TNF-α, IL-1α, C1q\nTNF-α, IL-1α, C1q -> Neurotoxic reactive astrocytes\nNeurotoxic reactive astrocytes -> Cell death\ncGAS -> STING\nSTING -> Interferon response\nInterferon response -> Cell death\nNLRP3~g -> Inflammasome activation~g\nInflammasome activation~g -> ASC~g\nASC~g -> Caspase-1~g\nCaspase-1~g -> IL-1β\nIL-1β -> Cell death\n\n# Neuronal routes: mTORC1\nTSC1 + TSC2 [mol, g=neuron]\nTSC2 [mol, down, g=neuron]\nmTORC1 [mol, up, g=neuron]\nEndolysosomal dysfunction [text, g=neuron]\nAbnormal protein translation [text, g=neuron]\n\nα-Syn aggregation -> TSC1 + TSC2\nTSC1 + TSC2 -> TSC2\nTSC2 -> mTORC1\nmTORC1 -> Endolysosomal dysfunction\nmTORC1 -> Abnormal protein translation\nEndolysosomal dysfunction -> Cell death\nAbnormal protein translation -> Cell death\n\n# Neuronal routes: c-Abl, Parkin and parthanatos\nc-Abl [mol, up, g=neuron]\nParkin~p [mol, up, sub=p-Y143, g=neuron]\nParkin [mol, down, g=neuron]\nAIMP2 [mol, up, g=neuron]\nPARP-1 [mol, up, g=neuron]\nPAR [mol, g=neuron]\nAIF [mol, g=neuron]\nMIF [mol, g=neuron]\nPARIS [mol, up, g=neuron]\nPGC-1α [mol, down, g=neuron]\nNRF-1 [mol, down, g=neuron]\nNLRP3~n [mol, up, g=neuron]\nInflammasome activation~n [text, g=neuron]\nASC~n [mol, up, g=neuron]\nCaspase-1~n [mol, up, g=neuron]\n\nc-Abl -> Parkin~p\nc-Abl -> α-Syn~p [loop]\nParkin~p -> Parkin\nParkin -> AIMP2\nParkin -> PARIS\nParkin -> NLRP3~n\nAIMP2 -> PARP-1\nPARP-1 -> PAR\nPAR -> AIF\nAIF -> MIF\nMIF -> Cell death\nPARIS -> PGC-1α\nPGC-1α -> NRF-1\nNLRP3~n -> Inflammasome activation~n\nInflammasome activation~n -> ASC~n\nASC~n -> Caspase-1~n\nCaspase-1~n -> Cell death\n\n# Drugs: each blocks one step (red T-bars in the figure)\nα-Syn reduction [drug]\nPathologic α-Syn immunotherapy [drug]\nα-Syn aggregation inhibitors [drug]\nLag3 inhibitors [drug]\nGBA modulators [drug]\nInhibitors of microglia activation [drug]\nGLP-1 receptor agonists [drug]\ncGAS inhibitors [drug]\nNLRP3 inhibitors~g [drug]\nmTORC1 inhibitors [drug]\nIrisin [drug]\nc-Abl inhibitors [drug]\nPARP inhibitors [drug]\nMIF nuclease inhibitors [drug]\nPARIS inhibitors [drug]\nParkin or PINK1 activators [drug]\nNLRP3 inhibitors~n [drug]\n\nα-Syn reduction -| α-Syn aggregation\nPathologic α-Syn immunotherapy -| α-Syn aggregation\nα-Syn aggregation inhibitors -| α-Syn aggregation\nLag3 inhibitors -| Lag3\nGBA modulators -| GBA mutations\nInhibitors of microglia activation -| Microglia activation\nGLP-1 receptor agonists -| Microglia activation\ncGAS inhibitors -| cGAS\nNLRP3 inhibitors~g -| NLRP3~g\nmTORC1 inhibitors -| mTORC1\nIrisin -| Endolysosomal dysfunction\nc-Abl inhibitors -| c-Abl\nPARP inhibitors -| PARP-1\nMIF nuclease inhibitors -| MIF\nPARIS inhibitors -| PARIS\nParkin or PINK1 activators -| Parkin\nNLRP3 inhibitors~n -| NLRP3~n\n"
+export const M124 = `# M-124 Pathways of neurodegeneration in Parkinson's disease and therapeutics
+# After Gil Chen's updated pathway diagram (12 Dec 2026), itself after Fig. 4 in Park H, Kam TI, Dawson VL, Dawson TM, Nat. Rev. Neurol. 21, 32-47 (2025)
+
+# Causes
+Autosomal dominant PD [text, g=cause]
+α-Syn mutations [text, g=cause]
+Sporadic PD [text, g=cause]
+Age [text, g=cause]
+GBA mutations [text, g=cause]
+α-Syn~p [mol, sub=p-Y39, g=cause]
+α-Syn [mol, g=cause]
+α-Syn aggregation [hub, g=shared]
+Pathologic α-Syn [text, g=cause]
+Lag3 [mol, sub=cell-to-cell transmission, g=cause]
+Cell death [hub, g=shared]
+
+Autosomal dominant PD -> α-Syn mutations
+α-Syn mutations -> α-Syn aggregation
+Sporadic PD -> α-Syn
+Age -> α-Syn
+GBA mutations -> α-Syn
+α-Syn~p -> α-Syn
+α-Syn~p -> α-Syn aggregation
+α-Syn -> α-Syn aggregation
+α-Syn aggregation -> Pathologic α-Syn
+Pathologic α-Syn -> α-Syn aggregation [loop]
+Pathologic α-Syn -> Lag3
+
+# Shared steps, merged into one node each (the figure draws each one twice)
+Nitrative oxidative stress [text, g=shared]
+Mitochondrial dysfunction [text, g=neuron]
+
+α-Syn aggregation -> Nitrative oxidative stress
+α-Syn aggregation -> Mitochondrial dysfunction
+Mitochondrial dysfunction -> Nitrative oxidative stress
+Nitrative oxidative stress -> α-Syn [loop]
+Nitrative oxidative stress -> α-Syn aggregation [loop]
+Nitrative oxidative stress -> c-Abl
+PAR -> Mitochondrial dysfunction [loop]
+NRF-1 -> Mitochondrial dysfunction [loop]
+Mitochondrial dysfunction -> AIMP2
+Mitochondrial dysfunction -> Inflammasome activation~n
+
+# Glia and immune routes
+Immune system activation [text, g=glia]
+Microglia activation [text, g=glia]
+NOD2 [mol, g=glia]
+RIPK2 [mol, up, g=glia]
+TNF-α, IL-1α, C1q [mol, up, g=glia]
+Neurotoxic reactive astrocytes [text, g=glia]
+Release lysosomal contents [text, g=glia]
+pH [text, down, g=glia]
+Asic1 activation [text, g=neuron]
+cGAS [mol, up, g=glia]
+STING [mol, up, g=glia]
+Interferon response [text, up, g=glia]
+NLRP3~g [mol, up, g=glia]
+Inflammasome activation~g [text, g=glia]
+ASC~g [mol, up, g=glia]
+Caspase-1~g [mol, up, g=glia]
+IL-1β [mol, up, g=glia]
+
+α-Syn aggregation -> Immune system activation
+α-Syn aggregation -> Microglia activation
+Lag3 -> Microglia activation
+α-Syn aggregation -> cGAS
+α-Syn aggregation -> NLRP3~g
+Microglia activation -> NOD2
+NOD2 -> RIPK2
+RIPK2 -> TNF-α, IL-1α, C1q
+TNF-α, IL-1α, C1q -> Neurotoxic reactive astrocytes
+Neurotoxic reactive astrocytes -> Release lysosomal contents
+Release lysosomal contents -> pH
+pH -> Asic1 activation
+Asic1 activation -> Cell death
+cGAS -> STING
+STING -> Interferon response
+Interferon response -> Cell death
+NLRP3~g -> Inflammasome activation~g
+Inflammasome activation~g -> ASC~g
+ASC~g -> Caspase-1~g
+Caspase-1~g -> IL-1β
+IL-1β -> Cell death
+
+# Neuronal routes: mTORC1
+TSC1 + TSC2 [mol, g=neuron]
+TSC2 [mol, down, g=neuron]
+mTORC1 [mol, up, g=neuron]
+Endolysosomal dysfunction [text, g=neuron]
+Abnormal protein translation [text, g=neuron]
+
+α-Syn aggregation -> TSC1 + TSC2
+TSC1 + TSC2 -> TSC2
+TSC2 -> mTORC1
+mTORC1 -> Endolysosomal dysfunction
+mTORC1 -> Abnormal protein translation
+Endolysosomal dysfunction -> Cell death
+Abnormal protein translation -> Cell death
+
+# Neuronal routes: c-Abl, Parkin and parthanatos
+c-Abl [mol, up, g=neuron]
+Parkin~p [mol, up, sub=p-Y143, g=neuron]
+Parkin [mol, down, g=neuron]
+AIMP2 [mol, up, g=neuron]
+PARP-1 [mol, up, g=neuron]
+PAR [mol, g=neuron]
+AIF [mol, g=neuron]
+MIF [mol, g=neuron]
+PARIS [mol, up, g=neuron]
+PGC-1α [mol, down, g=neuron]
+NRF-1 [mol, down, g=neuron]
+NLRP3~n [mol, up, g=neuron]
+Inflammasome activation~n [text, g=neuron]
+ASC~n [mol, up, g=neuron]
+Caspase-1~n [mol, up, g=neuron]
+
+c-Abl -> Parkin~p
+c-Abl -> α-Syn~p [loop]
+Parkin~p -> Parkin
+Parkin -> AIMP2
+Parkin -> PARIS
+Parkin -> NLRP3~n
+AIMP2 -> PARP-1
+PARP-1 -> PAR
+PAR -> AIF
+AIF -> MIF
+MIF -> Cell death
+PARIS -> PGC-1α
+PGC-1α -> NRF-1
+NLRP3~n -> Inflammasome activation~n
+Inflammasome activation~n -> ASC~n
+ASC~n -> Caspase-1~n
+Caspase-1~n -> Cell death
+
+# Drugs: each blocks one step (red T-bars in the figure)
+α-Syn reduction [drug]
+Pathologic α-Syn immunotherapy [drug]
+α-Syn aggregation inhibitors [drug]
+Lag3 inhibitors [drug]
+GBA modulators [drug]
+Inhibitors of microglia activation [drug]
+GLP-1 receptor agonists [drug]
+NOD2 inhibitors [drug]
+RIPK2 inhibitors [drug]
+Asic1 inhibitor [drug]
+cGAS inhibitors [drug]
+NLRP3 inhibitors~g [drug]
+mTORC1 inhibitors [drug]
+Irisin [drug]
+c-Abl inhibitors [drug]
+PARP inhibitors [drug]
+MIF nuclease inhibitors [drug]
+PARIS inhibitors [drug]
+NLRP3 inhibitors~n [drug]
+
+α-Syn reduction -| α-Syn
+Pathologic α-Syn immunotherapy -| Pathologic α-Syn
+α-Syn aggregation inhibitors -| α-Syn aggregation
+Lag3 inhibitors -| Lag3
+GBA modulators -| GBA mutations
+Inhibitors of microglia activation -| Microglia activation
+GLP-1 receptor agonists -| Microglia activation
+NOD2 inhibitors -| NOD2
+RIPK2 inhibitors -| RIPK2
+Asic1 inhibitor -| Asic1 activation
+cGAS inhibitors -| cGAS
+NLRP3 inhibitors~g -| NLRP3~g
+mTORC1 inhibitors -| mTORC1
+Irisin -| Endolysosomal dysfunction
+c-Abl inhibitors -| c-Abl
+PARP inhibitors -| PARP-1
+MIF nuclease inhibitors -| MIF
+PARIS inhibitors -| PARIS
+NLRP3 inhibitors~n -| NLRP3~n
+`

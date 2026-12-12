@@ -122,7 +122,7 @@ describe('layout of sheet M-124', () => {
   }
   it('folds single-target drugs into red tables on their targets', () => {
     const m = build(M124)
-    expect(m.drugCount).toBe(17)
+    expect(m.drugCount).toBe(19)
     expect(m.byId.get('MIF')!.drugs!.map((d) => d.label)).toEqual(['MIF nuclease inhibitors'])
   })
   it('traces what leads to MIF and what follows it', () => {
@@ -141,7 +141,7 @@ describe('layout of sheet M-124', () => {
   for (const dir of ['LR', 'TB'] as const) {
     it(`stands every red table's T-bar off its box (${dir})`, () => {
       const geo = build(M124, dir).geometry()
-      expect(geo.scheds.length).toBe(14) // 17 treatments in 14 tables
+      expect(geo.scheds.length).toBe(18) // 19 treatments in 18 tables (two on microglia activation)
       for (const sc of geo.scheds) {
         const node = geo.nodes.find((g) => g.n === sc.n)!
         expect(rectGap(pointsBox(sc.bar), nodeBox(node))).toBeGreaterThanOrEqual(3)

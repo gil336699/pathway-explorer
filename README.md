@@ -1,6 +1,6 @@
 # Pathway Explorer
 
-An interactive drawing of the pathways of neurodegeneration in Parkinson disease, after Fig. 4 of Park, Kam, Dawson and Dawson, *Nat Rev Neurol* 2025 ([doi:10.1038/s41582-024-01043-w](https://doi.org/10.1038/s41582-024-01043-w)). Hover a box for a one-line note. Click it to trace its path: what leads to it and what follows stay in ink, and the rest fades. The detail sheet beside the drawing says what the box does, turns its protein live in the style of David Goodsell's illustrations, and lists The Dawson Lab's papers about it, newest first. The sheet prints on US Letter or A4.
+An interactive drawing of the pathways of neurodegeneration in Parkinson's disease and their therapeutics, after Gil Chen's updated diagram (December 2026) of Fig. 4 in Park, Kam, Dawson and Dawson, *Nat Rev Neurol* 2025 ([doi:10.1038/s41582-024-01043-w](https://doi.org/10.1038/s41582-024-01043-w)). Hover a box for a one-line note. Click it to trace its path: what leads to it and what follows stay in ink, and the rest fades. The detail sheet beside the drawing says what the box does, turns its protein live in the style of David Goodsell's illustrations, and lists The Dawson Lab's papers about it, newest first. The sheet prints on US Letter or A4.
 
 Made for [The Dawson Lab](https://www.thedawsonlab.org) at Johns Hopkins. Research The Dawson Lab · Drawing Gil Chen · Code Claude.
 
@@ -30,7 +30,7 @@ gh api -X POST repos/gil336699/pathway-explorer/pages -f build_type=workflow
 Squarespace's Code block needs the Core plan or higher (or a legacy Business or Commerce plan). Paste this into a Code block on the page, with the published address in `SRC`. The explorer posts its height and the page sizes the frame to fit, so there is no scroll bar inside it. The page only listens to messages from the explorer's own address and its own frame.
 
 ```html
-<iframe id="pathway-explorer" title="Pathway Explorer: pathways of neurodegeneration in Parkinson disease"
+<iframe id="pathway-explorer" title="Pathway Explorer: pathways of neurodegeneration in Parkinson's disease"
   src="https://gil336699.github.io/pathway-explorer/" loading="lazy"
   style="display:block;width:100%;height:820px;border:0"></iframe>
 <script>
@@ -84,7 +84,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 | Opening view | The whole drawing if its lettering reads; otherwise readable size, starting where the flow starts |
 | Overview map | Shows while part of the drawing is off screen; press or drag on it to move there |
 | Structure | The box's own protein only, from the entry's first biological assembly: no ligands, ions, water or partner proteins. If the RCSB PDB can't be reached, the sheet says so and offers Try again |
-| Lab papers | Up to 5, newest first, each with PubMed and DOI links; only papers with Ted M. or Valina L. Dawson as an author |
+| Lab papers | Up to 8, newest first, each with PubMed and DOI links, and a link to the lab's own post where there is one; preprints say "not yet peer reviewed" and link to PubMed only if PubMed lists them; only papers with Ted M. or Valina L. Dawson as an author |
 | Address | The chosen box, flow and theme live in the address (`#sel=MIF&flow=TB`), so a link opens the same view; editing the address in an open tab moves the view too |
 | Blueprint | White lines on blueprint blue; the molecule keeps its white mat |
 | Print | Landscape, 10 mm margins, sized to fit both US Letter and A4; a traced path prints as on screen, in ink with the rest in grey |
@@ -130,8 +130,8 @@ Measured on an M1 Max in Chrome, 12 Dec 2026.
 
 | What | Measured |
 | --- | --- |
-| Layout of M-124 (44 boxes, 17 treatments, 60 arrows) | 4.9–6.5 ms (best and median of 12) |
-| Crossings in M-124 | 11, in either flow (the three arrows into α-synuclein are drawn as loops, as the figure has nothing leaving it) |
+| Layout of M-124 (50 boxes, 19 treatments, 66 arrows) | 2.3–2.9 ms (best and median of 12, headless Chrome) |
+| Crossings in M-124 | 14, in either flow |
 | Molecule ready after choosing a box | 0.2–1.9 s (first load of an entry; 5 ms when already loaded) |
 | Turning | 60 frames per second |
 | Drawing surfaces after 13 proteins | 1 |
@@ -142,7 +142,7 @@ Measured on an M1 Max in Chrome, 12 Dec 2026.
 - The molecule needs WebGL 2 with float render targets; without it the sheet says so and links to rcsb.org.
 - Printing a live molecule is checked in Chrome only. Safari fires `beforeprint` only in the outer page, so print from inside the lab's page opens a new tab.
 - Not yet checked on real phones and tablets, in Safari or in Firefox.
-- Arrows a content reviewer flagged as questionable, kept because the figure draws them: α-synuclein aggregation → α-synuclein, mitochondrial dysfunction → AIMP2, and the immune system activation box has no outgoing arrow.
+- Arrows a content reviewer flagged as questionable, kept because the figure draws them: mitochondrial dysfunction → AIMP2, and the immune system activation box has no outgoing arrow.
 - If the molecule engine's file fails to load (a dropped connection, or a tab left open across an update), the sheet asks for a reload; the rest of the explorer keeps working.
 
 ## Development

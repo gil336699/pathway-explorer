@@ -3,8 +3,7 @@
 
 import { lazy, Suspense } from 'react'
 import type { LNode, Model, Trace } from '../graph/layout'
-import { boxContent, doiUrl, papersFor, pubmedUrl, rcsbUrl } from '../data/content'
-import { kindName } from '../view/drawingView'
+import { boxContent, doiUrl, kindOf, paperUrl, papersFor, pubmedUrl, rcsbUrl } from '../data/content'
 import { flowFacts, regArrow } from '../view/facts'
 import ErrorBoundary from './ErrorBoundary'
 
@@ -53,7 +52,7 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
   const c = boxContent(node)
   const papers = papersFor(node)
   const f = flowFacts(model, node, trace)
-  const kind = kindName(node)
+  const kind = kindOf(node)
   const name = regArrow(node) + node.label + (node.sub ? ' ' + node.sub : '')
   const headId = 'det-title'
   return (
@@ -180,15 +179,15 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
           {papers.length ? (
             <ol className="pubs">
               {papers.map((p) => (
-                <li key={p.pmid}>
+                <li key={p.id}>
                   <span className="y num">{p.year}</span>
                   <span className="pt">
-                    <a href={pubmedUrl(p.pmid)} target="_blank" rel="noreferrer" className="ti">{p.title}</a>
+                    <a href={paperUrl(p)} target="_blank" rel="noreferrer" className="ti">{p.title}</a>
                     <span className="au">
-                      {p.authors} · <i>{p.journal}</i>
+                      {p.authors} · <i>{p.journal}</i>{p.preprint && ' preprint, not yet peer reviewed'}
                     </span>
                     <span className="links">
-                      <a href={pubmedUrl(p.pmid)} target="_blank" rel="noreferrer">PubMed {p.pmid}</a>
+                      {p.pmid && <a href={pubmedUrl(p.pmid)} target="_blank" rel="noreferrer">PubMed {p.pmid}</a>}
                       {p.doi && <a href={doiUrl(p.doi)} target="_blank" rel="noreferrer">DOI<span className="print-only"> {p.doi}</span></a>}
                       {p.labPost && <a href={p.labPost} target="_blank" rel="noreferrer">Lab post</a>}
                     </span>

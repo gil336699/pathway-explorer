@@ -10,9 +10,9 @@ describe('the box content', () => {
     const missing = g.nodes.filter((n) => !boxContent(n)).map((n) => n.id)
     expect(missing).toEqual([])
   })
-  it('lists only Dawson-authored lab papers, at most 5 a box, all in the paper table', () => {
+  it('lists only Dawson-authored lab papers, at most 8 a box, all in the paper table', () => {
     for (const [label, b] of Object.entries(CONTENT.boxes)) {
-      expect(b.papers.length, label).toBeLessThanOrEqual(5)
+      expect(b.papers.length, label).toBeLessThanOrEqual(8)
       for (const id of b.papers) {
         const p = CONTENT.papers[String(id)]
         expect(p, `${label} ${id}`).toBeDefined()
@@ -23,7 +23,12 @@ describe('the box content', () => {
   })
   it('keeps PubMed titles as written, with no trailing period, and real years and DOIs', () => {
     for (const [id, p] of Object.entries(CONTENT.papers)) {
-      expect(id).toMatch(/^\d{6,9}$/)
+      // a PubMed id, or a preprint PubMed hasn't indexed, keyed by its own DOI
+      if (id.startsWith('doi:')) expect(id, id).toBe('doi:' + p.doi)
+      else expect(id).toMatch(/^\d{6,9}$/)
+      if (id.startsWith('doi:')) expect(p.preprint, id).toBe(true)
+      // a server's paper is always marked as a preprint, so the sheet says "not yet peer reviewed"
+      if (/rxiv/i.test(p.journal)) expect(p.preprint, id).toBe(true)
       expect(p.title.length, id).toBeGreaterThan(10)
       expect(p.title.endsWith('.'), id).toBe(false)
       expect(p.year, id).toBeGreaterThanOrEqual(1980)
