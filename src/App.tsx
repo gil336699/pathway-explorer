@@ -348,7 +348,7 @@ export default function App() {
         </button>
         {EMBEDDED && (
           <a className="btn" href={fullPageUrl(writeHash({ sel, flow: dirMode }))} target="_blank" rel="noopener" data-tip="Open the explorer in its own tab">
-            Open full page
+            Open<span className="long"> full page</span>
           </a>
         )}
         <button type="button" className="btn" onClick={() => setHelp(true)} aria-label="Help and shortcuts" data-tip="Help and shortcuts" data-key="?">?</button>

@@ -47,8 +47,9 @@ export default function TitleBlock({ selected }: Props) {
       </div>
       <div className="tb-credit">
         <span className="k">Credits</span>
-        <span>Research The Dawson Lab</span>
-        <span>Drawing Gil Chen · Code Claude</span>
+        {/* no-break spaces: a narrow column or an A4 print breaks the line between roles, never inside a name */}
+        <span>Research The{'\u00a0'}Dawson{'\u00a0'}Lab</span>
+        <span>Drawing{'\u00a0'}Gil{'\u00a0'}Chen · Code{'\u00a0'}Claude</span>
       </div>
       <div className="tb-foot">
         <span>

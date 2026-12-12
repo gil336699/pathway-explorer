@@ -356,7 +356,14 @@ dialog.help::backdrop { background: color-mix(in srgb, var(--page) 70%, transpar
   .pubs .links a, .facts a, .sec-head .num a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 1180px) {
+  /* the flow, view and path buttons keep their meaning in their tooltips and group names */
   .lbl { display: none; }
+}
+@media (max-width: 1100px) {
+  /* one toolbar row down to tablet width: shorter words before anything wraps */
+  .bar .long { display: none; }
+  /* a wrapping row places items by their starting width, so the search starts small and grows into the room */
+  .search { flex: 1 1 140px; min-width: 140px; }
 }
 @media (max-width: 900px) {
   .bar { gap: 6px 8px; }
