@@ -1,13 +1,15 @@
-// The structure on the detail sheet: a protein turning slowly on a white mat, drawn live. Loaded as its own chunk
-// (three.js and the engine), so the drawing opens without waiting for it. Still under reduced motion and paused
-// while off screen.
+// The structure on the detail sheet: a protein turning slowly on a white mat, drawn live in Molecule Studio's
+// Molecule of the Month style, as atoms or as a smooth surface, with a colour key when it has more than one colour.
+// Loaded as its own chunk (three.js and the engine), so the drawing opens without waiting for it. Still under
+// reduced motion and paused while off screen.
 //
 // One engine (and one WebGL context) serves every box for the life of the page: the browser keeps only about 16
 // contexts, and a disposed three.js renderer doesn't give its context back, so making one per box ran out.
 
 import { useEffect, useRef, useState } from 'react'
 import type { Pdb } from '../data/content'
-import { fetchCif, load, Turntable as Engine } from '../molecule/turntable'
+import type { LegendRow } from '../molecule/legend'
+import { fetchCif, load, Turntable as Engine, type Look } from '../molecule/turntable'
 
 interface Props {
   pdb: Pdb
@@ -17,6 +19,34 @@ type Status = 'loading' | 'ready' | 'error' | 'nogl'
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+// atoms or a smooth surface, kept from box to box and from visit to visit
+const LOOK_KEY = 'pathway-explorer:look'
+
+function storedLook(): Look {
+  try {
+    return localStorage.getItem(LOOK_KEY) === 'surface' ? 'surface' : 'atoms'
+  } catch {
+    return 'atoms'
+  }
+}
+
+function storeLook(v: Look) {
+  try {
+    localStorage.setItem(LOOK_KEY, v)
+  } catch {
+    // storage blocked (a partitioned iframe, private mode): the choice lasts for this visit
+  }
+}
+
+/** a legend row's name with its chain list kept on one line ("chains A, B"); a long list is counted instead */
+function legendLabel(r: LegendRow): string {
+  const m = /^(.*), (chains? )(.+)$/.exec(r.name)
+  if (!m) return r.name
+  const [, base, word, list] = m
+  if (list.split(', ').length > 4 && r.short) return r.short
+  return `${base}, ${(word + list).replace(/ /g, '\u00a0')}`
+}
+
 let shared: Engine | null = null
 let sharedError = ''
 let shownId = ''
@@ -25,6 +55,7 @@ function engine(): Engine | null {
   if (shared || sharedError) return shared
   try {
     shared = new Engine(document.createElement('canvas'))
+    shared.look = storedLook()
   } catch (err) {
     sharedError = err instanceof Error ? err.message : String(err)
   }
@@ -43,6 +74,37 @@ export default function Turntable({ pdb }: Props) {
   const [playing, setPlaying] = useState(() => !reduced())
   const playingRef = useRef(playing)
   const visible = useRef(true)
+  const [look, setLook] = useState<Look>(() => shared?.look ?? storedLook())
+  const [building, setBuilding] = useState(false)
+  const [surfaceMsg, setSurfaceMsg] = useState('')
+  const [legend, setLegend] = useState<LegendRow[]>([])
+  const alive = useRef(true)
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+    }
+  }, [])
+
+  /** draws this box's protein in a look; a surface not yet built is built while the atoms stay on screen */
+  const show = (e: Engine, next: Look) => {
+    setLook(next)
+    setSurfaceMsg('')
+    setBuilding(next === 'surface' && !e.hasSurface())
+    e.setLook(next).then(
+      () => {
+        if (alive.current) setBuilding(false)
+      },
+      (err: unknown) => {
+        if (!alive.current) return
+        // atoms for this box; the choice stays, so the next box tries again
+        e.look = 'atoms'
+        setLook('atoms')
+        setBuilding(false)
+        setSurfaceMsg(`Couldn’t build the smooth surface, so it is drawn as atoms. ${err instanceof Error ? err.message : String(err)}`)
+      },
+    )
+  }
 
   // borrow the shared canvas while mounted
   useEffect(() => {
@@ -92,13 +154,15 @@ export default function Turntable({ pdb }: Props) {
         if (!live) return
         if (shownId !== mine) {
           const l = load(text, pdb.id, pdb.uniprot)
-          e.setMolecule(l)
+          e.setMolecule(l, mine)
           shownId = mine
         }
+        setLegend(e.legend)
         setStatus('ready')
         box?.setAttribute('data-ready', '1')
         if (playingRef.current && visible.current) e.start()
         else e.draw('final')
+        if (e.look === 'surface' && !e.hasSurface()) show(e, 'surface')
       })
       .catch((err) => {
         if (!live) return
@@ -114,6 +178,12 @@ export default function Turntable({ pdb }: Props) {
   const retry = () => {
     setStatus('loading')
     setAttempt((n) => n + 1)
+  }
+
+  const pick = (next: Look) => {
+    if (!shared || next === look) return
+    storeLook(next)
+    show(shared, next)
   }
 
   const toggle = () => {
@@ -172,6 +242,24 @@ export default function Turntable({ pdb }: Props) {
         {status === 'error' && <span className="mat-msg">Couldn’t load {pdb.id}. {msg}</span>}
         {status === 'nogl' && <span className="mat-msg">This browser can’t draw the molecule live. See it at rcsb.org.</span>}
       </div>
+      {status === 'ready' && legend.length > 0 && (
+        <table className="legend" aria-label="Colour key">
+          <tbody>
+            {legend.map((r) => (
+              <tr key={r.name}>
+                <td className="sw">
+                  <span className="swatches">
+                    {r.colors.map((c, i) => (
+                      <span key={i} className="swatch" style={{ background: c }} />
+                    ))}
+                  </span>
+                </td>
+                <td>{legendLabel(r)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <div className="mat-ctl">
         {status === 'error' ? (
           <button type="button" className="btn" onClick={retry} data-tip={`Ask the RCSB PDB for ${pdb.id} again`}>Try again</button>
@@ -180,8 +268,19 @@ export default function Turntable({ pdb }: Props) {
             {playing ? 'Pause' : 'Turn'}
           </button>
         )}
-        <span className="hint">Drag to turn it by hand</span>
+        {status !== 'error' && status !== 'nogl' && (
+          <span className="seg" role="group" aria-label="Draw it as">
+            <button type="button" className="btn" aria-pressed={look === 'atoms'} disabled={status !== 'ready'} onClick={() => pick('atoms')} data-tip="Every atom as a ball (spacefill)">
+              Atoms
+            </button>
+            <button type="button" className="btn" aria-pressed={look === 'surface'} disabled={status !== 'ready'} onClick={() => pick('surface')} data-tip="A smooth skin over the atoms, built the first time you ask">
+              Smooth surface
+            </button>
+          </span>
+        )}
+        <span className="hint" aria-live="polite">{building ? 'Building the smooth surface…' : 'Drag to turn it by hand'}</span>
       </div>
+      {surfaceMsg && <p className="mat-note" role="status">{surfaceMsg}</p>}
     </div>
   )
 }

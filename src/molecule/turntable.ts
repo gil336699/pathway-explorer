@@ -1,74 +1,26 @@
 // A protein turning slowly, drawn live by Molecule Studio's engine (vendor/molecule-studio, a git submodule, so
-// improvements there reach here). Only the box's own protein is drawn: its chains from the entry's first
-// biological assembly, with ligands, ions, water and partner proteins taken away.
+// improvements there reach here), in its Molecule of the Month style: Illustrate's graded black outlines, flat
+// Goodsell colours and soft crevice shadows. Drawn as atoms (spacefill) or as a smooth surface.
 
-import { buildDrawList, DEFAULT_APPEARANCE, type Appearance, type DrawList } from '../../vendor/molecule-studio/src/molecule/appearance'
+import { buildDrawList, type DrawList } from '../../vendor/molecule-studio/src/molecule/appearance'
 import { principalAxes, viewRotation } from '../../vendor/molecule-studio/src/molecule/axes'
-import { parseStructure } from '../../vendor/molecule-studio/src/molecule/mmcif'
-import { chainsOf } from './chains'
-import { KIND, type Structure } from '../../vendor/molecule-studio/src/molecule/structure'
+import type { RepGeometry } from '../../vendor/molecule-studio/src/molecule/representation'
 import { cloneRecipe, PRESETS } from '../../vendor/molecule-studio/src/illustrate/recipe'
 import { MoleculeRenderer } from '../../vendor/molecule-studio/src/render/renderer'
 import { mulQ, turn } from '../../vendor/molecule-studio/src/lib/turn'
+import { buildInWorker, stopRepresentation } from '../../vendor/molecule-studio/src/worker/repClient'
+import { legendFor, type LegendRow } from './legend'
+import { appearanceFor, type Loaded } from './load'
+
+export { fetchCif, load, type Loaded } from './load'
 
 type Q = [number, number, number, number]
 
-export interface Loaded {
-  s: Structure
-  /** 1 for the atoms drawn: protein atoms in the chains that carry the UniProt accession */
-  only: Uint8Array
-  chains: string[]
-  assembly: string
-}
+/** atoms: every atom as a sphere (spacefill); surface: Molecule Studio's smooth (Gaussian) surface */
+export type Look = 'atoms' | 'surface'
 
-const cache = new Map<string, Promise<string>>()
-
-/** the entry's mmCIF text, fetched once per page */
-export function fetchCif(id: string): Promise<string> {
-  const key = id.toUpperCase()
-  let p = cache.get(key)
-  if (!p) {
-    p = fetch(`https://files.rcsb.org/download/${key}.cif`).then((r) => {
-      if (!r.ok) throw new Error(`The RCSB PDB answered ${r.status} for ${key}.`)
-      return r.text()
-    })
-    p.catch(() => cache.delete(key))
-    cache.set(key, p)
-  }
-  return p
-}
-
-export function load(text: string, id: string, uniprot: string): Loaded {
-  const s = parseStructure(text, `${id}.cif`)
-  let chains = uniprot ? chainsOf(text, uniprot) : []
-  const chainIdx = new Set<number>()
-  s.chains.forEach((c, i) => {
-    if (chains.includes(c.id)) chainIdx.add(i)
-  })
-  // no match (an entry without a UniProt reference): draw all the protein
-  if (!chainIdx.size) {
-    s.chains.forEach((_, i) => chainIdx.add(i))
-    chains = s.chains.map((c) => c.id)
-  }
-  const only = new Uint8Array(s.atomCount)
-  for (let i = 0; i < s.atomCount; i++) only[i] = s.kind[i] === KIND.protein && chainIdx.has(s.chain[i]) ? 1 : 0
-  // the first biological assembly that holds one of the chains
-  const asm = s.assemblies.find((a) => a.groups.some((g) => g.chains.some((c) => chains.includes(c))))
-  return { s, only, chains, assembly: asm?.id ?? '' }
-}
-
-export function appearanceFor(l: Loaded): Appearance {
-  return {
-    ...DEFAULT_APPEARANCE,
-    colorBy: 'chain',
-    showLigands: false,
-    showIons: false,
-    showWater: false,
-    showLipids: false,
-    showHydrogen: false,
-    assembly: l.assembly,
-  }
-}
+/** surfaces kept for the boxes seen last, so going back to one shows it at once */
+const KEEP = 4
 
 /**
  * Draws one molecule on a canvas, turning about the vertical. `start` and `stop` turn it; `drag` turns it by hand.
@@ -77,6 +29,10 @@ export function appearanceFor(l: Loaded): Appearance {
 export class Turntable {
   private r: MoleculeRenderer
   private list: DrawList | null = null
+  private key = ''
+  /** the worker keeps the last structure sent; a new number sends the next one */
+  private serial = 0
+  private surfaces = new Map<string, RepGeometry>()
   private base: Q = [0, 0, 0, 1]
   private angle = 0.35
   private tilt: Q = [0, 0, 0, 1]
@@ -84,26 +40,69 @@ export class Turntable {
   private last = 0
   private scale = 10
   private size = { w: 1, h: 1, dpr: 1 }
+  private loaded: Loaded | null = null
   /** radians per second */
   speed = 0.35
   running = false
+  /** the look asked for; the drawing shows atoms until a surface is built */
+  look: Look = 'atoms'
+  /** the colour key for the molecule shown; empty when it is drawn in one colour */
+  legend: LegendRow[] = []
   /** called after each drawn frame, for tests and the print still */
   onFrame?: () => void
 
   constructor(readonly canvas: HTMLCanvasElement) {
     this.r = new MoleculeRenderer(canvas)
-    const recipe = cloneRecipe(PRESETS.drawing.recipe)
-    recipe.drawing.detail = 'chains'
-    this.r.setRecipe(recipe)
+    this.r.setRecipe(cloneRecipe(PRESETS.motm.recipe))
   }
 
-  setMolecule(l: Loaded) {
+  /** `key` names the molecule (entry and protein), for the surfaces kept */
+  setMolecule(l: Loaded, key: string) {
+    stopRepresentation()
     const list = buildDrawList(l.s, appearanceFor(l), l.only)
     this.list = list
-    this.r.setDrawList(list)
+    this.loaded = l
+    this.key = key
+    this.serial++
+    this.legend = legendFor(l, list.colours)
+    const surface = this.look === 'surface' ? this.surfaces.get(key) : undefined
+    this.r.setDrawList(surface ? { ...list, rep: surface } : list)
     this.base = viewRotation(principalAxes(list.position, list.count), 'front')
     this.fit()
     this.draw('final')
+  }
+
+  /** whether the surface for the molecule shown is built already */
+  hasSurface(): boolean {
+    return this.surfaces.has(this.key)
+  }
+
+  /**
+   * Draws the molecule as atoms or as a smooth surface. A surface is built off the page's thread the first time;
+   * the atoms stay on screen meanwhile. Resolves once the drawing shows the look (or a newer choice replaced it);
+   * rejects if the surface can't be built.
+   */
+  async setLook(look: Look): Promise<void> {
+    this.look = look
+    const { list, loaded: l, key } = this
+    if (!list || !l) return
+    if (look === 'atoms') {
+      stopRepresentation()
+      this.r.setDrawList(list)
+      this.redraw()
+      return
+    }
+    let g = this.surfaces.get(key)
+    if (!g) {
+      g = await buildInWorker(this.serial, l.s, list, 'gaussian', { surfaceColor: 'residue' })
+      this.surfaces.set(key, g)
+      // keep the last few: a surface of a large assembly holds a lot of triangles
+      for (const k of this.surfaces.keys()) if (this.surfaces.size > KEEP && k !== key) this.surfaces.delete(k)
+    }
+    // still this molecule and still asked for
+    if (this.key !== key || this.look !== 'surface') return
+    this.r.setDrawList({ ...list, rep: g })
+    this.redraw()
   }
 
   resize(w: number, h: number, dpr: number) {
@@ -122,6 +121,11 @@ export class Turntable {
     const half = this.angle / 2
     const spin: Q = [0, Math.sin(half), 0, Math.cos(half)]
     return mulQ(this.tilt, mulQ(spin, this.base))
+  }
+
+  /** a still drawing is drawn again at full quality; a turning one picks up the change on its next frame */
+  private redraw() {
+    if (!this.running) this.draw('final')
   }
 
   draw(q: 'draft' | 'final' = 'draft') {
@@ -161,6 +165,7 @@ export class Turntable {
 
   dispose() {
     this.stop()
+    stopRepresentation()
     this.r.dispose()
   }
 }
