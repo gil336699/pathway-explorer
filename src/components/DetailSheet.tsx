@@ -3,7 +3,7 @@
 
 import { lazy, Suspense } from 'react'
 import type { LNode, Model, Trace } from '../graph/layout'
-import { boxContent, doiUrl, kindOf, paperUrl, papersFor, pubmedUrl, rcsbUrl } from '../data/content'
+import { boxContent, doiUrl, kindOf, paperUrl, papersFor, pubmedUrl, rcsbUrl, structureKey } from '../data/content'
 import { flowFacts, regArrow } from '../view/facts'
 import ErrorBoundary from './ErrorBoundary'
 
@@ -20,13 +20,34 @@ interface Props {
   onClose(): void
   /** a phone's bottom sheet: the head is a button that opens and closes it */
   phone: boolean
+  /** a touch screen: the empty sheet says tap rather than hover and click */
+  touch: boolean
   open: boolean
   onToggle(): void
 }
 
 const STARTS = ['α-Syn aggregation', 'PARP-1', 'MIF', 'Cell death']
 
-export default function DetailSheet({ model, node, trace, onJump, onClose, phone, open, onToggle }: Props) {
+/** boxes as links, comma after each but the last, kept on the item's line; a copy says which it is ("α-Syn p-Y39") */
+function Links({ items, red, onJump }: { items: LNode[]; red?: boolean; onJump(id: string): void }) {
+  return (
+    <>
+      {items.map((e, i) => (
+        <span key={e.id}>
+          <span className="it">
+            <button type="button" className={'btn link' + (red ? ' red' : '')} onClick={() => onJump(e.id)}>
+              {red ? '' : regArrow(e)}{e.label}{e.sub ? ' ' + e.sub : ''}
+            </button>
+            {i < items.length - 1 && ','}
+          </span>
+          {i < items.length - 1 && ' '}
+        </span>
+      ))}
+    </>
+  )
+}
+
+export default function DetailSheet({ model, node, trace, onJump, onClose, phone, touch, open, onToggle }: Props) {
   if (!model || !node || !trace) {
     const starts = STARTS.map((l) => model?.core.find((n) => n.label === l)).filter((n): n is LNode => !!n)
     return (
@@ -35,7 +56,19 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
           <span className="sheetno">Detail</span>
         </div>
         <h2 className="sheet-title">Choose a box</h2>
-        <p className="desc">Click a box in the drawing, or find one above. Its path stays in ink and the rest fades. Here you’ll see what it does, the lab’s papers about it and its structure.</p>
+        {touch ? (
+          <ol className="qsteps" aria-label="Quick start">
+            <li><b>Tap</b> a box, or find one above, to trace its path: the rest fades</li>
+            <li><b>Read</b> here what it does, the lab’s papers and its structure</li>
+            <li><b>Pinch</b> to zoom, drag to move</li>
+          </ol>
+        ) : (
+          <ol className="qsteps" aria-label="Quick start">
+            <li><b>Hover</b> a box for a note</li>
+            <li><b>Click</b> it, or find one above, to trace its path: the rest fades</li>
+            <li><b>Read</b> here what it does, the lab’s papers and its structure</li>
+          </ol>
+        )}
         {starts.length > 0 && (
           <div className="starts">
             <span className="k">Start with</span>
@@ -60,7 +93,7 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
       <div className="sheet-head">
         {phone ? (
           <button type="button" className="sheet-grab" aria-expanded={open} aria-controls="sheet-body" onClick={onToggle}>
-            <span className="sheetno">Detail · {kind}</span>
+            <span className="sheetno">Detail</span>
             <span className="grab-name">{name}</span>
             <span className="grab-act">{open ? 'Less' : 'More'}</span>
           </button>
@@ -71,7 +104,10 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
           ×
         </button>
       </div>
-      <div className="sheet-body" id="sheet-body">
+      {/* a closed phone sheet shows only its head: the rest is out of reach of Tab too */}
+      <div className="sheet-body" id="sheet-body" inert={phone && !open}>
+        {/* a phone's head has room only for the name: what kind of box it is goes here */}
+        {phone && <p className="sheetno kind-line">{kind}</p>}
         <h2 id={headId} className="sheet-title">{name}</h2>
         {c?.fullName && <p className="full">{c.fullName}</p>}
         {c ? <p className="desc">{c.description}</p> : <p className="desc muted">The notes for this box are still being written.</p>}
@@ -80,7 +116,7 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
             <div>
               <dt>Acts on</dt>
               <dd>
-                <button type="button" className="btn link" onClick={() => onJump(f.target.id)}>{regArrow(f.target)}{f.target.label}</button>
+                <button type="button" className="btn link" onClick={() => onJump(f.target.id)}>{regArrow(f.target)}{f.target.label}{f.target.sub ? ' ' + f.target.sub : ''}</button>
               </dd>
             </div>
           ) : (
@@ -95,12 +131,7 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
                 <div>
                   <dt>Comes from</dt>
                   <dd>
-                    {f.from.map((e, i) => (
-                      <span key={e.id}>
-                        {i > 0 && ', '}
-                        <button type="button" className="btn link" onClick={() => onJump(e.id)}>{regArrow(e)}{e.label}</button>
-                      </span>
-                    ))}
+                    <Links items={f.from} onJump={onJump} />
                   </dd>
                 </div>
               )}
@@ -108,12 +139,7 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
                 <div>
                   <dt>Leads to</dt>
                   <dd>
-                    {f.next.map((e, i) => (
-                      <span key={e.id}>
-                        {i > 0 && ', '}
-                        <button type="button" className="btn link" onClick={() => onJump(e.id)}>{regArrow(e)}{e.label}</button>
-                      </span>
-                    ))}
+                    <Links items={f.next} onJump={onJump} />
                   </dd>
                 </div>
               )}
@@ -121,12 +147,7 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
                 <div>
                   <dt>Loops back to</dt>
                   <dd>
-                    {f.loops.map((d, i) => (
-                      <span key={d.id}>
-                        {i > 0 && ', '}
-                        <button type="button" className="btn link" onClick={() => onJump(d.id)}>{regArrow(d)}{d.label}</button>
-                      </span>
-                    ))}
+                    <Links items={f.loops} onJump={onJump} />
                   </dd>
                 </div>
               )}
@@ -134,12 +155,7 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
                 <div>
                   <dt>Treated by</dt>
                   <dd>
-                    {f.blockers.map((d, i) => (
-                      <span key={d.id}>
-                        {i > 0 && ', '}
-                        <button type="button" className="btn link red" onClick={() => onJump(d.id)}>{d.label}</button>
-                      </span>
-                    ))}
+                    <Links items={f.blockers} onJump={onJump} red />
                   </dd>
                 </div>
               )}
@@ -156,7 +172,7 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
               </span>
             </div>
             <ErrorBoundary
-              key={c.pdb.id}
+              key={structureKey(c.pdb)}
               fallback={() => (
                 <div className="turntable">
                   <div className="mat"><span className="mat-msg">Couldn’t start the molecule viewer. Check the connection, then reload.</span></div>
@@ -165,13 +181,13 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
               )}
             >
               <Suspense fallback={<div className="turntable"><div className="mat"><span className="mat-msg">Loading the drawing engine…</span></div></div>}>
-                <Turntable key={c.pdb.id} pdb={c.pdb} />
+                <Turntable key={structureKey(c.pdb)} pdb={c.pdb} />
               </Suspense>
             </ErrorBoundary>
             <p className="mol-cap">{c.pdb.chains.replace(/^./, (x) => x.toUpperCase())}. Protein only: no ligands, partners or water.</p>
           </div>
         )}
-        <div className="sec">
+        <div className="sec papers">
           <div className="sec-head">
             <h3>Lab papers{papers.length ? ` · ${papers.length}` : ''}</h3>
             {papers.length > 1 && <span className="num">newest first</span>}
@@ -180,11 +196,14 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
             <ol className="pubs">
               {papers.map((p) => (
                 <li key={p.id}>
-                  <span className="y num">{p.year}</span>
+                  <span className="y num">
+                    {p.year}
+                    {p.preprint && <span className="pre">Preprint</span>}
+                  </span>
                   <span className="pt">
                     <a href={paperUrl(p)} target="_blank" rel="noreferrer" className="ti">{p.title}</a>
                     <span className="au">
-                      {p.authors} · <i>{p.journal}</i>{p.preprint && ' preprint, not yet peer reviewed'}
+                      {p.authors} · <i>{p.journal}</i>{p.preprint && ' · not yet peer reviewed'}
                     </span>
                     <span className="links">
                       {p.pmid && <a href={pubmedUrl(p.pmid)} target="_blank" rel="noreferrer">PubMed {p.pmid}</a>}

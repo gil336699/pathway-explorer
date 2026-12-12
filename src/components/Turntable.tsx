@@ -7,9 +7,9 @@
 // contexts, and a disposed three.js renderer doesn't give its context back, so making one per box ran out.
 
 import { useEffect, useRef, useState } from 'react'
-import type { Pdb } from '../data/content'
+import { structureKey, type Pdb } from '../data/content'
 import type { LegendRow } from '../molecule/legend'
-import { fetchCif, load, Turntable as Engine, type Look } from '../molecule/turntable'
+import { fetchCif, loadEntry, Turntable as Engine, type Look } from '../molecule/turntable'
 
 interface Props {
   pdb: Pdb
@@ -38,6 +38,10 @@ function storeLook(v: Look) {
   }
 }
 
+// the reader's choice for this visit; a box whose surface fails is drawn as atoms, but the next box tries again
+let chosen: Look | null = null
+const wantedLook = (): Look => (chosen ??= storedLook())
+
 /** a legend row's name with its chain list kept on one line ("chains A, B"); a long list is counted instead */
 function legendLabel(r: LegendRow): string {
   const m = /^(.*), (chains? )(.+)$/.exec(r.name)
@@ -65,16 +69,16 @@ function engine(): Engine | null {
 export default function Turntable({ pdb }: Props) {
   const wrap = useRef<HTMLDivElement>(null)
   // the shared engine may still hold the last box's protein: only turn it once it holds this one
-  const mine = pdb.id + ':' + pdb.uniprot
+  const mine = structureKey(pdb)
   const isMine = () => shownId === mine
   const [attempt, setAttempt] = useState(0)
-  // remounted for each protein (keyed by its id), so it always starts out loading
+  // remounted for each structure (keyed by structureKey), so it always starts out loading
   const [status, setStatus] = useState<Status>(() => (engine() ? 'loading' : 'nogl'))
   const [msg, setMsg] = useState(() => sharedError)
   const [playing, setPlaying] = useState(() => !reduced())
   const playingRef = useRef(playing)
   const visible = useRef(true)
-  const [look, setLook] = useState<Look>(() => shared?.look ?? storedLook())
+  const [look, setLook] = useState<Look>(() => wantedLook())
   const [building, setBuilding] = useState(false)
   const [surfaceMsg, setSurfaceMsg] = useState('')
   const [legend, setLegend] = useState<LegendRow[]>([])
@@ -138,7 +142,7 @@ export default function Turntable({ pdb }: Props) {
       e.stop()
       e.canvas.remove()
     }
-    // isMine reads a module variable and this component's fixed key: nothing to re-run for
+    // isMine reads a module variable and `mine`, which is this component's key (structureKey): nothing to re-run for
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -153,8 +157,7 @@ export default function Turntable({ pdb }: Props) {
       .then((text) => {
         if (!live) return
         if (shownId !== mine) {
-          const l = load(text, pdb.id, pdb.uniprot)
-          e.setMolecule(l, mine)
+          e.setMolecule(loadEntry(text, pdb.id, pdb.uniprot), mine)
           shownId = mine
         }
         setLegend(e.legend)
@@ -162,7 +165,10 @@ export default function Turntable({ pdb }: Props) {
         box?.setAttribute('data-ready', '1')
         if (playingRef.current && visible.current) e.start()
         else e.draw('final')
-        if (e.look === 'surface' && !e.hasSurface()) show(e, 'surface')
+        const want = wantedLook()
+        if (want !== e.look || (want === 'surface' && !e.hasSurface())) show(e, want)
+        // a surface started for the last structure was stopped by setMolecule and will never finish
+        else setBuilding(false)
       })
       .catch((err) => {
         if (!live) return
@@ -182,6 +188,7 @@ export default function Turntable({ pdb }: Props) {
 
   const pick = (next: Look) => {
     if (!shared || next === look) return
+    chosen = next
     storeLook(next)
     show(shared, next)
   }
@@ -230,7 +237,9 @@ export default function Turntable({ pdb }: Props) {
         className="mat"
         ref={wrap}
         tabIndex={status === 'ready' ? 0 : -1}
-        role="img"
+        // a group, not an image: it takes the arrow keys, and its loading or error line is read out
+        role="group"
+        aria-roledescription="molecule viewer"
         aria-label={`${pdb.gene} structure, PDB ${pdb.id}, ${pdb.chains}. Drag or use the arrow keys to turn it.`}
         onPointerDown={down}
         onPointerMove={move}

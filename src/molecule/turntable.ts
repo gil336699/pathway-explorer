@@ -12,7 +12,7 @@ import { buildInWorker, stopRepresentation } from '../../vendor/molecule-studio/
 import { legendFor, type LegendRow } from './legend'
 import { appearanceFor, type Loaded } from './load'
 
-export { fetchCif, load, type Loaded } from './load'
+export { fetchCif, load, loadEntry, type Loaded } from './load'
 
 type Q = [number, number, number, number]
 

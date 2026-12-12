@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readHash, writeHash } from './state'
+import { isStateHash, readHash, writeHash } from './state'
 
 describe('the address holds the view', () => {
   it('round-trips a box, flow, theme and print', () => {
@@ -13,5 +13,12 @@ describe('the address holds the view', () => {
   it('drops values it does not know', () => {
     expect(readHash('#sel=Nope&flow=sideways&theme=pink&print=yes', (id) => id === 'MIF')).toEqual({ sel: null, flow: 'auto', theme: null, print: false })
     expect(readHash('#sel=MIF', (id) => id === 'MIF').sel).toBe('MIF')
+  })
+})
+
+describe('which addresses hold the view', () => {
+  it('takes state and an empty address, not a link to a part of the page', () => {
+    for (const h of ['', '#', '#sel=MIF', '#flow=TB', '#sel=MIF&theme=blueprint', '#print=1']) expect(isStateHash(h), h).toBe(true)
+    for (const h of ['#sheet', '#top', '#selected']) expect(isStateHash(h), h).toBe(false)
   })
 })

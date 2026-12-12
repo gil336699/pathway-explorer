@@ -7,13 +7,14 @@ interface Props {
   title: string
   note: string
   by: 'pointer' | 'keyboard' | null
-  chosen: boolean
+  /** what its detail sheet holds: "its papers and structure", "its lab papers"… */
+  offers: string
   room: { width: number; height: number }
 }
 
 const W = 248
 
-export default function HoverNote({ rect, title, note, by, chosen, room }: Props) {
+export default function HoverNote({ rect, title, note, by, offers, room }: Props) {
   // right of the box if it fits, else left, else under it
   let x = rect.x + rect.w + 12
   let y = rect.y + rect.h / 2 - 30
@@ -23,7 +24,7 @@ export default function HoverNote({ rect, title, note, by, chosen, room }: Props
     y = rect.y + rect.h + 10
   }
   y = Math.max(8, Math.min(room.height - 96, y))
-  const more = chosen ? 'Its papers and structure are on the detail sheet' : by === 'keyboard' ? 'Press Enter for papers and structure' : 'Click for papers and structure'
+  const more = `${by === 'keyboard' ? 'Press Enter' : 'Click'} for ${offers}`
   return (
     <div className="note" style={{ left: x, top: y, width: W }} aria-hidden="true">
       <span className="t">{title}</span>

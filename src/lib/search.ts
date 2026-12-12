@@ -26,9 +26,10 @@ export interface Hit {
 
 const GREEK: Record<string, [string, string]> = { α: ['alpha', 'a'], β: ['beta', 'b'], γ: ['gamma', 'g'], κ: ['kappa', 'k'] }
 
-/** two spellings of a text, Greek as the word and Greek as a letter, lower case with only letters and digits */
+/** two spellings of a text, Greek as the word and Greek as a letter, lower case with only letters and digits;
+ * accents are dropped ("synucléin" is "synuclein") */
 export function keys(s: string): [string, string] {
-  const low = s.toLowerCase()
+  const low = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   const a = low.replace(/[αβγκ]/g, (c) => GREEK[c][0]).replace(/[^a-z0-9]/g, '')
   const b = low.replace(/[αβγκ]/g, (c) => GREEK[c][1]).replace(/[^a-z0-9]/g, '')
   return [a, b]
@@ -40,7 +41,8 @@ function words(s: string): string[][] {
 
 /** every match, best first (the list shows the first few and says how many more) */
 export function search(query: string, items: Findable[], content: Content): Hit[] {
-  const q = query.trim()
+  // "PMID 30385548" or "pmid:30385548" is the number
+  const q = query.trim().replace(/^pmid[\s:]*(?=\d)/i, '')
   if (!q) return []
   const [qa, qb] = keys(q)
   if (!qa && !qb) return []
@@ -52,7 +54,8 @@ export function search(query: string, items: Findable[], content: Content): Hit[
   const pmid = /^\d{6,9}$/.test(q) ? q : null
   for (const it of items) {
     const [la, lb] = keys(it.label)
-    const has = (k: string, x: string) => !!x && k.includes(x)
+    // inside a name only from two letters on: "β" alone (b) would find every name with a b in it
+    const has = (k: string, x: string) => x.length >= 2 && k.includes(x)
     if (la === qa || lb === qb || la === qb || lb === qa) add(it, 0, null)
     else if (la.startsWith(qa) || lb.startsWith(qb) || (qb && la.startsWith(qb))) add(it, 1, null)
     else if (words(it.label).some(([a, b]) => a.startsWith(qa) || b.startsWith(qb))) add(it, 2, null)

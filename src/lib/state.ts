@@ -37,3 +37,6 @@ export function writeHash(s: Partial<UrlState>): string {
   const q = p.toString()
   return q ? '#' + q : ''
 }
+
+/** whether an address hash holds the view's state (or is empty), as opposed to a link to a part of the page (#sheet) */
+export const isStateHash = (hash: string): boolean => /^#?$/.test(hash) || /(?:^#?|&)(?:sel|flow|theme|print)=/.test(hash)

@@ -17,8 +17,8 @@
         "20547124",
         "16269541",
         "16980962",
-        "20729864",
-        "39576856"
+        "12084935",
+        "15895422"
       ]
     },
     "α-Syn mutations": {
@@ -47,7 +47,7 @@
       "kind": "process",
       "fullName": "Sporadic Parkinson disease",
       "note": "PD with no single causal gene; most cases",
-      "description": "Most people with PD have no single causal mutation; their disease is thought to arise from aging, genetic risk variants and environmental exposures acting together. In this figure it raises the burden of pathologic α-synuclein.",
+      "description": "Most people with PD have no single causal mutation; their disease is thought to arise from aging, genetic risk variants and environmental exposures acting together. In this figure it adds to the α-synuclein pool.",
       "sources": [
         "33749710",
         "24029689"
@@ -103,7 +103,7 @@
       "kind": "protein",
       "fullName": "α-Synuclein",
       "note": "Presynaptic protein that misfolds and builds up in PD",
-      "description": "A small presynaptic protein (gene SNCA), and the main component of Lewy bodies. Age and GBA variants feed the pool here; nitration and other modifications push it toward pathology, and c-Abl phosphorylation at tyrosine 39 speeds aggregation. Lowering how much neurons make targets this step.",
+      "description": "A small presynaptic protein (gene SNCA), and the main component of Lewy bodies. Sporadic disease, age and GBA variants feed the pool here; nitration and other modifications push it toward pathology, and c-Abl phosphorylation at tyrosine 39 speeds aggregation. Lowering how much neurons make targets this step.",
       "sources": [
         "39609631",
         "29310663",
@@ -162,7 +162,7 @@
       "kind": "protein",
       "fullName": "Lymphocyte-activation gene 3",
       "note": "Receptor that takes up α-syn fibrils, mainly on microglia",
-      "description": "An immune-cell receptor, mainly on microglia and reported on neurons. It binds fibrillar α-synuclein far more tightly than the monomer and takes it up, passing pathology between cells; in the lab's 2026 preprint, deleting microglial Lag3 in mice blunted microglia activation and the toxic astrocytes that follow.",
+      "description": "An immune-cell receptor, mainly on microglia and reported on neurons. It binds fibrillar α-synuclein far more tightly than the monomer and takes it up, passing pathology between cells; in the lab’s 2026 preprint, deleting microglial Lag3 in mice blunted microglia activation and the toxic astrocytes that follow.",
       "sources": [
         "27708076",
         "41542562",
@@ -215,7 +215,7 @@
       "kind": "protein",
       "fullName": "Pathologic α-synuclein",
       "note": "Misfolded α-syn that seeds more pathology and spreads between cells",
-      "description": "The misfolded, aggregated α-synuclein of Lewy pathology, mostly phosphorylated at Ser129. It seeds more aggregation in the cells it reaches, passes on through Lag3 and, in the lab's 2024 preprint, binds microglial NOD2; injected into the mouse gut or brain it spreads along connected pathways and kills dopamine neurons.",
+      "description": "The misfolded, aggregated α-synuclein of Lewy pathology, mostly phosphorylated at Ser129. It seeds more aggregation in the cells it reaches, passes on through Lag3 and, in the lab’s 2024 preprint, binds microglial NOD2; injected into the mouse gut or brain it spreads along connected pathways and kills dopamine neurons.",
       "sources": [
         "39609631",
         "33177086",
@@ -307,7 +307,6 @@
         "28061689",
         "26324925",
         "32795422",
-        "39972141",
         "22764206"
       ]
     },
@@ -315,7 +314,7 @@
       "kind": "process",
       "fullName": null,
       "note": "Innate and adaptive immune responses to α-syn",
-      "description": "Pathologic α-synuclein is sensed by innate immune cells and can be presented to T cells: T cells from people with PD recognize α-synuclein peptides. Sustained immune activation contributes to neuron loss.",
+      "description": "Aggregated α-synuclein is sensed by innate immune cells and can be presented to T cells: T cells from people with PD recognize α-synuclein peptides. Sustained immune activation is thought to add to the damage along the routes drawn here.",
       "sources": [
         "28636593",
         "39609631",
@@ -332,7 +331,7 @@
       "kind": "process",
       "fullName": null,
       "note": "Brain immune cells switch to an inflammatory state",
-      "description": "Microglia, the brain's resident immune cells, take up α-synuclein aggregates through receptors including Lag3 and become inflammatory; in the lab's 2024 preprint, pathologic α-synuclein switches them on through NOD2 and RIPK2. Activated, they release TNF-α, IL-1α and C1q, and aggregates also set off their STING and NLRP3 signaling.",
+      "description": "Microglia, the brain’s resident immune cells, take up α-synuclein aggregates through receptors including Lag3 and become inflammatory; in the lab’s 2024 preprint, pathologic α-synuclein switches them on through NOD2 and RIPK2. Activated, they release TNF-α, IL-1α and C1q, and aggregates also set off their STING and NLRP3 signaling.",
       "sources": [
         "28099414",
         "29892066",
@@ -381,7 +380,7 @@
       "kind": "protein",
       "fullName": "Receptor-interacting serine/threonine-protein kinase 2",
       "note": "Kinase that carries NOD2 signals on to NF-κB and MAP kinases",
-      "description": "The kinase that NOD1 and NOD2 recruit. Once bound it switches itself on and is tagged with ubiquitin, turning on NF-κB and MAP kinase signaling and the cytokines that follow. In the lab's 2024 preprint this signaling is active in microglia of human PD brain.",
+      "description": "The kinase that NOD1 and NOD2 hand their signal to. Once recruited, it is switched on and tagged with ubiquitin, which turns on the inflammatory switches NF-κB and MAP kinases and the cytokines they control. In the lab’s 2024 preprint this signaling is active in microglia of human PD brain.",
       "sources": [
         "11894098",
         "16824733",
@@ -405,7 +404,7 @@
       "kind": "protein",
       "fullName": "Tumor necrosis factor α, interleukin-1α and complement component 1q",
       "note": "Microglial signals that together make astrocytes neurotoxic",
-      "description": "Three signals secreted by microglia once NOD2 and RIPK2 signaling has switched them on. Together they are necessary and sufficient to turn astrocytes into a neurotoxic reactive state (called A1); α-synuclein fibrils raise them in mice, and the GLP-1 receptor agonist NLY01 blocks this.",
+      "description": "Three signals released by microglia once they turn inflammatory. Together they are necessary and sufficient to turn astrocytes into a neurotoxic reactive state (called A1); α-synuclein fibrils raise them in mice, and the GLP-1 receptor agonist NLY01 blocks this.",
       "sources": [
         "28099414",
         "29892066",
@@ -433,7 +432,7 @@
       "kind": "process",
       "fullName": null,
       "note": "Astrocytes that stop supporting neurons and turn toxic",
-      "description": "Astrocytes exposed to TNF-α, IL-1α and C1q lose their normal support functions and become toxic to neurons and oligodendrocytes. Such A1 astrocytes are abundant in PD brain, and blocking their formation protected dopamine neurons in mice. In the lab's 2026 preprint, they go on to empty their lysosomes.",
+      "description": "Astrocytes exposed to TNF-α, IL-1α and C1q lose their normal support functions and become toxic to neurons and oligodendrocytes. Such A1 astrocytes are abundant in PD brain, and blocking their formation protected dopamine neurons in mice. In the lab’s 2026 preprint, they go on to empty their lysosomes.",
       "sources": [
         "28099414",
         "29892066",
@@ -454,7 +453,7 @@
       "kind": "process",
       "fullName": null,
       "note": "Reactive astrocytes empty acidic lysosomes outside the cell",
-      "description": "Astrocytes can fuse lysosomes with their outer membrane and spill the contents, a normal secretory route. In the lab's 2026 preprint, neurotoxic reactive astrocytes do this heavily, releasing acidic contents, and blocking the exocytosis stopped the damage that follows.",
+      "description": "Astrocytes can fuse lysosomes with their outer membrane and spill the contents, a normal secretory route. In the lab’s 2026 preprint, neurotoxic reactive astrocytes do this heavily, releasing acidic contents, and blocking the exocytosis stopped the damage that follows.",
       "sources": [
         "17618272",
         "33627009"
@@ -468,7 +467,7 @@
       "kind": "process",
       "fullName": "Extracellular pH",
       "note": "Protons from astrocyte lysosomes acidify the space around neurons",
-      "description": "Lysosomes are acidic inside, so emptying them lowers the pH outside the cell. The lab's 2026 preprint finds this acidification in a gut-to-brain α-synuclein mouse model and in tissue from people with Lewy body dementia; postmortem brain pH also falls in Alzheimer disease.",
+      "description": "Lysosomes are acidic inside, so emptying them lowers the pH outside the cell. The lab’s 2026 preprint finds this acidification in a gut-to-brain α-synuclein mouse model and in tissue from people with Lewy body dementia; postmortem brain pH also falls in Alzheimer disease.",
       "sources": [
         "33627009",
         "39422361"
@@ -482,7 +481,7 @@
       "kind": "process",
       "fullName": "Acid-sensing ion channel 1a activation",
       "note": "Falling pH opens a channel that lets calcium into neurons",
-      "description": "ASIC1a is a proton-gated, calcium-permeable channel on neurons. Acid outside opens it and calcium floods in; in brain ischemia this kills neurons, and blocking or deleting ASIC1a protected the brain. The lab's 2026 preprint puts the same step after astrocyte-driven acidosis in α-synucleinopathy.",
+      "description": "ASIC1a is a proton-gated, calcium-permeable channel on neurons. Acid outside opens it and calcium floods in; in brain ischemia this kills neurons, and blocking or deleting ASIC1a protected the brain. The lab’s 2026 preprint puts the same step after astrocyte-driven acidosis in α-synucleinopathy.",
       "sources": [
         "15369669",
         "10829030"
@@ -542,7 +541,7 @@
       "kind": "process",
       "fullName": null,
       "note": "Antiviral-style gene program switched on by STING",
-      "description": "Interferon-stimulated genes such as Cxcl10 and Ifit1 rise in the striatum of α-synuclein fibril-injected mice, and this rise depends on STING. The chronic antiviral-style signaling promotes neuroinflammation and neuron loss.",
+      "description": "Genes normally used against viruses, switched on by interferon (such as Cxcl10 and Ifit1), rise in the striatum of mice injected with α-synuclein fibrils, and this rise depends on STING. Kept on, this antiviral-style signaling promotes neuroinflammation and neuron loss.",
       "sources": [
         "35394877"
       ],
@@ -594,8 +593,8 @@
     "ASC": {
       "kind": "protein",
       "fullName": "Apoptosis-associated speck-like protein containing a CARD (PYCARD)",
-      "note": "Adaptor that links NLRP3 to caspase-1 in a speck",
-      "description": "An adaptor with a pyrin domain and a CARD domain. Activated NLRP3 nucleates ASC filaments that gather into a speck, recruiting and activating caspase-1; ASC oligomerizes in parkin-deficient dopamine neurons and in α-synuclein-exposed microglia.",
+      "note": "Adaptor that links NLRP3 to caspase-1 in one large clump",
+      "description": "The middle piece of the inflammasome. Switched-on NLRP3 makes ASC form threads that clump into one large speck, and the speck grabs caspase-1 and switches it on. ASC clumps in parkin-deficient dopamine neurons and in microglia exposed to α-synuclein.",
       "sources": [
         "35654037",
         "31036561"
@@ -666,7 +665,7 @@
       "kind": "protein",
       "fullName": "Tuberous sclerosis complex (hamartin and tuberin)",
       "note": "Protein complex that keeps mTORC1 in check",
-      "description": "TSC1 (hamartin) and TSC2 (tuberin) form a complex that switches off Rheb, the activator of mTORC1. Pathologic α-synuclein binds TSC2 and destabilizes the complex, releasing this brake.",
+      "description": "TSC1 (hamartin) and TSC2 (tuberin) form a brake on mTORC1: the complex switches off Rheb, the small protein that turns mTORC1 on. Pathologic α-synuclein binds TSC2 and destabilizes the complex, releasing this brake.",
       "sources": [
         "38019930"
       ],
@@ -736,7 +735,7 @@
       "kind": "process",
       "fullName": null,
       "note": "Endosomes and lysosomes fail to clear cargo",
-      "description": "Endosomes and lysosomes, the cell's recycling system, fail to break down cargo such as α-synuclein. Overactive mTORC1 restrains autophagy and lysosome production; irisin, by enhancing endolysosomal degradation, lowered pathologic α-synuclein in mice.",
+      "description": "Endosomes and lysosomes, the cell’s recycling system, fail to break down cargo such as α-synuclein. Overactive mTORC1 restrains autophagy and lysosome production; irisin, by enhancing endolysosomal degradation, lowered pathologic α-synuclein in mice.",
       "sources": [
         "22343943",
         "38019930",
@@ -934,8 +933,7 @@
         "17116882",
         "24987120",
         "21602803",
-        "doi:10.1101/2023.06.18.545460",
-        "21825151"
+        "doi:10.1101/2023.06.18.545460"
       ]
     },
     "AIF": {
@@ -1106,15 +1104,14 @@
       "pdb": null,
       "papers": [
         "39849529",
-        "39609631",
-        "35021742"
+        "39609631"
       ]
     },
     "Lag3 inhibitors": {
       "kind": "drug",
       "fullName": null,
       "note": "Block the receptor that takes up α-syn fibrils",
-      "description": "Antibodies or other agents that block Lag3 so neurons take up less fibrillar α-synuclein. In mice, an anti-Lag3 antibody blocked fibril uptake and neurodegeneration; a Lag3-blocking antibody, relatlimab, is approved for melanoma in a fixed combination with nivolumab.",
+      "description": "Antibodies or other agents that block Lag3, so cells take up less fibrillar α-synuclein. In mice, an anti-Lag3 antibody blocked fibril uptake and neurodegeneration; a Lag3-blocking antibody, relatlimab, is approved for melanoma in a fixed combination with nivolumab.",
       "sources": [
         "38821932",
         "27708076",
@@ -1149,7 +1146,7 @@
       "kind": "drug",
       "fullName": null,
       "note": "Calm microglia so they stop making astrocytes toxic",
-      "description": "Agents that keep microglia from turning inflammatory, so fewer neurotoxic astrocytes form. In mice, blocking microglial release of TNF-α, IL-1α and C1q protected dopamine neurons; GLP-1 receptor agonists are one such route, and NOD2 or RIPK2 blockers aim at the same route one step later.",
+      "description": "Agents that keep microglia from turning inflammatory, so fewer neurotoxic astrocytes form. In mice, blocking microglial release of TNF-α, IL-1α and C1q protected dopamine neurons; GLP-1 receptor agonists are one such route, and NOD2 or RIPK2 blockers aim at the same route one step earlier.",
       "sources": [
         "29892066",
         "31136698"
@@ -1178,15 +1175,14 @@
         "40738791",
         "38101901",
         "33902708",
-        "29892066",
-        "34260042"
+        "29892066"
       ]
     },
     "NOD2 inhibitors": {
       "kind": "drug",
       "fullName": null,
       "note": "Block the sensor that starts the microglial NOD2 route",
-      "description": "Agents meant to stop NOD2 signaling. None is approved; the published NOD antagonists are early tool compounds aimed mostly at NOD1, and most work on this route targets RIPK2 instead. In the lab's 2024 preprint, deleting NOD2 protected dopamine neurons in α-synuclein fibril mice.",
+      "description": "Agents meant to stop NOD2 signaling. None is approved; the published NOD antagonists are early tool compounds aimed mostly at NOD1, and most work on this route targets RIPK2 instead. In the lab’s 2024 preprint, deleting NOD2 protected dopamine neurons in α-synuclein fibril mice.",
       "sources": [
         "38301029",
         "42001587"
@@ -1200,7 +1196,7 @@
       "kind": "drug",
       "fullName": null,
       "note": "Block the kinase that carries the microglial NOD2 signal",
-      "description": "Selective RIPK2 blockers such as WEHI-345, GSK583 and BI 706039 cut NOD-driven cytokines and ease inflammation in animal models; several work by pulling RIPK2 off its partner XIAP rather than blocking the kinase. None is approved. In the lab's 2024 preprint, deleting RIPK2 protected α-synuclein fibril mice.",
+      "description": "Selective RIPK2 blockers such as WEHI-345, GSK583 and BI 706039 cut NOD-driven cytokines and ease inflammation in animal models; several work by pulling RIPK2 off its partner XIAP rather than blocking the kinase. None is approved. In the lab’s 2024 preprint, deleting RIPK2 protected α-synuclein fibril mice.",
       "sources": [
         "25778803",
         "27109867",
@@ -1217,7 +1213,7 @@
       "kind": "drug",
       "fullName": null,
       "note": "Amiloride and the spider peptide PcTx1 close the acid-gated channel",
-      "description": "The diuretic amiloride blocks acid-sensing channels and the tarantula peptide PcTx1 blocks ASIC1a selectively. Amiloride protected dopamine neurons in an acute MPTP model, although ASIC1a-null mice were not protected in a subacute one; in the lab's 2026 preprint, blocking ASIC1a with a drug protected α-synucleinopathy mice.",
+      "description": "The diuretic amiloride blocks acid-sensing channels and the tarantula peptide PcTx1 blocks ASIC1a selectively. Amiloride protected dopamine neurons in an acute MPTP model, although ASIC1a-null mice were not protected in a subacute one; in the lab’s 2026 preprint, blocking ASIC1a with a drug protected α-synucleinopathy mice.",
       "sources": [
         "18606547",
         "10829030",
@@ -1240,7 +1236,9 @@
         "35394877"
       ],
       "pdb": null,
-      "papers": []
+      "papers": [
+        "35394877"
+      ]
     },
     "NLRP3 inhibitors": {
       "kind": "drug",
@@ -1330,14 +1328,13 @@
         "30385548",
         "28213892",
         "23974709",
-        "23550801",
-        "40996065"
+        "23550801"
       ]
     },
     "MIF nuclease inhibitors": {
       "kind": "drug",
       "fullName": null,
-      "note": "Block MIF's DNA cutting, the last step of parthanatos",
+      "note": "Block MIF’s DNA cutting, the last step of parthanatos",
       "description": "Compounds that block the DNA-cutting activity of MIF. The brain-penetrant inhibitor PAANIB-1 prevented dopamine neuron loss in α-synuclein fibril, α-synuclein overexpression and MPTP mouse models.",
       "sources": [
         "35545089"
@@ -2548,14 +2545,6 @@
       "doi": "10.1097/NEN.0b013e3181b44ed8",
       "dawson": "TM+VL"
     },
-    "20729864": {
-      "title": "Inhibitors of leucine-rich repeat kinase-2 protect against models of Parkinson's disease",
-      "authors": "Lee BD, Shin JH … Dawson TM",
-      "journal": "Nat Med",
-      "year": 2010,
-      "doi": "10.1038/nm.2199",
-      "dawson": "TM+VL"
-    },
     "21304957": {
       "title": "Resistance to MPTP-neurotoxicity in α-synuclein knockout mice is complemented by human α-synuclein and associated with increased β-synuclein and Akt activation",
       "authors": "Thomas B, Mandir AS … Lee MK",
@@ -2570,14 +2559,6 @@
       "journal": "Nat Med",
       "year": 2011,
       "doi": "10.1038/nm.2387",
-      "dawson": "TM+VL"
-    },
-    "21825151": {
-      "title": "Iduna is a poly(ADP-ribose) (PAR)-dependent E3 ubiquitin ligase that regulates DNA damage",
-      "authors": "Kang HC, Lee YI … Dawson TM",
-      "journal": "Proc Natl Acad Sci U S A",
-      "year": 2011,
-      "doi": "10.1073/pnas.1108799108",
       "dawson": "TM+VL"
     },
     "22451204": {
@@ -2732,14 +2713,6 @@
       "doi": "10.1021/acs.jproteome.0c01002",
       "dawson": "TM+VL"
     },
-    "34260042": {
-      "title": "Therapeutic Potential of a Novel Glucagon-like Peptide-1 Receptor Agonist, NLY01, in Experimental Autoimmune Encephalomyelitis",
-      "authors": "Gharagozloo M, Smith MD … Calabresi PA",
-      "journal": "Neurotherapeutics",
-      "year": 2021,
-      "doi": "10.1007/s13311-021-01088-5",
-      "dawson": "TM+VL"
-    },
     "34494462": {
       "title": "The potent and selective RIPK2 inhibitor BI 706039 improves intestinal inflammation in the TRUC mouse model of inflammatory bowel disease",
       "authors": "Ermann J, Matmusaev M … Byrne FR",
@@ -2805,14 +2778,6 @@
       "dawson": "TM+VL",
       "preprint": true
     },
-    "39576856": {
-      "title": "CalDAG-GEFI acts as a guanine nucleotide exchange factor for LRRK2 to regulate LRRK2 function and neurodegeneration",
-      "authors": "Liu Q, Huang B … Xiong Y",
-      "journal": "Sci Adv",
-      "year": 2024,
-      "doi": "10.1126/sciadv.adn5417",
-      "dawson": "TM+VL"
-    },
     "39803449": {
       "title": "Neuronal LAG3 facilitates pathogenic α-synuclein neuron-to-neuron propagation",
       "authors": "Yang X, Jeong D … Mao X",
@@ -2821,14 +2786,6 @@
       "doi": "10.1101/2025.01.03.631221",
       "dawson": "TM+VL",
       "preprint": true
-    },
-    "39972141": {
-      "title": "Dual regulation of mitochondrial fusion by Parkin-PINK1 and OMA1",
-      "authors": "Yamada T, Ikeda A … Sesaki H",
-      "journal": "Nature",
-      "year": 2025,
-      "doi": "10.1038/s41586-025-08590-2",
-      "dawson": "TM+VL"
     },
     "40232849": {
       "title": "Exploring [11C]CPPC as a CSF1R-targeted PET imaging marker for early Parkinson's disease severity",
@@ -2846,14 +2803,6 @@
       "doi": "10.1126/science.adu4132",
       "dawson": "TM+VL",
       "labPost": "https://www.thedawsonlab.org/the-dawson-lab-publication/lewy-body-dementia-promotion-by-air-pollutants"
-    },
-    "40996065": {
-      "title": "Multicenter Stroke Preclinical Assessment Network Analysis of Cardiovascular Risk Factor Subgroups Treated With the Poly(ADP-Ribose) Polymerase Inhibitor Veliparib",
-      "authors": "Koehler RC, Bedirian K … Lyden PD",
-      "journal": "J Am Heart Assoc",
-      "year": 2025,
-      "doi": "10.1161/JAHA.124.040914",
-      "dawson": "TM+VL"
     },
     "41542562": {
       "title": "Microglial Lag3 Drives α-Synuclein-induced Neurotoxic Activated (A1) Astrocytes and Neurodegeneration",

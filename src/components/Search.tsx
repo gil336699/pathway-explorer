@@ -1,4 +1,4 @@
-// "Find a protein or step": a combobox over the boxes, by name, full name, or a lab paper (PMID or author).
+// "Find a protein, step or paper": a combobox over the boxes, by name, full name, or a lab paper (PMID or author).
 
 import { forwardRef, useId, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { CONTENT } from '../data/content'
@@ -33,7 +33,7 @@ const Search = forwardRef<SearchHandle, Props>(function Search({ items, onPick }
     if (e.key === 'ArrowDown') {
       e.preventDefault()
       setOpen(true)
-      setAct((a) => Math.min(hits.length - 1, a + 1))
+      setAct((a) => Math.max(0, Math.min(hits.length - 1, a + 1)))
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
       setAct((a) => Math.max(0, a - 1))
@@ -55,7 +55,7 @@ const Search = forwardRef<SearchHandle, Props>(function Search({ items, onPick }
         ref={input}
         type="search"
         role="combobox"
-        aria-label="Find a protein or step"
+        aria-label="Find a protein, step or paper"
         aria-expanded={showList}
         aria-controls={listId}
         aria-activedescendant={showList && hits[act] ? `${listId}-${act}` : undefined}
@@ -81,10 +81,10 @@ const Search = forwardRef<SearchHandle, Props>(function Search({ items, onPick }
                 role="option"
                 aria-selected={i === act}
                 className={i === act ? 'act' : ''}
-                onPointerDown={(e) => {
-                  e.preventDefault()
-                  pick(i)
-                }}
+                // keep focus in the box on press; choose on click, once the finger is up, so on a phone the tap's
+                // click can't land on the toolbar button that was under the list
+                onPointerDown={(e) => e.preventDefault()}
+                onClick={() => pick(i)}
                 onPointerEnter={() => setAct(i)}
               >
                 <span className="hl">{h.label}</span>

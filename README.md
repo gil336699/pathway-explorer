@@ -27,12 +27,12 @@ gh api -X POST repos/gil336699/pathway-explorer/pages -f build_type=workflow
 
 ### On the lab's Squarespace site
 
-Squarespace's Code block needs the Core plan or higher (or a legacy Business or Commerce plan). Paste this into a Code block on the page, with the published address in `SRC`. The explorer posts its height and the page sizes the frame to fit, so there is no scroll bar inside it. The page only listens to messages from the explorer's own address and its own frame.
+Paste this into a Code block on the page, with the published address in `SRC`. The explorer posts its height and the page sizes the frame to fit, so there is no scroll bar inside it. The page only listens to messages from the explorer's own address and its own frame. Scripts in Code blocks need the Core plan or higher (or a legacy Business or Commerce plan); without them the frame keeps its first height, 480 px, and scrolls inside, so the explorer still works on every plan.
 
 ```html
 <iframe id="pathway-explorer" title="Pathway Explorer: pathways of neurodegeneration in Parkinson's disease"
   src="https://gil336699.github.io/pathway-explorer/" loading="lazy"
-  style="display:block;width:100%;height:820px;border:0"></iframe>
+  style="display:block;width:100%;height:480px;border:0"></iframe>
 <script>
 (function () {
   var SRC = 'https://gil336699.github.io'
@@ -46,7 +46,16 @@ Squarespace's Code block needs the Core plan or higher (or a legacy Business or 
 </script>
 ```
 
-Check the page logged out as well: logged in, Squarespace shows the site on its own `*.squarespace.com` address, which is fine for this snippet because it checks the explorer's address, not the page's.
+In the Fluid Engine editor (Squarespace 7.1):
+
+1. Add a Code block where the explorer should go, paste the snippet and save it.
+2. While editing, Squarespace doesn't run the script and shows a "Script Disabled" placeholder, so the block looks short. Drag the block's bottom edge up to the placeholder.
+3. The section keeps its old height until you lower it: Edit Section, then Row Count, and step it down until the section ends just under the block. The block's last row is as low as it goes.
+4. Save, and check the page logged out. On the live page the rows grow to fit the explorer.
+
+Logged in, Squarespace shows the site on its own `*.squarespace.com` address, which is fine for this snippet because it checks the explorer's address, not the page's.
+
+Checked live on an unlisted test page, logged out, 12 Dec 2026: the frame was 784 px tall at 1440 px wide, 684 at 1024, 1055 at 780 and 921 at 375 (phone), with no scroll bar inside and no sideways scroll.
 
 ## Layout
 
@@ -62,17 +71,17 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 ## Help in the app
 
 - Every control has a tooltip with its shortcut. Unavailable controls say why ("Choose a box first").
-- First visits get a three-step quick start in the corner of the drawing.
-- **?** opens the help: how to read the drawing (arrows, dashed loops, red bars and tables, ↑ and ↓) and the shortcuts.
+- First visits get three numbered steps: in the empty detail sheet, and on a phone over the drawing until a box is chosen.
+- **?** opens the help: how to read the drawing (arrows, dashed loops, red bars and tables, ↑ and ↓) and, on screens with a keyboard, the shortcuts.
 - Gestures that do something other than you may have meant say so: a plain scroll over an embedded drawing says how to zoom; a one-finger drag on a phone says to use two fingers.
 
 ## Workflow
 
 1. Hover a box: its note shows beside it.
-2. Click it, or find it by name, full name, or a lab paper's PMID or author.
+2. Click it, or find it by name, full name, or a lab paper's PMID ("PMID 30385548" works too) or author.
 3. Read the detail sheet. Drag the molecule to turn it; Pause stops it.
 4. Follow the links in the sheet ("Leads to", "Treated by", "Loops back to") to walk the pathway.
-5. Print or save a PDF: page 1 is the sheet with its title block, page 2 the detail of the chosen box.
+5. Print or save a PDF: page 1 is the sheet with its title block, the pages after it the detail of the chosen box.
 
 ## Feature reference
 
@@ -83,8 +92,8 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 | Flow | Auto picks right or down, whichever draws larger in the window, and keeps the current flow unless the other is clearly better. On a landscape window it starts with the figure's own left-to-right reading unless down draws at least 20 % larger. A flip re-frames the drawing |
 | Opening view | The whole drawing if its lettering reads; otherwise readable size, starting where the flow starts |
 | Overview map | Shows while part of the drawing is off screen; press or drag on it to move there |
-| Structure | The box's own protein only, from the entry's first biological assembly: no ligands, ions, water or partner proteins. If the RCSB PDB can't be reached, the sheet says so and offers Try again |
-| Lab papers | Up to 8, newest first, each with PubMed and DOI links, and a link to the lab's own post where there is one; preprints say "not yet peer reviewed" and link to PubMed only if PubMed lists them; only papers with Ted M. or Valina L. Dawson as an author |
+| Structure | The box's own protein only, from the entry's first biological assembly: no ligands, ions, water or partner proteins. If the RCSB PDB can't be reached or doesn't answer within 20 s, the sheet says so and offers Try again |
+| Lab papers | Up to 8, newest first, each with PubMed and DOI links, and a link to the lab's own post where there is one; preprints carry a Preprint tag, say "not yet peer reviewed" and link to PubMed only if PubMed lists them; only papers with Ted M. or Valina L. Dawson as an author |
 | Address | The chosen box, flow and theme live in the address (`#sel=MIF&flow=TB`), so a link opens the same view; editing the address in an open tab moves the view too |
 | Blueprint | White lines on blueprint blue; the molecule keeps its white mat |
 | Print | Landscape, 10 mm margins, sized to fit both US Letter and A4; a traced path prints as on screen, in ink with the rest in grey |
@@ -93,7 +102,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 
 | Control | Does |
 | --- | --- |
-| Find a protein or step | Finds boxes by name (α, alpha or a all work), full name, PMID or author |
+| Find a protein, step or paper | Finds boxes by name (α, alpha or a all work; accents optional), full name, PMID or author |
 | Auto · Right · Down | The direction of the flow |
 | Fit · − · + | The whole drawing; zoom out; zoom in |
 | Frame | Frames the chosen box's path at a readable size |
@@ -106,10 +115,10 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 
 | Key | Does |
 | --- | --- |
-| `/` | Find a protein or step |
+| `/` | Find a protein, step or paper |
 | `F` | Fit the whole drawing |
 | `+` `−` | Zoom in and out |
-| Arrow keys | Move between boxes: right follows the flow, left goes back, up and down move across (in a downward flow, down follows) |
+| Arrow keys | Move between boxes: right follows the flow, left goes back, up and down move across (in a downward flow, down follows); dashed loop lines are skipped |
 | `Enter` | Choose the focused box |
 | `Esc` | Clear the path |
 | `?` | Help |
@@ -130,14 +139,14 @@ Measured on an M1 Max in Chrome, 12 Dec 2026.
 
 | What | Measured |
 | --- | --- |
-| Layout of M-124 (50 boxes, 19 treatments, 67 arrows) | 2.8–3.4 ms (best and median of 12, headless Chrome) |
-| Crossings in M-124 | 14, in either flow |
+| Layout of M-124 (50 boxes, 19 treatments, 67 arrows) | 3.0–3.6 ms (best and median of 12, headless Chrome) |
+| Crossings in M-124 | 12, in either flow |
 | Molecule ready after choosing a box | 0.2–1.9 s (first load of an entry; 5 ms when already loaded) |
 | Turning | 60 frames per second |
 | Drawing surfaces after 13 proteins | 1 |
-| Download | 113 KB (gzip) for the explorer; 149 KB more for the molecule engine, loaded when a box has a structure, and 11 KB for the surface builder, loaded the first time a smooth surface is asked for |
+| Download | 128 KB (gzip) for the explorer, box texts and paper lists included; 149 KB more for the molecule engine, loaded when a box has a structure, and 11 KB for the surface builder, loaded the first time a smooth surface is asked for |
 | Smooth surface, first time for a protein | 0.1–4.8 s across the 22 structures (NLRP3's decamer and mTORC1 take longest); the atoms stay on screen meanwhile, and the last 4 surfaces are kept |
-| Print | 1 page (sheet), or 2 with a chosen box, on Letter and A4 |
+| Print | 1 page (sheet), plus 1–2 pages of detail with a chosen box (MIF 2, PARP-1 3 in all), on Letter and A4 |
 
 - The molecule needs WebGL 2 with float render targets; without it the sheet says so and links to rcsb.org.
 - Printing a live molecule is checked in Chrome only. Safari fires `beforeprint` only in the outer page, so print from inside the lab's page opens a new tab.

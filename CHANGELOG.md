@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.3.0 2026-12-12
+
+Three reviews of the explorer (as a user, as a developer and as a UI/UX designer) and a content expert's check, with every fix they asked for; the explorer also tried live on the lab's Squarespace site.
+
+Content
+- 10 box texts rewritten where the expert found them loose or hard to read: microglia activation inhibitors act one step earlier; Lag3 inhibitors block Lag3, so cells take up less pathologic α-synuclein; sporadic PD adds to the α-synuclein pool, and the α-synuclein text says sporadic disease, age and GBA variants feed it; new texts for TNF-α, IL-1α and C1q, immune system activation and ASC; plainer words for RIPK2, TSC1 + TSC2 and the interferon response. Straight apostrophes are now curly.
+- 7 papers taken off boxes they aren't about (among them a GLP-1 paper tested in a multiple sclerosis model, not PD; a negative stroke trial under PARP inhibitors; and two LRRK2 papers on autosomal dominant PD, whose drawn route runs through α-synuclein). 3 lab papers added: the 2002 A53T α-synuclein mouse and the 2005 screen of more than 1,900 patients on autosomal dominant PD, and the 2022 STING paper on cGAS inhibitors. 186 papers in all.
+- A preprint now carries a Preprint tag under its year, as well as "not yet peer reviewed".
+
+Reading the drawing
+- Lettering a size larger: box sub-labels 12 px, treatments 13 px, the key 11 px.
+- A faded treatment table keeps a pale red instead of turning grey, so it still reads as a treatment; a traced one gets a heavier frame.
+- The hover note says what a click gives: "Click for its papers and structure", "its lab papers", "its structure" or "what it does".
+- The empty detail sheet shows three numbered steps; on a phone the quick start stays over the drawing until a box is chosen.
+- The arrow keys skip dashed loop lines, so → always moves on along the flow (NRF-1 no longer jumps back round a loop).
+- The overview map is smaller and stays put while you drag on it.
+
+Finding and moving
+- Find takes "PMID 30385548" as well as the bare number, ignores accents, and no longer matches a single letter inside words.
+- On a phone, tapping a result in Find no longer also taps the box underneath.
+- A link that opens a box on a phone keeps the box above the bottom sheet.
+- Closing the sheet (Esc or ×) puts keyboard focus back on the box you were on. The skip link moves focus to the sheet without changing the address.
+- Links to other parts of a host page no longer reset the view.
+
+Molecules
+- TSC2 now shows TSC2 alone after TSC1 + TSC2, which share one PDB entry; before, the pair stayed on screen.
+- If one structure can't build a smooth surface, the next box still draws a surface; before, the rest of the visit fell back to atoms.
+- rcsb.org gets 20 s to answer; after that, or without a connection, the sheet says so in plain words and offers Try again. The last 4 structures are kept, so going back is quicker.
+
+Layout, print and access
+- On windows 1100 px and narrower the title block is one row (157 px tall at 768 px wide, down from 185). The credits no longer leave a hanging dot.
+- At 400 % zoom, choosing a box scrolls the sheet head into view.
+- Windows high contrast: boxes, lettering, sub-labels, the map and the quick-start numbers all stay visible.
+- Print: a long paper list breaks between papers, not inside one, and the title block prints whole. MIF prints on 2 pages, PARP-1 on 3, on Letter and A4.
+
+For the lab's Squarespace site
+- The README's snippet starts the frame at 480 px, and gives the Fluid Engine steps: drag the Code block short, then lower the section's Row Count. Checked live on an unlisted test page: the frame fits the explorer at 1440, 1024, 780 and 375 px wide, with no scroll bar inside it.
+
+Behind the scenes
+- Lint fails on any warning, Pages runs lint and tests before it publishes, and CI runs with read-only permissions. 67 tests, up from 55.
+
 ## 0.2.1 2026-12-12
 
 - The microglia route now runs in the order of the lab's 2024 preprint, at Gil's call: pathologic α-synuclein binds NOD2, NOD2 recruits RIPK2, RIPK2 switches the microglia on, and activated microglia release TNF-α, IL-1α and C1q. In 0.2.0 NOD2 and RIPK2 came after microglia activation, as the diagram draws them, so the NOD2 text and the drawing disagreed.

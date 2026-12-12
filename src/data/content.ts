@@ -31,6 +31,12 @@ export interface Pdb {
   why: string
 }
 
+/**
+ * One structure as the turntable draws it: an entry can hold several of the drawing's proteins (TSC1 + TSC2 and
+ * TSC2 both use 9CE3), so the UniProt accession is part of it. The viewer is keyed by this, so it starts afresh.
+ */
+export const structureKey = (p: Pick<Pdb, 'id' | 'uniprot'>) => p.id + ':' + p.uniprot
+
 export interface BoxContent {
   kind: string
   fullName: string | null
@@ -69,6 +75,13 @@ export function kindOf(n: { id: string; label: string; kind: string }, c: Conten
   const k = boxContent(n, c)?.kind
   if (!k) return shapeKind(n)
   return k === 'drug' ? 'treatment' : k
+}
+
+/** what a box's detail sheet holds beyond its text, for the hover note: "its papers and structure" */
+export function sheetOffers(n: { id: string; label: string }, c: Content = CONTENT): string {
+  const b = boxContent(n, c)
+  const papers = !!b && b.papers.length > 0, structure = !!b?.pdb
+  return papers && structure ? 'its papers and structure' : papers ? 'its lab papers' : structure ? 'its structure' : 'what it does'
 }
 
 /** a paper's key and its PubMed id: null for a preprint, which is keyed by its DOI */

@@ -1,7 +1,7 @@
 {
   "name": "pathway-explorer",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.3.0",
   "license": "MIT",
   "type": "module",
   "description": "An interactive pathway drawing for The Dawson Lab: trace a step, read what it does, see its protein turn and find the lab papers.",
@@ -12,7 +12,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:watch": "vitest"
   },

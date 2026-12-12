@@ -134,6 +134,15 @@ describe('layout of sheet M-124', () => {
     for (const l of ['AIF', 'PAR', 'PARP-1', 'AIMP2', 'Parkin', 'c-Abl', 'α-Syn aggregation', 'Nitrative oxidative stress', 'Autosomal dominant PD']) expect(up.has(l)).toBe(true)
     expect(up.has('Cell death')).toBe(false)
   })
+  it('leaves loop arrows out of a trace, so no box both leads to a box and follows it', () => {
+    const m = build(M124)
+    expect(m.loops).toBeGreaterThan(0)
+    for (const n of m.core) {
+      const tr = m.trace(n.id)!
+      const both = [...tr.up].filter((x) => tr.down.has(x)).map((x) => x.id)
+      expect(both, n.id).toEqual([])
+    }
+  })
   it('traces a drug as its target', () => {
     const m = build(M124)
     expect(m.trace('MIF nuclease inhibitors')!.node.id).toBe('MIF')

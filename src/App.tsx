@@ -8,14 +8,14 @@ import HoverNote from './components/HoverNote'
 import Search, { type SearchHandle } from './components/Search'
 import TitleBlock from './components/TitleBlock'
 import Tooltips from './components/Tooltips'
-import { boxContent, kindOf } from './data/content'
+import { boxContent, kindOf, sheetOffers } from './data/content'
 import { M124, SHEET } from './data/m124'
 import type { LNode, Model, Trace } from './graph/layout'
 import { canvasMeasure } from './graph/measure'
 import { parse } from './graph/parse'
 import { fullPageUrl, isEmbedded, postHeight } from './lib/embed'
 import type { Findable } from './lib/search'
-import { readHash, writeHash, type Theme } from './lib/state'
+import { isStateHash, readHash, writeHash, type Theme } from './lib/state'
 import { DrawingView, type DirMode, type Rect } from './view/drawingView'
 import { flowFacts, regArrow } from './view/facts'
 
@@ -73,6 +73,7 @@ export default function App() {
   const search = useRef<SearchHandle>(null)
   const hintTimer = useRef(0)
   const selRef = useRef<string | null>(first.sel)
+  const phoneRef = useRef(false)
 
   // ---- the drawing ----
   const choose = useCallback((id: string | null, by: 'pointer' | 'keyboard' | 'search' | 'link') => {
@@ -85,13 +86,21 @@ export default function App() {
       }
       return
     }
+    const prev = selRef.current
     v.setSelection(id)
     selRef.current = id
     setSel(id)
     setTrace(v.trace)
+    // a phone's sheet covers the bottom of the drawing: its head (56 px), or most of it when a link opens it
+    if (phoneRef.current) v.inset = !id ? 0 : by === 'link' ? Math.round(v.room().height * 0.72) : 56
     if (id && (by === 'search' || by === 'link')) {
       v.revealPath()
       v.focusBox(id)
+    }
+    // the sheet goes (×, or Esc on one of its links): keyboard focus goes back to the box it was about
+    if (!id && prev) {
+      const a = document.activeElement
+      if (!a || a === document.body || document.getElementById('sheet')?.contains(a)) v.focusBox(prev)
     }
     // a phone shows the sheet's head first, so the traced path stays in view; More opens it
     if (id && by === 'link') setSheetOpen(true)
@@ -162,6 +171,23 @@ export default function App() {
     mq.addEventListener('change', on)
     return () => mq.removeEventListener('change', on)
   }, [])
+  // keep the drawing's room under a phone's sheet in step with the sheet opening and closing
+  useEffect(() => {
+    phoneRef.current = phone
+    const v = view.current
+    if (v) v.inset = phone && sel ? (sheetOpen ? Math.round(v.room().height * 0.72) : 56) : 0
+  }, [phone, sel, sheetOpen])
+  // in a very short window (a phone zoomed to 400%) the sheet's head can sit below the screen: bring it up
+  useEffect(() => {
+    if (!phone || !sel) return
+    const id = requestAnimationFrame(() => {
+      const side = document.getElementById('sheet')
+      if (!side) return
+      const over = side.getBoundingClientRect().top + 56 - window.innerHeight
+      if (over > 0) window.scrollBy({ top: over, behavior: 'instant' })
+    })
+    return () => cancelAnimationFrame(id)
+  }, [phone, sel])
   useEffect(() => (EMBEDDED ? postHeight(appEl.current!) : undefined), [])
   // the toolbar's real height, so a phone's drawing fills the screen under it exactly
   useEffect(() => {
@@ -173,6 +199,7 @@ export default function App() {
   // a link pasted into the address bar of an open tab
   useEffect(() => {
     const on = () => {
+      if (!isStateHash(location.hash)) return
       const h = readHash(location.hash, (id) => GRAPH.nodes.some((n) => n.id === id))
       setDirMode(h.flow)
       if (h.theme) setTheme(h.theme)
@@ -293,7 +320,17 @@ export default function App() {
 
   return (
     <div ref={appEl} className={'app' + (EMBEDDED ? ' embedded' : '') + (phone ? ' is-phone' : '') + (sel ? ' has-sel' : '')}>
-      <a className="skip" href="#sheet">Skip to the detail sheet</a>
+      <a
+        className="skip"
+        href="#sheet"
+        onClick={(e) => {
+          // focus the sheet without touching the address, which holds the chosen box
+          e.preventDefault()
+          document.getElementById('sheet')?.focus()
+        }}
+      >
+        Skip to the detail sheet
+      </a>
       <header className="bar" aria-label="Drawing controls">
         <h1 className="sr-only">Pathway Explorer: {SHEET.title}</h1>
         <Search ref={search} items={items} onPick={(id) => choose(id, 'search')} />
@@ -348,7 +385,7 @@ export default function App() {
           Print<span className="long"> or save PDF</span>
         </button>
         {EMBEDDED && (
-          <a className="btn" href={fullPageUrl(writeHash({ sel, flow: dirMode }))} target="_blank" rel="noopener" data-tip="Open the explorer in its own tab">
+          <a className="btn" href={fullPageUrl(writeHash({ sel, flow: dirMode }))} target="_blank" rel="noreferrer" data-tip="Open the explorer in its own tab">
             Open<span className="long"> full page</span>
           </a>
         )}
@@ -357,29 +394,29 @@ export default function App() {
       </header>
 
       <main className="work">
-        <div className="stage" aria-label={`${SHEET.title}, sheet ${SHEET.id}`}>
+        <div className="stage" role="region" aria-label={`${SHEET.title}, sheet ${SHEET.id}`}>
           <div className="host" ref={host} />
           {hover && hoverNode && hover.id !== sel && (
             <HoverNote
               rect={hover.rect}
               room={room}
               by={hover.by}
-              chosen={hover.id === sel}
+              offers={sheetOffers(hoverNode)}
               title={`${regArrow(hoverNode)}${hoverNode.label}${hoverNode.sub ? ' ' + hoverNode.sub : ''}`}
               note={hoverC?.note ?? (hoverNode.host ? `A treatment that acts on ${hoverNode.host.label}` : kindOf(hoverNode).replace(/^./, (c) => c.toUpperCase()))}
             />
           )}
           {hint && <div className="hint-toast" role="status">{hint}</div>}
-          {!seen && !sel && (
+          {phone && !seen && !sel && (
             <div className="quick" role="note" aria-label="Quick start">
               {touch ? (
-                <ol>
+                <ol className="qsteps">
                   <li><b>Tap</b> a box to trace its path</li>
                   <li><b>Open</b> its detail sheet for papers and structure</li>
                   <li><b>Pinch</b> to zoom, drag to move</li>
                 </ol>
               ) : (
-                <ol>
+                <ol className="qsteps">
                   <li><b>Hover</b> a box for a note</li>
                   <li><b>Click</b> it to trace its path</li>
                   <li><b>Read</b> its papers and structure on the detail sheet</li>
@@ -390,7 +427,7 @@ export default function App() {
           )}
         </div>
         <div className="rule-v" aria-hidden="true" />
-        <div id="sheet" className={'side' + (phone ? ' phone' : '') + (phone && sheetOpen && sel ? ' open' : '')}>
+        <div id="sheet" tabIndex={-1} className={'side' + (phone ? ' phone' : '') + (phone && sheetOpen && sel ? ' open' : '')}>
           <DetailSheet
             model={model}
             node={node}
@@ -398,6 +435,7 @@ export default function App() {
             onJump={(id) => choose(id, 'link')}
             onClose={() => choose(null, 'pointer')}
             phone={phone}
+            touch={touch}
             open={sheetOpen}
             onToggle={() => setSheetOpen((o) => !o)}
           />

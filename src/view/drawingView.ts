@@ -45,6 +45,8 @@ export class DrawingView {
   readonly svg: SVGSVGElement
   /** what a box is, for its accessible name; the app sets it to read the box texts */
   kindOf: (n: KindSource) => string = kindName
+  /** px at the bottom of the drawing covered by a phone's detail sheet: framing a path keeps out from under it */
+  inset = 0
   private world: SVGGElement
   private content: SVGGElement
   private gE: SVGGElement
@@ -232,13 +234,15 @@ export class DrawingView {
       el('rect', { class: 'hit', x: -n.w / 2, y: -n.h / 2, width: n.w, height: n.h }, g)
       el('rect', { class: 'box', x: -n.w / 2, y: -n.h / 2, width: n.w, height: n.h }, g)
       const ch = n.lines.length * S.lh + S.subLh * n.subLines.length, top = -ch / 2
+      // each line ends in a space (not drawn: SVG drops a text's trailing space), so the box's text reads as words
+      // ("Microglia activation", not "Microgliaactivation") and matches its accessible name
       n.lines.forEach((line, i) => {
         const t = el('text', { class: 'nm', x: 0, y: (top + S.lh / 2 + i * S.lh).toFixed(1), 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g)
-        t.textContent = line
+        t.textContent = line + ' '
       })
       n.subLines.forEach((line, j) => {
         const t = el('text', { class: 'sub', x: 0, y: (top + n.lines.length * S.lh + S.subLh / 2 + j * S.subLh).toFixed(1), 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g)
-        t.textContent = line
+        t.textContent = line + ' '
       })
       this.nodeDom.set(n.id, g)
       if (n.sched) {
@@ -256,7 +260,7 @@ export class DrawingView {
           if (ri) el('path', { class: 'rule', d: `M${-sc.w / 2} ${y0} H${sc.w / 2}` }, rg)
           row.lines.forEach((line, i) => {
             const t = el('text', { x: 0, y: (y0 + S.padY + S.lh / 2 + i * S.lh).toFixed(1), 'text-anchor': 'middle', 'dominant-baseline': 'central' }, rg)
-            t.textContent = line
+            t.textContent = line + ' '
           })
           this.rowDom.set(row.id, rg)
         })
@@ -304,9 +308,10 @@ export class DrawingView {
     this.refreshMini()
     const b = geo.bounds, p = 8
     this.mini.setAttribute('viewBox', `${b.x - p} ${b.y - p} ${b.w + 2 * p} ${b.h + 2 * p}`)
-    const mw = Math.min(200, Math.max(120, 140 * Math.sqrt(b.w / b.h)))
-    const mh = Math.min(140, (mw * (b.h + 2 * p)) / (b.w + 2 * p))
-    this.mini.style.width = (mh < 140 ? mw : (140 * (b.w + 2 * p)) / (b.h + 2 * p)).toFixed(0) + 'px'
+    // small, so it hides as little of the drawing as it can: about 100 px across
+    const mw = Math.min(140, Math.max(96, 100 * Math.sqrt(b.w / b.h)))
+    const mh = Math.min(100, (mw * (b.h + 2 * p)) / (b.w + 2 * p))
+    this.mini.style.width = (mh < 100 ? mw : (100 * (b.w + 2 * p)) / (b.h + 2 * p)).toFixed(0) + 'px'
     this.mini.style.height = mh.toFixed(0) + 'px'
   }
 
@@ -321,7 +326,7 @@ export class DrawingView {
     const all = x0 <= b.x + 2 && y0 <= b.y + 2 && x0 + w >= b.x + b.w - 2 && y0 + h >= b.y + b.h - 2
     const show = !all && R.width >= 420
     this.mini.classList.toggle('show', show)
-    if (show) this.placeMini(R)
+    if (show && this.gest?.type !== 'mini') this.placeMini(R)
     this.miniView.setAttribute('x', x0.toFixed(1))
     this.miniView.setAttribute('y', y0.toFixed(1))
     this.miniView.setAttribute('width', w.toFixed(1))
@@ -399,7 +404,7 @@ export class DrawingView {
   private clamp() {
     const R = this.room(), b = this.bounds, k = this.k
     const minTx = R.width - PAD - (b.x + b.w) * k, maxTx = PAD - b.x * k
-    const minTy = R.height - PAD - (b.y + b.h) * k, maxTy = PAD - b.y * k
+    const minTy = R.height - this.inset - PAD - (b.y + b.h) * k, maxTy = PAD - b.y * k
     this.tx = minTx > maxTx ? (minTx + maxTx) / 2 : Math.min(maxTx, Math.max(minTx, this.tx))
     this.ty = minTy > maxTy ? (minTy + maxTy) / 2 : Math.min(maxTy, Math.max(minTy, this.ty))
   }
@@ -431,7 +436,8 @@ export class DrawingView {
       if (q.n === tr.node) at = { x: q.x, y: q.y }
     }
     if (!at) return false
-    const R = this.room()
+    // the part of the drawing not under a phone's detail sheet
+    const R0 = this.room(), R = { width: R0.width, height: Math.max(80, R0.height - this.inset) }
     const kPath = Math.min((R.width - 2 * PAD) / (x1 - x0), (R.height - 2 * PAD) / (y1 - y0), 1.4)
     const fk = this.fitK()
     if (fk >= READABLE * 0.94 && !frame) {
@@ -562,7 +568,7 @@ export class DrawingView {
     const along = m.TB ? { fw: 'ArrowDown', bw: 'ArrowUp', a: 'ArrowLeft', b: 'ArrowRight' } : { fw: 'ArrowRight', bw: 'ArrowLeft', a: 'ArrowUp', b: 'ArrowDown' }
     if (key === along.fw || key === along.bw) {
       const fw = key === along.fw
-      const cand = m.E.filter((e) => (fw ? e.S === n : e.T === n)).map((e) => (fw ? e.T : e.S))
+      const cand = m.E.filter((e) => !e.rev && (fw ? e.S === n : e.T === n)).map((e) => (fw ? e.T : e.S))
       if (!cand.length) return null
       cand.sort((x, y) => Math.abs(x.v - n.v) - Math.abs(y.v - n.v))
       return cand[0].id

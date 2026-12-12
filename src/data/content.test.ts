@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { M124 } from './m124'
 import { parse } from '../graph/parse'
-import { boxContent, CONTENT, papersFor } from './content'
+import { boxContent, CONTENT, papersFor, sheetOffers, structureKey, type BoxContent, type Content } from './content'
 
 const g = parse(M124)
 
@@ -54,5 +54,32 @@ describe('the box content', () => {
       const ys = papersFor(n).map((p) => p.year)
       expect(ys, n.id).toEqual([...ys].sort((a, b) => b - a))
     }
+  })
+})
+
+describe('looking a box up', () => {
+  const box = (note: string, extra: Partial<BoxContent> = {}): BoxContent => ({ kind: 'protein', fullName: null, note, description: '', sources: [], papers: [], pdb: null, ...extra }) as BoxContent
+  const c: Content = { boxes: { Parkin: box('the original'), 'Parkin~p': box('the marked copy') }, papers: {} } as unknown as Content
+  it('finds a marked copy by its own id before its shared name', () => {
+    expect(boxContent({ id: 'Parkin~p', label: 'Parkin' }, c)!.note).toBe('the marked copy')
+    expect(boxContent({ id: 'Parkin', label: 'Parkin' }, c)!.note).toBe('the original')
+  })
+  it('gives the drawing’s marked copies their own texts', () => {
+    for (const id of ['α-Syn~p', 'Parkin~p']) {
+      const n = g.nodes.find((x) => x.id === id)!
+      expect(boxContent(n)!.note, id).not.toBe(boxContent({ id: n.label, label: n.label })!.note)
+    }
+  })
+  it('keys a structure by its entry and its protein, so two proteins in one entry are two structures', () => {
+    expect(structureKey({ id: '9CE3', uniprot: 'Q92574,P49815' })).not.toBe(structureKey({ id: '9CE3', uniprot: 'P49815' }))
+    expect(structureKey({ id: '9CE3', uniprot: 'P49815' })).toBe(structureKey({ id: '9CE3', uniprot: 'P49815' }))
+  })
+  it('says in the hover note only what the sheet really holds', () => {
+    const pdb = { id: '1ABC', uniprot: 'P1', gene: 'X', title: '', method: '', resolution: null, chains: '', why: '' }
+    const d: Content = { boxes: { A: box('', { papers: [1], pdb }), B: box('', { papers: [1] }), C: box('', { pdb }), D: box('') }, papers: {} } as unknown as Content
+    expect(sheetOffers({ id: 'A', label: 'A' }, d)).toBe('its papers and structure')
+    expect(sheetOffers({ id: 'B', label: 'B' }, d)).toBe('its lab papers')
+    expect(sheetOffers({ id: 'C', label: 'C' }, d)).toBe('its structure')
+    expect(sheetOffers({ id: 'D', label: 'D' }, d)).toBe('what it does')
   })
 })

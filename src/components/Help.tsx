@@ -10,10 +10,10 @@ interface Props {
 }
 
 const KEYS: [string, string][] = [
-  ['/', 'Find a protein or step'],
+  ['/', 'Find a protein, step or paper'],
   ['F', 'Fit the whole drawing'],
   ['+  −', 'Zoom in and out'],
-  ['Arrow keys', 'Move between boxes: the arrow along the flow (→, or ↓ when it runs down) follows it, the opposite one goes back'],
+  ['Arrow keys', 'Move between boxes: the arrow along the flow (→, or ↓ when it runs down) follows it, the opposite one goes back; dashed loop lines are skipped'],
   ['Enter', 'Choose the focused box'],
   ['Esc', 'Clear the path'],
   ['?', 'This help'],
@@ -49,14 +49,19 @@ export default function Help({ open, touch, onClose }: Props) {
         )}
         <p>Lines with an arrowhead lead to the next step. Dashed lines loop back to an earlier one. A red line ending in a bar blocks a step; the red tables list the treatments being studied for that step. ↑ and ↓ mark a level or activity that is raised or lowered in disease.</p>
         <p>Drag to move the drawing. Pinch, or hold ⌘ or Ctrl and scroll, to zoom. On a page that holds the drawing, use two fingers to move it.</p>
-        <h3>Shortcuts</h3>
-        <table className="keys">
-          <tbody>
-            {KEYS.map(([k, v]) => (
-              <tr key={k}><td><kbd>{k}</kbd></td><td>{v}</td></tr>
-            ))}
-          </tbody>
-        </table>
+        {/* a touch screen has no keyboard to speak of */}
+        {!touch && (
+          <>
+            <h3>Shortcuts</h3>
+            <table className="keys">
+              <tbody>
+                {KEYS.map(([k, v]) => (
+                  <tr key={k}><td><kbd>{k}</kbd></td><td>{v}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
       </div>
     </dialog>
   )

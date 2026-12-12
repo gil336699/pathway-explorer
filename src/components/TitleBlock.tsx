@@ -49,7 +49,11 @@ export default function TitleBlock({ selected }: Props) {
         <span className="k">Credits</span>
         {/* no-break spaces: a narrow column or an A4 print breaks the line between roles, never inside a name */}
         <span>Research The{'\u00a0'}Dawson{'\u00a0'}Lab</span>
-        <span>Drawing{'\u00a0'}Gil{'\u00a0'}Chen · Code{'\u00a0'}Claude</span>
+        {/* the two roles wrap as wholes, so no dot is left at the end of a line */}
+        <span className="roles">
+          <span>Drawing{'\u00a0'}Gil{'\u00a0'}Chen</span>
+          <span>Code{'\u00a0'}Claude</span>
+        </span>
       </div>
       <div className="tb-foot">
         <span>

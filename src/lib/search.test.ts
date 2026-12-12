@@ -49,3 +49,20 @@ describe('search', () => {
     expect(search('  - ', items, CONTENT)).toEqual([])
   })
 })
+
+describe('forgiving search', () => {
+  it('ignores accents', () => {
+    expect(ids('synucléin')).toEqual(ids('synuclein'))
+    expect(ids('synuclein').length).toBeGreaterThan(0)
+  })
+  it('reads "PMID 30385548" as the number', () => {
+    expect(ids('PMID 30385548')).toEqual(ids('30385548'))
+    expect(ids('pmid:30385548')).toEqual(ids('30385548'))
+    expect(ids('30385548').length).toBeGreaterThan(0)
+  })
+  it('doesn’t list every name with a b in it for "β"', () => {
+    const withB = g.nodes.filter((n) => /b/i.test(n.label) && !/^b/i.test(n.label)).length
+    expect(withB).toBeGreaterThan(0)
+    expect(ids('β').length).toBeLessThan(withB)
+  })
+})
