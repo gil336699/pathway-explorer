@@ -1,0 +1,2103 @@
+{
+  "boxes": {
+    "Autosomal dominant PD": {
+      "kind": "process",
+      "fullName": "Autosomal dominant Parkinson disease",
+      "note": "Inherited PD caused by one altered copy of a gene",
+      "description": "Inherited forms of Parkinson disease (PD) in which a single altered copy of a gene, such as SNCA (α-synuclein) or LRRK2, is enough to cause disease. The route shown here runs through mutations in the α-synuclein gene.",
+      "sources": [
+        "21639795",
+        "9197268"
+      ],
+      "pdb": null,
+      "papers": [
+        "29386392",
+        "25251388",
+        "21639795",
+        "20547124",
+        "12531866"
+      ]
+    },
+    "α-Syn mutations": {
+      "kind": "process",
+      "fullName": "α-Synuclein (SNCA) gene mutations",
+      "note": "Point mutations or extra copies of the α-synuclein gene",
+      "description": "Missense mutations such as A53T, or duplication and triplication of the SNCA gene, cause dominantly inherited PD. They make α-synuclein more abundant or more prone to misfold, so they feed directly into aggregation.",
+      "sources": [
+        "9197268",
+        "12084935",
+        "21639795"
+      ],
+      "pdb": null,
+      "papers": [
+        "33776654",
+        "27348587",
+        "22357653",
+        "16239241",
+        "12084935"
+      ]
+    },
+    "Sporadic PD": {
+      "kind": "process",
+      "fullName": "Sporadic Parkinson disease",
+      "note": "PD with no single causal gene; most cases",
+      "description": "Most people with PD have no single causal mutation; their disease is thought to arise from aging, genetic risk variants and environmental exposures acting together. In this figure it raises the burden of pathologic α-synuclein.",
+      "sources": [
+        "33749710",
+        "24029689"
+      ],
+      "pdb": null,
+      "papers": [
+        "33749710",
+        "24029689",
+        "20187240"
+      ]
+    },
+    "Age": {
+      "kind": "process",
+      "fullName": null,
+      "note": "The strongest risk factor for PD",
+      "description": "Aging is the largest risk factor for PD. With age, protein clearance, mitochondrial function and DNA repair decline, and nigral dopamine neurons are lost even in healthy people, which favors α-synuclein build-up.",
+      "sources": [
+        "31501588",
+        "18297291",
+        "36710687"
+      ],
+      "pdb": null,
+      "papers": [
+        "36710687",
+        "18297291"
+      ]
+    },
+    "GBA mutations": {
+      "kind": "process",
+      "fullName": "GBA1 (glucocerebrosidase gene) mutations",
+      "note": "Common genetic risk factor that weakens a lysosomal enzyme",
+      "description": "Variants in GBA1, which encodes the lysosomal enzyme glucocerebrosidase (GCase), are the most common genetic risk factor for PD. Lower GCase activity lets lipids build up and lets α-synuclein accumulate.",
+      "sources": [
+        "19846850",
+        "29310663",
+        "29311330"
+      ],
+      "pdb": null,
+      "papers": [
+        "34644545",
+        "31755958",
+        "29311330",
+        "29310663",
+        "27571329"
+      ]
+    },
+    "α-Syn": {
+      "kind": "protein",
+      "fullName": "α-Synuclein",
+      "note": "Presynaptic protein that misfolds and builds up in PD",
+      "description": "A small presynaptic protein (gene SNCA), and the main component of Lewy bodies. Aging, GBA variants and oxidative stress raise its pathologic forms; in this figure Y39-phosphorylated α-synuclein, aggregated α-synuclein and fibrils taken in through Lag3 all add to that pool.",
+      "sources": [
+        "39609631",
+        "27348587",
+        "27708076"
+      ],
+      "pdb": {
+        "id": "8A9L",
+        "uniprot": "P37840",
+        "gene": "SNCA",
+        "title": "Cryo-EM structure of alpha-synuclein filaments from Parkinson's disease and dementia with Lewy bodies",
+        "method": "cryo-EM",
+        "resolution": 2.2,
+        "chains": "three stacked α-synuclein chains forming one segment of a single-protofilament filament (the Lewy fold); two short unidentified peptides are not α-synuclein",
+        "why": "Filaments extracted from human PD and dementia with Lewy bodies brain: the pathologic form this pathway centers on, at 2.2 Å. Free α-synuclein is disordered and has no X-ray or cryo-EM structure. Also used for the p-Y39 copy."
+      },
+      "papers": [
+        "39609631",
+        "39510038",
+        "33177086",
+        "31255487",
+        "27348587"
+      ]
+    },
+    "α-Syn~p": {
+      "kind": "protein",
+      "fullName": "α-Synuclein",
+      "note": "α-Synuclein phosphorylated at tyrosine 39 by c-Abl",
+      "description": "c-Abl adds a phosphate to α-synuclein at tyrosine 39 (p-Y39). This form accumulates in PD brain and Lewy bodies, and Y39 phosphorylation by c-Abl enhances α-synuclein aggregation in vitro.",
+      "sources": [
+        "39609631",
+        "27348587",
+        "27708076"
+      ],
+      "pdb": {
+        "id": "8A9L",
+        "uniprot": "P37840",
+        "gene": "SNCA",
+        "title": "Cryo-EM structure of alpha-synuclein filaments from Parkinson's disease and dementia with Lewy bodies",
+        "method": "cryo-EM",
+        "resolution": 2.2,
+        "chains": "three stacked α-synuclein chains forming one segment of a single-protofilament filament (the Lewy fold); two short unidentified peptides are not α-synuclein",
+        "why": "Filaments extracted from human PD and dementia with Lewy bodies brain: the pathologic form this pathway centers on, at 2.2 Å. Free α-synuclein is disordered and has no X-ray or cryo-EM structure. Also used for the p-Y39 copy."
+      },
+      "papers": [
+        "39609631",
+        "39510038",
+        "33177086",
+        "31255487",
+        "27348587"
+      ]
+    },
+    "Lag3": {
+      "kind": "protein",
+      "fullName": "Lymphocyte-activation gene 3",
+      "note": "Cell-surface receptor that takes α-syn fibrils into neurons",
+      "description": "An immune-cell receptor also reported on neurons. It binds fibrillar α-synuclein far more tightly than the monomer and triggers its uptake, so pathology passes from cell to cell; lacking Lag3 slowed spread and neuron loss in mice.",
+      "sources": [
+        "27708076",
+        "38821932",
+        "33776654"
+      ],
+      "pdb": {
+        "id": "7TZG",
+        "uniprot": "P18627",
+        "gene": "LAG3",
+        "title": "Structure of human LAG3 in complex with antibody single-chain variable fragment",
+        "method": "X-ray",
+        "resolution": 3.71,
+        "chains": "LAG3 ectodomain (domains D1 to D4) homodimer; two antibody scFv fragments are partners",
+        "why": "Every human LAG3 structure carries an antibody or MHC partner; this one is LAG3-dominated and includes D1, the domain that binds the α-synuclein C terminus. Resolution 3.7 Å is modest."
+      },
+      "papers": [
+        "38821932",
+        "38327094",
+        "34172566",
+        "33776654",
+        "27708076"
+      ]
+    },
+    "α-Syn aggregation": {
+      "kind": "key step",
+      "fullName": "α-Synuclein aggregation",
+      "note": "α-Syn misfolds into oligomers and fibrils that seed more",
+      "description": "Misfolded α-synuclein stacks into oligomers and amyloid fibrils that template further misfolding, forming Lewy pathology. Here aggregates add to pathologic α-synuclein and set off glial inflammation, oxidative stress, mitochondrial damage and neuronal mTORC1 activation.",
+      "sources": [
+        "39609631",
+        "30385548",
+        "27348587"
+      ],
+      "pdb": null,
+      "papers": [
+        "39609631",
+        "35021742",
+        "30385548",
+        "27348587",
+        "15944382"
+      ]
+    },
+    "Cell death": {
+      "kind": "key step",
+      "fullName": null,
+      "note": "Loss of dopamine and other neurons, the endpoint here",
+      "description": "The common endpoint of every route in the figure. Neurons, chiefly substantia nigra dopamine neurons, die through parthanatos, inflammasome activation, toxic glia and failing protein and energy balance, causing the symptoms of PD.",
+      "sources": [
+        "38552851",
+        "28674991",
+        "35654037"
+      ],
+      "pdb": null,
+      "papers": [
+        "38552851",
+        "32381174",
+        "28674991",
+        "19127586"
+      ]
+    },
+    "Nitrative oxidative stress": {
+      "kind": "process",
+      "fullName": null,
+      "note": "Damage from reactive oxygen and nitrogen species",
+      "description": "Excess reactive oxygen species and nitric oxide-derived peroxynitrite damage proteins, lipids and DNA. Driven here by aggregates and failing mitochondria, it modifies α-synuclein, activates c-Abl and, through DNA damage, overactivates PARP-1.",
+      "sources": [
+        "29413528",
+        "8080500",
+        "20823226",
+        "39609631"
+      ],
+      "pdb": null,
+      "papers": [
+        "29413528",
+        "16005074",
+        "15105460",
+        "10581083",
+        "8080500"
+      ]
+    },
+    "Mitochondrial dysfunction": {
+      "kind": "process",
+      "fullName": null,
+      "note": "Failing mitochondria: less energy, more oxidants",
+      "description": "Mitochondria make less ATP and leak more reactive oxygen species. Here α-synuclein aggregates, PAR and lost PGC-1α/NRF-1-driven biogenesis impair them, and they in turn feed oxidative stress, AIMP2 build-up and the neuronal NLRP3 inflammasome.",
+      "sources": [
+        "39379975",
+        "26324925",
+        "21467298",
+        "35654037"
+      ],
+      "pdb": null,
+      "papers": [
+        "39379975",
+        "38906862",
+        "32138754",
+        "28061689",
+        "26324925"
+      ]
+    },
+    "Immune system activation": {
+      "kind": "process",
+      "fullName": null,
+      "note": "Innate and adaptive immune responses to α-syn",
+      "description": "Pathologic α-synuclein is sensed by innate immune cells and can be presented to T cells: T cells from people with PD recognize α-synuclein peptides. Sustained immune activation contributes to neuron loss.",
+      "sources": [
+        "28636593",
+        "39609631",
+        "35172141"
+      ],
+      "pdb": null,
+      "papers": [
+        "35172141",
+        "28636593"
+      ]
+    },
+    "Microglia activation": {
+      "kind": "process",
+      "fullName": null,
+      "note": "Brain immune cells switch to an inflammatory state",
+      "description": "Microglia, the brain's resident immune cells, take up α-synuclein aggregates and become inflammatory. They release TNF-α, IL-1α and C1q, which make astrocytes neurotoxic, and their STING and NLRP3 signaling adds to the damage.",
+      "sources": [
+        "28099414",
+        "29892066",
+        "31036561",
+        "35394877"
+      ],
+      "pdb": null,
+      "papers": [
+        "35394877",
+        "32736085",
+        "31036561",
+        "29892066",
+        "28099414"
+      ]
+    },
+    "TNF-α, IL-1α, C1q": {
+      "kind": "protein",
+      "fullName": "Tumor necrosis factor α, interleukin-1α and complement component 1q",
+      "note": "Microglial signals that together make astrocytes neurotoxic",
+      "description": "Three signals secreted by activated microglia. Together they are necessary and sufficient to turn astrocytes into a neurotoxic reactive state (called A1); α-synuclein fibrils raise them in mice, and the GLP-1 receptor agonist NLY01 blocks this.",
+      "sources": [
+        "28099414",
+        "29892066"
+      ],
+      "pdb": {
+        "id": "1TNF",
+        "uniprot": "P01375",
+        "gene": "TNF",
+        "title": "THE STRUCTURE OF TUMOR NECROSIS FACTOR-ALPHA AT 2.6 ANGSTROMS RESOLUTION. IMPLICATIONS FOR RECEPTOR BINDING",
+        "method": "X-ray",
+        "resolution": 2.6,
+        "chains": "TNF-α homotrimer",
+        "why": "Representative of the three signals: wild-type human TNF-α trimer, ligand-free, the first named. IL-1α and C1q are not shown."
+      },
+      "papers": [
+        "33902708",
+        "31136698",
+        "29892066",
+        "28099414"
+      ]
+    },
+    "Neurotoxic reactive astrocytes": {
+      "kind": "process",
+      "fullName": null,
+      "note": "Astrocytes that stop supporting neurons and turn toxic",
+      "description": "Astrocytes exposed to TNF-α, IL-1α and C1q lose their normal support functions and become toxic to neurons and oligodendrocytes. Such A1 astrocytes are abundant in PD brain, and blocking their formation protected dopamine neurons in mice.",
+      "sources": [
+        "28099414",
+        "29892066"
+      ],
+      "pdb": null,
+      "papers": [
+        "33902708",
+        "32736085",
+        "31136698",
+        "29892066",
+        "28099414"
+      ]
+    },
+    "cGAS": {
+      "kind": "protein",
+      "fullName": "Cyclic GMP–AMP synthase",
+      "note": "Enzyme that senses DNA in the cytoplasm and makes cGAMP",
+      "description": "A sensor for DNA that has leaked into the cytoplasm from the nucleus or mitochondria. Bound to DNA, it makes the messenger cGAMP, which activates STING; α-synuclein fibrils raised cGAMP in microglia–astrocyte cultures.",
+      "sources": [
+        "23258413",
+        "35394877"
+      ],
+      "pdb": {
+        "id": "4LEV",
+        "uniprot": "Q8N884",
+        "gene": "CGAS",
+        "title": "Structure of human cGAS",
+        "method": "X-ray",
+        "resolution": 1.952,
+        "chains": "cGAS catalytic domain, monomer",
+        "why": "Wild-type human cGAS catalytic domain at 1.95 Å with no partners. Human DNA-bound structures (e.g. 6CT9) carry engineered mutations, and the DNA would be stripped anyway."
+      },
+      "papers": [
+        "35394877"
+      ]
+    },
+    "STING": {
+      "kind": "protein",
+      "fullName": "Stimulator of interferon genes",
+      "note": "Relay that turns cGAMP into an interferon response",
+      "description": "An endoplasmic reticulum protein that, once bound by cGAMP, activates the kinase TBK1 and interferon signaling. STING-deficient mice were spared neuron loss after α-synuclein fibril injection, and STING is raised in PD substantia nigra.",
+      "sources": [
+        "35394877"
+      ],
+      "pdb": {
+        "id": "7SII",
+        "uniprot": "Q86WV6",
+        "gene": "STING1",
+        "title": "Human STING bound to both cGAMP and 1-[(2-chloro-6-fluorophenyl)methyl]-3,3-dimethyl-2-oxo-N-[(2,4,6-trifluorophenyl)methyl]-2,3-dihydro-1H-indole-6-carboxamide (Compound 53)",
+        "method": "cryo-EM",
+        "resolution": 3.45,
+        "chains": "full-length STING tetramer (two dimers side by side) bound to cGAMP",
+        "why": "Full-length human STING in its activated, oligomerized cGAMP-bound state; a small-molecule agonist (C53) in the transmembrane domain helps hold the oligomer."
+      },
+      "papers": [
+        "35394877"
+      ]
+    },
+    "Interferon response": {
+      "kind": "process",
+      "fullName": null,
+      "note": "Antiviral-style gene program switched on by STING",
+      "description": "Interferon-stimulated genes such as Cxcl10 and Ifit1 rise in the striatum of α-synuclein fibril-injected mice, and this rise depends on STING. The chronic antiviral-style signaling promotes neuroinflammation and neuron loss.",
+      "sources": [
+        "35394877"
+      ],
+      "pdb": null,
+      "papers": [
+        "35394877"
+      ]
+    },
+    "NLRP3": {
+      "kind": "protein",
+      "fullName": "NOD-, LRR- and pyrin domain-containing protein 3",
+      "note": "Danger sensor that assembles the inflammasome",
+      "description": "A danger sensor that assembles the inflammasome. In microglia, α-synuclein aggregates prime and activate it; in dopamine neurons, parkin normally tags NLRP3 for degradation, so parkin loss lets it accumulate and assemble.",
+      "sources": [
+        "31036561",
+        "35654037",
+        "30381407"
+      ],
+      "pdb": {
+        "id": "8EJ4",
+        "uniprot": "Q96P20",
+        "gene": "NLRP3",
+        "title": "Cryo-EM structure of the active NLRP3 inflammasome disk",
+        "method": "cryo-EM",
+        "resolution": 3.4,
+        "chains": "NLRP3 decamer disc (residues 133 to 1034, pyrin domain not included); ten NEK7 kinases are partners",
+        "why": "Active human NLRP3 inflammasome disc, the assembled state this box shows rising, at 3.4 Å; NLRP3 dominates the entry."
+      },
+      "papers": [
+        "35654037",
+        "31036561"
+      ]
+    },
+    "Inflammasome activation": {
+      "kind": "process",
+      "fullName": null,
+      "note": "NLRP3, ASC and caspase-1 assemble into a signaling complex",
+      "description": "NLRP3 recruits the adaptor ASC, which forms large specks that activate caspase-1. In microglia this releases IL-1β; in parkin-deficient neurons, mitochondrial oxidants from PARIS build-up help drive assembly, and the neurons die.",
+      "sources": [
+        "35654037",
+        "31036561"
+      ],
+      "pdb": null,
+      "papers": [
+        "35654037",
+        "31036561"
+      ]
+    },
+    "ASC": {
+      "kind": "protein",
+      "fullName": "Apoptosis-associated speck-like protein containing a CARD (PYCARD)",
+      "note": "Adaptor that links NLRP3 to caspase-1 in a speck",
+      "description": "An adaptor with a pyrin domain and a CARD domain. Activated NLRP3 nucleates ASC filaments that gather into a speck, recruiting and activating caspase-1; ASC oligomerizes in parkin-deficient dopamine neurons and in α-synuclein-exposed microglia.",
+      "sources": [
+        "35654037",
+        "31036561"
+      ],
+      "pdb": {
+        "id": "9WZ4",
+        "uniprot": "Q9ULZ3",
+        "gene": "PYCARD",
+        "title": "Full-length ASC-PYD filament",
+        "method": "cryo-EM",
+        "resolution": 3.21,
+        "chains": "filament of 14 full-length ASC molecules assembled through their pyrin domains",
+        "why": "Full-length human ASC in the filament form that builds the inflammasome speck, at 3.2 Å, with no partners."
+      },
+      "papers": [
+        "35654037",
+        "31036561"
+      ]
+    },
+    "Caspase-1": {
+      "kind": "protein",
+      "fullName": "Caspase-1 (interleukin-1β-converting enzyme)",
+      "note": "Protease switched on by the inflammasome",
+      "description": "A protease activated within the inflammasome. In microglia it cuts pro-IL-1β into active IL-1β; in parkin-deficient neurons it cleaves gasdermin D without detectable IL-1β release, and knocking it down prevented their death.",
+      "sources": [
+        "35654037",
+        "31036561"
+      ],
+      "pdb": {
+        "id": "2HBQ",
+        "uniprot": "P29466",
+        "gene": "CASP1",
+        "title": "Crystal structure of wildtype human caspase-1 in complex with 3-[2-(2-benzyloxycarbonylamino-3-methyl-butyrylamino)-propionylamino]-4-oxo-pentanoic acid (z-VAD-FMK)",
+        "method": "X-ray",
+        "resolution": 1.8,
+        "chains": "active caspase-1 as two p20/p10 heterodimers; a peptide inhibitor sits in each active site",
+        "why": "Wild-type human active caspase-1 at 1.8 Å in its functional two-heterodimer form; only a small peptide inhibitor would be stripped."
+      },
+      "papers": [
+        "35654037",
+        "31036561"
+      ]
+    },
+    "IL-1β": {
+      "kind": "protein",
+      "fullName": "Interleukin-1β",
+      "note": "Inflammatory cytokine released by activated microglia",
+      "description": "A potent inflammatory cytokine made as an inactive precursor and released once caspase-1 cleaves it. α-Synuclein aggregates drive its release from microglia, and sustained IL-1β signaling feeds neuroinflammation and neuron loss.",
+      "sources": [
+        "31036561",
+        "30381407"
+      ],
+      "pdb": {
+        "id": "8RYS",
+        "uniprot": "P01584",
+        "gene": "IL1B",
+        "title": "Human IL-1beta, unliganded",
+        "method": "X-ray",
+        "resolution": 1.16,
+        "chains": "mature IL-1β monomer",
+        "why": "Ligand-free mature human IL-1β at 1.16 Å; the active cytokine is a monomer."
+      },
+      "papers": [
+        "31036561"
+      ]
+    },
+    "TSC1 + TSC2": {
+      "kind": "protein",
+      "fullName": "Tuberous sclerosis complex (hamartin and tuberin)",
+      "note": "Protein complex that keeps mTORC1 in check",
+      "description": "TSC1 (hamartin) and TSC2 (tuberin) form a complex that switches off Rheb, the activator of mTORC1. Pathologic α-synuclein binds TSC2 and destabilizes the complex, releasing this brake.",
+      "sources": [
+        "38019930"
+      ],
+      "pdb": {
+        "id": "9CE3",
+        "uniprot": "Q92574,P49815",
+        "gene": "TSC1,TSC2",
+        "title": "Structure of the TSC:WIPI3 lysosomal recruitment complex",
+        "method": "cryo-EM",
+        "resolution": 2.9,
+        "chains": "TSC core of two TSC1 and two TSC2 chains; TBC1D7 and WIPI3 are partners",
+        "why": "Highest-resolution human TSC complex (2.9 Å), holding both proteins of this box; keep both accessions."
+      },
+      "papers": [
+        "38019930",
+        "18320306"
+      ]
+    },
+    "TSC2": {
+      "kind": "protein",
+      "fullName": "Tuberin (tuberous sclerosis complex 2)",
+      "note": "Brake on mTORC1; lowered here, so mTORC1 runs unchecked",
+      "description": "The catalytic part of the TSC complex, a GTPase-activating protein that keeps Rheb, and thus mTORC1, switched off. With TSC2 lowered by pathologic α-synuclein, mTORC1 is overactive; extra TSC2 rescued α-synuclein flies.",
+      "sources": [
+        "38019930"
+      ],
+      "pdb": {
+        "id": "9CE3",
+        "uniprot": "P49815",
+        "gene": "TSC2",
+        "title": "Structure of the TSC:WIPI3 lysosomal recruitment complex",
+        "method": "cryo-EM",
+        "resolution": 2.9,
+        "chains": "two TSC2 chains within the TSC complex; TSC1, TBC1D7 and WIPI3 are partners",
+        "why": "No structure of TSC2 alone; the human TSC complex at 2.9 Å, keeping only the TSC2 chains."
+      },
+      "papers": [
+        "38019930",
+        "18320306"
+      ]
+    },
+    "mTORC1": {
+      "kind": "protein",
+      "fullName": "Mechanistic target of rapamycin complex 1",
+      "note": "Growth kinase complex; overactive, it boosts translation",
+      "description": "A kinase complex (mTOR, Raptor and mLST8) that drives protein synthesis and restrains autophagy and lysosome production. Pathologic α-synuclein activates it; blocking mTOR or protein synthesis rescued dopamine neurons in mouse and fly models.",
+      "sources": [
+        "38019930",
+        "22343943"
+      ],
+      "pdb": {
+        "id": "6BCX",
+        "uniprot": "P42345,Q8N122,Q9BVC4",
+        "gene": "MTOR,RPTOR,MLST8",
+        "title": "mTORC1 structure refined to 3.0 angstroms",
+        "method": "cryo-EM",
+        "resolution": 3.23,
+        "chains": "dimer of mTOR–Raptor–mLST8 (two copies each); 4E-BP1 is a partner",
+        "why": "Human mTORC1 at about 3 Å; keep all three core subunits so the complex reads as mTORC1, not mTOR alone."
+      },
+      "papers": [
+        "38019930"
+      ]
+    },
+    "Endolysosomal dysfunction": {
+      "kind": "process",
+      "fullName": null,
+      "note": "Endosomes and lysosomes fail to clear cargo",
+      "description": "Endosomes and lysosomes, the cell's recycling system, fail to break down cargo such as α-synuclein. Overactive mTORC1 restrains autophagy and lysosome production; irisin, by enhancing endolysosomal degradation, lowered pathologic α-synuclein in mice.",
+      "sources": [
+        "22343943",
+        "38019930",
+        "36044549"
+      ],
+      "pdb": null,
+      "papers": [
+        "36044549"
+      ]
+    },
+    "Abnormal protein translation": {
+      "kind": "process",
+      "fullName": null,
+      "note": "Excess protein synthesis that overloads neurons",
+      "description": "Overactive mTORC1 raises mRNA translation and overall protein synthesis, adding to the protein load on stressed neurons. Blocking protein synthesis protected dopamine neurons from α-synuclein toxicity; LRRK2 mutations also disturb translation.",
+      "sources": [
+        "38019930",
+        "38397070",
+        "24725412"
+      ],
+      "pdb": null,
+      "papers": [
+        "38397070",
+        "38019930",
+        "34759048",
+        "32846140",
+        "24725412"
+      ]
+    },
+    "c-Abl": {
+      "kind": "protein",
+      "fullName": "Abelson tyrosine kinase 1 (ABL1)",
+      "note": "Stress-activated kinase that tags parkin and α-syn",
+      "description": "A tyrosine kinase switched on by oxidative stress and α-synuclein pathology. It phosphorylates parkin at Y143, shutting off its ligase activity, and α-synuclein at Y39, which promotes aggregation; c-Abl is active in PD brain.",
+      "sources": [
+        "20823226",
+        "27348587",
+        "31237944"
+      ],
+      "pdb": {
+        "id": "2FO0",
+        "uniprot": "P00519",
+        "gene": "ABL1",
+        "title": "Organization of the SH3-SH2 Unit in Active and Inactive Forms of the c-Abl Tyrosine Kinase",
+        "method": "X-ray",
+        "resolution": 2.27,
+        "chains": "one c-Abl molecule, the SH3–SH2–kinase core of isoform 1b, with its myristoyl group",
+        "why": "Largest human c-Abl at good resolution (2.27 Å), with the regulatory domains; it carries a kinase-dead D382N substitution and an ATP-site inhibitor, and shows the autoinhibited form, not the active one drawn here."
+      },
+      "papers": [
+        "36652533",
+        "34581802",
+        "29103051",
+        "27348587",
+        "20823226"
+      ]
+    },
+    "Parkin": {
+      "kind": "protein",
+      "fullName": "Parkin (PRKN), an E3 ubiquitin ligase",
+      "note": "Ubiquitin ligase inactivated by c-Abl; its targets pile up",
+      "description": "An E3 ubiquitin ligase, mutated in autosomal recessive PD, that tags proteins for destruction. c-Abl phosphorylation at Y143 inactivates it, so its substrates AIMP2, PARIS and NLRP3 accumulate and drive neuron death.",
+      "sources": [
+        "20823226",
+        "21376232",
+        "35654037",
+        "31237944"
+      ],
+      "pdb": {
+        "id": "5C1Z",
+        "uniprot": "O60260",
+        "gene": "PRKN",
+        "title": "Parkin (UblR0RBR)",
+        "method": "X-ray",
+        "resolution": 1.79,
+        "chains": "one parkin molecule, Ubl through RING2 with the flexible linker removed, in its autoinhibited form",
+        "why": "Near-full-length human parkin at 1.79 Å with no partners; the autoinhibited fold fits the lowered parkin activity drawn here."
+      },
+      "papers": [
+        "36378485",
+        "35654037",
+        "31237944",
+        "28860335",
+        "20823226"
+      ]
+    },
+    "Parkin~p": {
+      "kind": "protein",
+      "fullName": "Parkin (PRKN), an E3 ubiquitin ligase",
+      "note": "Parkin phosphorylated at tyrosine 143 by c-Abl, inactive",
+      "description": "c-Abl phosphorylates parkin at tyrosine 143, blocking its ubiquitin ligase activity and protective function. Tyrosine-phosphorylated parkin is found in PD brain, and blocking or deleting c-Abl prevents it in mouse models.",
+      "sources": [
+        "20823226",
+        "21376232",
+        "35654037",
+        "31237944"
+      ],
+      "pdb": {
+        "id": "5C1Z",
+        "uniprot": "O60260",
+        "gene": "PRKN",
+        "title": "Parkin (UblR0RBR)",
+        "method": "X-ray",
+        "resolution": 1.79,
+        "chains": "one parkin molecule, Ubl through RING2 with the flexible linker removed, in its autoinhibited form",
+        "why": "Near-full-length human parkin at 1.79 Å with no partners; the autoinhibited fold fits the lowered parkin activity drawn here."
+      },
+      "papers": [
+        "36378485",
+        "35654037",
+        "31237944",
+        "28860335",
+        "20823226"
+      ]
+    },
+    "AIMP2": {
+      "kind": "protein",
+      "fullName": "Aminoacyl-tRNA synthetase complex-interacting multifunctional protein 2",
+      "note": "Parkin substrate that builds up and overactivates PARP-1",
+      "description": "Normally a scaffold of the tRNA synthetase complex, AIMP2 accumulates when parkin is inactive. In the nucleus, excess AIMP2 binds and activates PARP-1 without DNA damage, causing age-dependent loss of dopamine neurons in mice.",
+      "sources": [
+        "23974709",
+        "20823226",
+        "16135753"
+      ],
+      "pdb": {
+        "id": "5A34",
+        "uniprot": "Q13155",
+        "gene": "AIMP2",
+        "title": "The crystal structure of the GST-like domains complex of EPRS-AIMP2",
+        "method": "X-ray",
+        "resolution": 2.6,
+        "chains": "the AIMP2 GST-like domain, residues 90 to 320; one EPRS GST-like domain is a partner",
+        "why": "No structure of AIMP2 alone; this is its largest folded domain (2.6 Å, wild type), from a 1:1 complex with an EPRS domain that is a little smaller."
+      },
+      "papers": [
+        "31237944",
+        "23974709",
+        "20823226",
+        "16135753"
+      ]
+    },
+    "PARP-1": {
+      "kind": "protein",
+      "fullName": "Poly(ADP-ribose) polymerase 1",
+      "note": "DNA-damage enzyme whose overactivation makes toxic PAR",
+      "description": "A nuclear enzyme that marks DNA damage with poly(ADP-ribose) (PAR). Oxidative DNA damage, AIMP2 and pathologic α-synuclein overactivate it in PD models, and PARP inhibitors or PARP-1 deletion prevented α-synuclein toxicity.",
+      "sources": [
+        "30385548",
+        "23974709",
+        "8080500"
+      ],
+      "pdb": {
+        "id": "4DQY",
+        "uniprot": "P09874",
+        "gene": "PARP1",
+        "title": "Structure of Human PARP-1 bound to a DNA double strand break",
+        "method": "X-ray",
+        "resolution": 3.25,
+        "chains": "one PARP-1 molecule as three fragments (Zn1, Zn3 and WGR–catalytic domains) bound to a DNA break; the DNA is a partner",
+        "why": "Largest human PARP-1 assembly at 3.25 Å, in its DNA-activated state; full-length PARP-1 has not been solved in one piece."
+      },
+      "papers": [
+        "42139290",
+        "30385548",
+        "23974709",
+        "10318960",
+        "8080500"
+      ]
+    },
+    "PAR": {
+      "kind": "molecule",
+      "fullName": "Poly(ADP-ribose)",
+      "note": "Polymer made by PARP-1 that acts as a death signal",
+      "description": "Chains of ADP-ribose made by PARP-1. Excess PAR is itself toxic: it binds AIF and frees it from mitochondria, and it converts α-synuclein fibrils into a more toxic strain. PAR is raised in PD cerebrospinal fluid.",
+      "sources": [
+        "17116882",
+        "21467298",
+        "30385548"
+      ],
+      "pdb": null,
+      "papers": [
+        "39331414",
+        "36103513",
+        "30385548",
+        "21467298",
+        "17116882"
+      ]
+    },
+    "AIF": {
+      "kind": "protein",
+      "fullName": "Apoptosis-inducing factor (AIFM1)",
+      "note": "Mitochondrial protein that PAR releases to the nucleus",
+      "description": "A mitochondrial flavoprotein needed for normal energy production. When it binds PAR, AIF is released from mitochondria and moves to the nucleus, bringing the nuclease MIF with it, a key step in parthanatos.",
+      "sources": [
+        "21467298",
+        "12114629",
+        "27846469"
+      ],
+      "pdb": {
+        "id": "1M6I",
+        "uniprot": "O95831",
+        "gene": "AIFM1",
+        "title": "Crystal Structure of Apoptosis Inducing Factor (AIF)",
+        "method": "X-ray",
+        "resolution": 1.8,
+        "chains": "monomer of mature AIF (residues 121 to 613) with its FAD cofactor",
+        "why": "Wild-type human AIF at 1.8 Å, the mitochondrial form that is released in parthanatos, with no partners."
+      },
+      "papers": [
+        "33853653",
+        "21467298",
+        "19863494",
+        "17116881",
+        "12114629"
+      ]
+    },
+    "MIF": {
+      "kind": "protein",
+      "fullName": "Macrophage migration inhibitory factor (PAAN)",
+      "note": "AIF-recruited nuclease that cuts DNA in parthanatos",
+      "description": "Best known as a cytokine, MIF is also a nuclease (PAAN). AIF carries it into the nucleus, where it cuts genomic DNA into large fragments, the final step of parthanatos; blocking its nuclease activity protected dopamine neurons.",
+      "sources": [
+        "27846469",
+        "35545089"
+      ],
+      "pdb": {
+        "id": "3DJH",
+        "uniprot": "P14174",
+        "gene": "MIF",
+        "title": "Macrophage Migration Inhibitory Factor (MIF) at 1.25 A Resolution",
+        "method": "X-ray",
+        "resolution": 1.25,
+        "chains": "MIF homotrimer",
+        "why": "Native-sequence human MIF at 1.25 Å with no ligands or tags (1GD0 carries a His tag)."
+      },
+      "papers": [
+        "41703302",
+        "39929577",
+        "38396375",
+        "35545089",
+        "27846469"
+      ]
+    },
+    "PARIS": {
+      "kind": "protein",
+      "fullName": "Parkin-interacting substrate (ZNF746)",
+      "note": "Parkin substrate that represses PGC-1α when it builds up",
+      "description": "A zinc-finger transcriptional repressor normally kept low by parkin. When parkin fails, PARIS accumulates and shuts down the PGC-1α gene, starving neurons of new mitochondria; PARIS build-up alone kills dopamine neurons in mice.",
+      "sources": [
+        "21376232",
+        "26324925",
+        "31237944"
+      ],
+      "pdb": null,
+      "papers": [
+        "40022229",
+        "37870275",
+        "34321320",
+        "31237944",
+        "21376232"
+      ]
+    },
+    "PGC-1α": {
+      "kind": "protein",
+      "fullName": "Peroxisome proliferator-activated receptor γ coactivator 1α",
+      "note": "Master regulator of mitochondrial biogenesis, lowered here",
+      "description": "A transcriptional coactivator that switches on genes for new mitochondria, including NRF-1. PARIS represses it; deleting it in adult mice causes dopamine neuron loss, and it is reduced in PD substantia nigra.",
+      "sources": [
+        "21376232",
+        "27622213"
+      ],
+      "pdb": null,
+      "papers": [
+        "40022229",
+        "34321320",
+        "32138754",
+        "27622213",
+        "21376232"
+      ]
+    },
+    "NRF-1": {
+      "kind": "protein",
+      "fullName": "Nuclear respiratory factor 1",
+      "note": "Transcription factor for mitochondrial genes, lowered here",
+      "description": "A transcription factor turned on by PGC-1α that drives genes for mitochondrial respiration and mitochondrial DNA upkeep. PARIS-driven loss of PGC-1α lowers NRF-1, so mitochondrial mass and respiration decline.",
+      "sources": [
+        "21376232",
+        "26324925"
+      ],
+      "pdb": {
+        "id": "8K4L",
+        "uniprot": "Q16656",
+        "gene": "NRF1",
+        "title": "Crystal structure of NRF1 homodimer in complex with DNA",
+        "method": "X-ray",
+        "resolution": 2.1,
+        "chains": "NRF-1 homodimer bound to DNA (the DNA is a partner)",
+        "why": "Human NRF-1 homodimer, its DNA-binding functional form, at 2.1 Å."
+      },
+      "papers": [
+        "32138754",
+        "21376232"
+      ]
+    },
+    "α-Syn reduction": {
+      "kind": "drug",
+      "fullName": null,
+      "note": "Lowers how much α-syn neurons make",
+      "description": "Approaches that lower α-synuclein production, such as antisense oligonucleotides or RNA-degrading molecules aimed at SNCA messenger RNA. Less α-synuclein leaves less to aggregate; such lowering blocked fibril seeding in cultured neurons.",
+      "sources": [
+        "42446976",
+        "33682798"
+      ],
+      "pdb": null,
+      "papers": [
+        "42446976",
+        "39849529"
+      ]
+    },
+    "Pathologic α-Syn immunotherapy": {
+      "kind": "drug",
+      "fullName": null,
+      "note": "Antibodies or vaccines against misfolded α-syn",
+      "description": "Antibodies or vaccines aimed at misfolded α-synuclein outside cells, to clear it and stop its spread. In 2022 phase 2 trials, the antibodies prasinezumab and cinpanemab did not clearly slow early PD.",
+      "sources": [
+        "35921451",
+        "35921450",
+        "39849529"
+      ],
+      "pdb": null,
+      "papers": [
+        "39849529",
+        "39609631"
+      ]
+    },
+    "α-Syn aggregation inhibitors": {
+      "kind": "drug",
+      "fullName": null,
+      "note": "Small molecules that stop α-syn from clumping",
+      "description": "Small molecules designed to stop α-synuclein from forming or seeding oligomers and fibrils. Candidates such as anle138b reduced α-synuclein pathology and protected neurons in mouse models.",
+      "sources": [
+        "23604588",
+        "39609631"
+      ],
+      "pdb": null,
+      "papers": [
+        "39849529",
+        "39609631"
+      ]
+    },
+    "Lag3 inhibitors": {
+      "kind": "drug",
+      "fullName": null,
+      "note": "Block the receptor that takes up α-syn fibrils",
+      "description": "Antibodies or other agents that block Lag3 so neurons take up less fibrillar α-synuclein. In mice, an anti-Lag3 antibody blocked fibril uptake and neurodegeneration; a Lag3-blocking antibody, relatlimab, is approved for melanoma.",
+      "sources": [
+        "38821932",
+        "27708076",
+        "34986285"
+      ],
+      "pdb": null,
+      "papers": [
+        "39849529",
+        "38821932",
+        "27708076"
+      ]
+    },
+    "GBA modulators": {
+      "kind": "drug",
+      "fullName": null,
+      "note": "Boost GCase or cut the lipids it fails to clear",
+      "description": "Drugs that raise glucocerebrosidase (GCase) activity, such as the chaperone ambroxol, or reduce its lipid substrates. Ambroxol reached the brain in an open-label trial; venglustat, a substrate-reduction drug, showed no benefit in GBA-linked PD.",
+      "sources": [
+        "31930374",
+        "37479372",
+        "29311330"
+      ],
+      "pdb": null,
+      "papers": [
+        "34644545",
+        "29311330",
+        "29310663"
+      ]
+    },
+    "Inhibitors of microglia activation": {
+      "kind": "drug",
+      "fullName": null,
+      "note": "Calm microglia so they stop making astrocytes toxic",
+      "description": "Agents that keep microglia from turning inflammatory, so fewer neurotoxic astrocytes form. In mice, blocking microglial release of TNF-α, IL-1α and C1q protected dopamine neurons; GLP-1 receptor agonists are one such route.",
+      "sources": [
+        "29892066",
+        "31136698"
+      ],
+      "pdb": null,
+      "papers": [
+        "33902708",
+        "31136698",
+        "29892066"
+      ]
+    },
+    "GLP-1 receptor agonists": {
+      "kind": "drug",
+      "fullName": "Glucagon-like peptide-1 receptor agonists",
+      "note": "Diabetes drugs tested in PD to calm microglia",
+      "description": "Diabetes and obesity drugs that activate the GLP-1 receptor. NLY01 blocked microglia-driven astrocyte conversion in mice; in trials, lixisenatide modestly slowed motor decline, while exenatide and NLY01 showed no disease-modifying benefit.",
+      "sources": [
+        "29892066",
+        "38598572",
+        "39919773",
+        "38101901"
+      ],
+      "pdb": null,
+      "papers": [
+        "40738791",
+        "38101901",
+        "33902708",
+        "29892066"
+      ]
+    },
+    "cGAS inhibitors": {
+      "kind": "drug",
+      "fullName": null,
+      "note": "Block the DNA sensor upstream of STING",
+      "description": "Small molecules that stop cGAS from making cGAMP, which would quiet STING-driven interferon signaling. Human cGAS inhibitors work in cells; in PD models the evidence so far comes from removing STING, not from cGAS drugs.",
+      "sources": [
+        "31113940",
+        "35394877"
+      ],
+      "pdb": null,
+      "papers": []
+    },
+    "NLRP3 inhibitors": {
+      "kind": "drug",
+      "fullName": null,
+      "note": "Block NLRP3 inflammasome assembly in glia and neurons",
+      "description": "Small molecules such as MCC950 that stop NLRP3 from assembling the inflammasome. MCC950 protected dopamine neurons in α-synuclein mouse models and prevented the death of parkin-deficient human dopamine neurons.",
+      "sources": [
+        "25686105",
+        "30381407",
+        "35654037"
+      ],
+      "pdb": null,
+      "papers": [
+        "35654037"
+      ]
+    },
+    "mTORC1 inhibitors": {
+      "kind": "drug",
+      "fullName": null,
+      "note": "Damp overactive mTORC1, as rapamycin does",
+      "description": "Drugs such as rapamycin and its analogues that block mTORC1. In α-synuclein fibril-injected mice and α-synuclein flies, inhibiting mTOR or protein synthesis prevented dopamine neuron loss and movement problems.",
+      "sources": [
+        "38019930"
+      ],
+      "pdb": null,
+      "papers": [
+        "38019930"
+      ]
+    },
+    "Irisin": {
+      "kind": "drug",
+      "fullName": "Irisin (cleaved from FNDC5)",
+      "note": "Exercise hormone that helps clear pathologic α-syn",
+      "description": "A hormone released from muscle during exercise, cut from the protein FNDC5, that crosses into the brain. In α-synuclein fibril-injected mice it enhanced endolysosomal breakdown of pathologic α-synuclein and prevented dopamine neuron loss.",
+      "sources": [
+        "36044549",
+        "22237023"
+      ],
+      "pdb": {
+        "id": "4LSD",
+        "uniprot": "Q8NAU1",
+        "gene": "FNDC5",
+        "title": "Myokine structure",
+        "method": "X-ray",
+        "resolution": 2.28,
+        "chains": "irisin dimer (two FNDC5 fibronectin type III domains)",
+        "why": "The only irisin structure: human, 2.28 Å, in its dimer form. Included because irisin is a protein, although this box is a drug."
+      },
+      "papers": [
+        "36044549"
+      ]
+    },
+    "c-Abl inhibitors": {
+      "kind": "drug",
+      "fullName": null,
+      "note": "Kinase blockers such as nilotinib and IkT-148009",
+      "description": "Drugs that block c-Abl, keeping parkin active and limiting α-synuclein phosphorylation. They protected neurons in mouse models, but nilotinib, a cancer drug with poor brain entry, showed no benefit in a 2021 PD trial; brain-penetrant inhibitors are being developed.",
+      "sources": [
+        "24786396",
+        "36652533",
+        "33315105"
+      ],
+      "pdb": null,
+      "papers": [
+        "40022229",
+        "36652533",
+        "33315105",
+        "29103051",
+        "24786396"
+      ]
+    },
+    "PARP inhibitors": {
+      "kind": "drug",
+      "fullName": null,
+      "note": "Cancer drugs that block PARP-1 and toxic PAR",
+      "description": "Drugs such as olaparib, approved for some cancers, that block PARP-1 so less toxic PAR forms. In mouse models they prevented α-synuclein- and AIMP2-induced dopamine neuron loss, and they have been proposed for repurposing in PD.",
+      "sources": [
+        "30385548",
+        "23974709",
+        "28213892"
+      ],
+      "pdb": null,
+      "papers": [
+        "38552851",
+        "30385548",
+        "28213892",
+        "23974709"
+      ]
+    },
+    "MIF nuclease inhibitors": {
+      "kind": "drug",
+      "fullName": null,
+      "note": "Block MIF's DNA cutting, the last step of parthanatos",
+      "description": "Compounds that block the DNA-cutting activity of MIF. The brain-penetrant inhibitor PAANIB-1 prevented dopamine neuron loss in α-synuclein fibril, α-synuclein overexpression and MPTP mouse models.",
+      "sources": [
+        "35545089"
+      ],
+      "pdb": null,
+      "papers": [
+        "39929577",
+        "38396375",
+        "35545089"
+      ]
+    },
+    "PARIS inhibitors": {
+      "kind": "drug",
+      "fullName": null,
+      "note": "Stop PARIS from repressing PGC-1α, e.g. farnesol",
+      "description": "Approaches that stop PARIS from shutting down PGC-1α. Farnesol, a natural compound, promotes farnesylation of PARIS and prevented dopamine neuron loss in PARIS, adult parkin-knockout and α-synuclein fibril mouse models.",
+      "sources": [
+        "34321320"
+      ],
+      "pdb": null,
+      "papers": [
+        "34744054",
+        "34321320"
+      ]
+    },
+    "Parkin or PINK1 activators": {
+      "kind": "drug",
+      "fullName": null,
+      "note": "Switch parkin back on, directly or through PINK1",
+      "description": "Compounds meant to restore parkin's ubiquitin ligase activity, directly or by activating its upstream kinase PINK1, so substrates such as PARIS, AIMP2 and NLRP3 are cleared again. Candidates are in development; none is approved.",
+      "sources": [
+        "36378485",
+        "36432705",
+        "23953109"
+      ],
+      "pdb": null,
+      "papers": [
+        "36378485",
+        "23535647"
+      ]
+    }
+  },
+  "papers": {
+    "41703302": {
+      "title": "Autoimmune neuroinflammation leads to neuronal death via MIF nuclease-mediated parthanatos",
+      "authors": "Mace JW, Gadani SP … Calabresi PA",
+      "journal": "Nat Neurosci",
+      "year": 2026,
+      "doi": "10.1038/s41593-026-02201-7",
+      "dawson": "TM+VL"
+    },
+    "42139290": {
+      "title": "PARP1 deficiency mitigates amyloid pathology, neurodegeneration, and cognitive decline in a familial Alzheimer's disease model",
+      "authors": "Jhaldiyal A, Kumari M … Dawson VL",
+      "journal": "Proc Natl Acad Sci U S A",
+      "year": 2026,
+      "doi": "10.1073/pnas.2525028123",
+      "dawson": "TM+VL"
+    },
+    "42446976": {
+      "title": "Targeted α-synuclein mRNA degradation by PMO-based RNA-degrading chimeras",
+      "authors": "Wang N, Hegde S … Wang J",
+      "journal": "Proc Natl Acad Sci U S A",
+      "year": 2026,
+      "doi": "10.1073/pnas.2526461123",
+      "dawson": "TM"
+    },
+    "39609631": {
+      "title": "α-Synuclein pathology as a target in neurodegenerative diseases",
+      "authors": "Park H, Kam TI … Dawson TM",
+      "journal": "Nat Rev Neurol",
+      "year": 2025,
+      "doi": "10.1038/s41582-024-01043-w",
+      "dawson": "TM+VL"
+    },
+    "39849529": {
+      "title": "Emerging targets of α-synuclein spreading in α-synucleinopathies: a review of mechanistic pathways and interventions",
+      "authors": "Kuo G, Kumbhar R … Mao X",
+      "journal": "Mol Neurodegener",
+      "year": 2025,
+      "doi": "10.1186/s13024-025-00797-1",
+      "dawson": "TM+VL"
+    },
+    "39919773": {
+      "title": "Exenatide once a week versus placebo as a potential disease-modifying treatment for people with Parkinson's disease in the UK: a phase 3, multicentre, double-blind, parallel-group, randomised, placebo-controlled trial",
+      "authors": "Vijiaratnam N, Girges C … Foltynie T",
+      "journal": "Lancet",
+      "year": 2025,
+      "doi": "10.1016/S0140-6736(24)02808-3",
+      "dawson": null
+    },
+    "39929577": {
+      "title": "Targeting PAAN/MIF nuclease activity in parthanatos-associated brain diseases",
+      "authors": "Guttman LC, Yang L … Dawson TM",
+      "journal": "Adv Pharmacol",
+      "year": 2025,
+      "doi": "10.1016/bs.apha.2024.12.001",
+      "dawson": "TM+VL"
+    },
+    "40022229": {
+      "title": "Preclinical studies and transcriptome analysis in a model of Parkinson's disease with dopaminergic ZNF746 expression",
+      "authors": "Kim JH, Yang S … Lee Y",
+      "journal": "Mol Neurodegener",
+      "year": 2025,
+      "doi": "10.1186/s13024-025-00814-3",
+      "dawson": "TM+VL"
+    },
+    "40738791": {
+      "title": "From metabolism to mind: The expanding role of the GLP-1 receptor in neurotherapeutics",
+      "authors": "Roy A, Dawson VL, Dawson TM",
+      "journal": "Neurotherapeutics",
+      "year": 2025,
+      "doi": "10.1016/j.neurot.2025.e00712",
+      "dawson": "TM+VL"
+    },
+    "38101901": {
+      "title": "Safety, tolerability, and efficacy of NLY01 in early untreated Parkinson's disease: a randomised, double-blind, placebo-controlled trial",
+      "authors": "McGarry A, Rosanbalm S … Kieburtz K",
+      "journal": "Lancet Neurol",
+      "year": 2024,
+      "doi": "10.1016/S1474-4422(23)00378-2",
+      "dawson": "TM"
+    },
+    "38327094": {
+      "title": "Lymphocyte-Activation Gene 3 Facilitates Pathological Tau Neuron-to-Neuron Transmission",
+      "authors": "Chen C, Kumbhar R … Mao X",
+      "journal": "Adv Sci (Weinh)",
+      "year": 2024,
+      "doi": "10.1002/advs.202303775",
+      "dawson": "TM+VL"
+    },
+    "38396375": {
+      "title": "Blocking the Self-Destruct Program of Dopamine Neurons through Macrophage Migration Inhibitory Factor Nuclease Inhibition",
+      "authors": "Patel J, Dawson VL, Dawson TM",
+      "journal": "Mov Disord",
+      "year": 2024,
+      "doi": "10.1002/mds.29748",
+      "dawson": "TM+VL"
+    },
+    "38397070": {
+      "title": "Protein Translation in the Pathogenesis of Parkinson's Disease",
+      "authors": "Ashraf D, Khan MR … Dawson VL",
+      "journal": "Int J Mol Sci",
+      "year": 2024,
+      "doi": "10.3390/ijms25042393",
+      "dawson": "TM+VL"
+    },
+    "38552851": {
+      "title": "Parthanatos: Mechanisms, modulation, and therapeutic prospects in neurodegenerative disease and stroke",
+      "authors": "Yang L, Guttman L … Dawson TM",
+      "journal": "Biochem Pharmacol",
+      "year": 2024,
+      "doi": "10.1016/j.bcp.2024.116174",
+      "dawson": "TM+VL"
+    },
+    "38598572": {
+      "title": "Trial of Lixisenatide in Early Parkinson's Disease",
+      "authors": "Meissner WG, Remy P … Rascol O",
+      "journal": "N Engl J Med",
+      "year": 2024,
+      "doi": "10.1056/NEJMoa2312323",
+      "dawson": null
+    },
+    "38821932": {
+      "title": "Aplp1 interacts with Lag3 to facilitate transmission of pathologic α-synuclein",
+      "authors": "Mao X, Gu H … Dawson TM",
+      "journal": "Nat Commun",
+      "year": 2024,
+      "doi": "10.1038/s41467-024-49016-3",
+      "dawson": "TM+VL"
+    },
+    "38906862": {
+      "title": "Enhancing mitochondrial proteolysis alleviates alpha-synuclein-mediated cellular toxicity",
+      "authors": "Zhang X, Ruan L … Li R",
+      "journal": "NPJ Parkinsons Dis",
+      "year": 2024,
+      "doi": "10.1038/s41531-024-00733-y",
+      "dawson": "TM+VL"
+    },
+    "39331414": {
+      "title": "Poly ADP-ribose signaling is dysregulated in Huntington disease",
+      "authors": "Maiuri T, Bazan CB … Truant R",
+      "journal": "Proc Natl Acad Sci U S A",
+      "year": 2024,
+      "doi": "10.1073/pnas.2318098121",
+      "dawson": "TM+VL"
+    },
+    "39379975": {
+      "title": "α-Synuclein pathology disrupts mitochondrial function in dopaminergic and cholinergic neurons at-risk in Parkinson's disease",
+      "authors": "Geibl FF, Henrich MT … Surmeier DJ",
+      "journal": "Mol Neurodegener",
+      "year": 2024,
+      "doi": "10.1186/s13024-024-00756-2",
+      "dawson": "TM+VL"
+    },
+    "39510038": {
+      "title": "Gastrointestinal tract cleavage of α-synuclein by asparaginyl endopeptidase leads to Parkinson's disease",
+      "authors": "Li L, Dawson VL, Dawson TM",
+      "journal": "Neuron",
+      "year": 2024,
+      "doi": "10.1016/j.neuron.2024.10.015",
+      "dawson": "TM+VL"
+    },
+    "36652533": {
+      "title": "The c-Abl inhibitor IkT-148009 suppresses neurodegeneration in mouse models of heritable and sporadic Parkinson's disease",
+      "authors": "Karuppagounder SS, Wang H … Dawson VL",
+      "journal": "Sci Transl Med",
+      "year": 2023,
+      "doi": "10.1126/scitranslmed.abp9352",
+      "dawson": "TM+VL"
+    },
+    "36710687": {
+      "title": "DNA Methylation Signature of Aging: Potential Impact on the Pathogenesis of Parkinson's Disease",
+      "authors": "Yazar V, Dawson VL … Kang SU",
+      "journal": "J Parkinsons Dis",
+      "year": 2023,
+      "doi": "10.3233/JPD-223517",
+      "dawson": "TM+VL"
+    },
+    "37479372": {
+      "title": "Safety and efficacy of venglustat in GBA1-associated Parkinson's disease: an international, multicentre, double-blind, randomised, placebo-controlled, phase 2 trial",
+      "authors": "Giladi N, Alcalay RN … Peterschmitt MJ",
+      "journal": "Lancet Neurol",
+      "year": 2023,
+      "doi": "10.1016/S1474-4422(23)00205-3",
+      "dawson": null
+    },
+    "37870275": {
+      "title": "PARIS undergoes liquid-liquid phase separation and poly(ADP-ribose)-mediated solidification",
+      "authors": "Kang H, Park S … Shin JH",
+      "journal": "EMBO Rep",
+      "year": 2023,
+      "doi": "10.15252/embr.202256166",
+      "dawson": "TM+VL"
+    },
+    "38019930": {
+      "title": "Enhanced mTORC1 signaling and protein synthesis in pathologic α-synuclein cellular and animal models of Parkinson's disease",
+      "authors": "Khan MR, Yin X … Dawson TM",
+      "journal": "Sci Transl Med",
+      "year": 2023,
+      "doi": "10.1126/scitranslmed.add0499",
+      "dawson": "TM+VL"
+    },
+    "34744054": {
+      "title": "Waiting for PARIS-A Biological Target in Search of a Drug",
+      "authors": "Wyse RK, Stott SRW … Dawson TM",
+      "journal": "J Parkinsons Dis",
+      "year": 2022,
+      "doi": "10.3233/JPD-212945",
+      "dawson": "TM+VL"
+    },
+    "34986285": {
+      "title": "Relatlimab and Nivolumab versus Nivolumab in Untreated Advanced Melanoma",
+      "authors": "Tawbi HA, Schadendorf D … Long GV",
+      "journal": "N Engl J Med",
+      "year": 2022,
+      "doi": "10.1056/NEJMoa2109970",
+      "dawson": null
+    },
+    "35172141": {
+      "title": "Interleukin-6 triggers toxic neuronal iron sequestration in response to pathological α-synuclein",
+      "authors": "Sterling JK, Kam TI … Dunaief JL",
+      "journal": "Cell Rep",
+      "year": 2022,
+      "doi": "10.1016/j.celrep.2022.110358",
+      "dawson": "TM+VL"
+    },
+    "35394877": {
+      "title": "STING mediates neurodegeneration and neuroinflammation in nigrostriatal α-synucleinopathy",
+      "authors": "Hinkle JT, Patel J … Dawson TM",
+      "journal": "Proc Natl Acad Sci U S A",
+      "year": 2022,
+      "doi": "10.1073/pnas.2118819119",
+      "dawson": "TM+VL"
+    },
+    "35545089": {
+      "title": "PAAN/MIF nuclease inhibition prevents neurodegeneration in Parkinson's disease",
+      "authors": "Park H, Kam TI … Dawson VL",
+      "journal": "Cell",
+      "year": 2022,
+      "doi": "10.1016/j.cell.2022.04.020",
+      "dawson": "TM+VL"
+    },
+    "35654037": {
+      "title": "Neuronal NLRP3 is a parkin substrate that drives neurodegeneration in Parkinson's disease",
+      "authors": "Panicker N, Kam TI … Dawson TM",
+      "journal": "Neuron",
+      "year": 2022,
+      "doi": "10.1016/j.neuron.2022.05.009",
+      "dawson": "TM+VL"
+    },
+    "35921450": {
+      "title": "Trial of Cinpanemab in Early Parkinson's Disease",
+      "authors": "Lang AE, Siderowf AD … Dam T",
+      "journal": "N Engl J Med",
+      "year": 2022,
+      "doi": "10.1056/NEJMoa2203395",
+      "dawson": null
+    },
+    "35921451": {
+      "title": "Trial of Prasinezumab in Early-Stage Parkinson's Disease",
+      "authors": "Pagano G, Taylor KI … Bonni A",
+      "journal": "N Engl J Med",
+      "year": 2022,
+      "doi": "10.1056/NEJMoa2202867",
+      "dawson": null
+    },
+    "36044549": {
+      "title": "Amelioration of pathologic α-synuclein-induced Parkinson's disease by irisin",
+      "authors": "Kam TI, Park H … Dawson TM",
+      "journal": "Proc Natl Acad Sci U S A",
+      "year": 2022,
+      "doi": "10.1073/pnas.2204835119",
+      "dawson": "TM+VL"
+    },
+    "36103513": {
+      "title": "Poly(ADP-ribose) promotes toxicity of C9ORF72 arginine-rich dipeptide repeat proteins",
+      "authors": "Gao J, Mewborne QT … Zhang K",
+      "journal": "Sci Transl Med",
+      "year": 2022,
+      "doi": "10.1126/scitranslmed.abq3215",
+      "dawson": "TM+VL"
+    },
+    "36378485": {
+      "title": "Cell Biology of Parkin: Clues to the Development of New Therapeutics for Parkinson's Disease",
+      "authors": "Patel J, Panicker N … Dawson TM",
+      "journal": "CNS Drugs",
+      "year": 2022,
+      "doi": "10.1007/s40263-022-00973-7",
+      "dawson": "TM+VL"
+    },
+    "36432705": {
+      "title": "Prospects for the Development of Pink1 and Parkin Activators for the Treatment of Parkinson's Disease",
+      "authors": "Blagov AV, Goncharov AG … Melnichenko AA",
+      "journal": "Pharmaceutics",
+      "year": 2022,
+      "doi": "10.3390/pharmaceutics14112514",
+      "dawson": null
+    },
+    "33315105": {
+      "title": "Efficacy of Nilotinib in Patients With Moderately Advanced Parkinson Disease: A Randomized Clinical Trial",
+      "authors": "Simuni T, Fiske B … Rafaloff G",
+      "journal": "JAMA Neurol",
+      "year": 2021,
+      "doi": "10.1001/jamaneurol.2020.4725",
+      "dawson": "TM"
+    },
+    "33682798": {
+      "title": "α-Synuclein antisense oligonucleotides as a disease-modifying therapy for Parkinson's disease",
+      "authors": "Cole TA, Zhao H … Paumier KL",
+      "journal": "JCI Insight",
+      "year": 2021,
+      "doi": "10.1172/jci.insight.135633",
+      "dawson": null
+    },
+    "33749710": {
+      "title": "The cell biology of Parkinson's disease",
+      "authors": "Panicker N, Ge P … Dawson TM",
+      "journal": "J Cell Biol",
+      "year": 2021,
+      "doi": "10.1083/jcb.202012095",
+      "dawson": "TM+VL"
+    },
+    "33776654": {
+      "title": "Lymphocyte Activation Gene 3 (Lag3) Contributes to α-Synucleinopathy in α-Synuclein Transgenic Mice",
+      "authors": "Gu H, Yang X … Dawson TM",
+      "journal": "Front Cell Neurosci",
+      "year": 2021,
+      "doi": "10.3389/fncel.2021.656426",
+      "dawson": "TM+VL"
+    },
+    "33853653": {
+      "title": "AIF3 splicing switch triggers neurodegeneration",
+      "authors": "Liu S, Zhou M … Wang Y",
+      "journal": "Mol Neurodegener",
+      "year": 2021,
+      "doi": "10.1186/s13024-021-00442-7",
+      "dawson": "TM+VL"
+    },
+    "33902708": {
+      "title": "Blocking microglial activation of reactive astrocytes is neuroprotective in models of Alzheimer's disease",
+      "authors": "Park JS, Kam TI … Lee S",
+      "journal": "Acta Neuropathol Commun",
+      "year": 2021,
+      "doi": "10.1186/s40478-021-01180-z",
+      "dawson": "TM+VL"
+    },
+    "34172566": {
+      "title": "Mechanistic basis for receptor-mediated pathological α-synuclein fibril cell-to-cell transmission in Parkinson's disease",
+      "authors": "Zhang S, Liu YQ … Liu C",
+      "journal": "Proc Natl Acad Sci U S A",
+      "year": 2021,
+      "doi": "10.1073/pnas.2011196118",
+      "dawson": "TM+VL"
+    },
+    "34321320": {
+      "title": "PARIS farnesylation prevents neurodegeneration in models of Parkinson's disease",
+      "authors": "Jo A, Lee Y … Shin JH",
+      "journal": "Sci Transl Med",
+      "year": 2021,
+      "doi": "10.1126/scitranslmed.aax8891",
+      "dawson": "TM+VL"
+    },
+    "34581802": {
+      "title": "Parkin interacting substrate phosphorylation by c-Abl drives dopaminergic neurodegeneration",
+      "authors": "Kim H, Shin JY … Lee Y",
+      "journal": "Brain",
+      "year": 2021,
+      "doi": "10.1093/brain/awab356",
+      "dawson": "TM+VL"
+    },
+    "34644545": {
+      "title": "TRIP12 ubiquitination of glucocerebrosidase contributes to neurodegeneration in Parkinson's disease",
+      "authors": "Seo BA, Kim D … Ko HS",
+      "journal": "Neuron",
+      "year": 2021,
+      "doi": "10.1016/j.neuron.2021.09.031",
+      "dawson": "TM+VL"
+    },
+    "34759048": {
+      "title": "Dysregulated mRNA Translation in the G2019S LRRK2 and LRRK2 Knock-Out Mouse Brains",
+      "authors": "Kim JW, Yin X … Dawson VL",
+      "journal": "eNeuro",
+      "year": 2021,
+      "doi": "10.1523/ENEURO.0310-21.2021",
+      "dawson": "TM+VL"
+    },
+    "31755958": {
+      "title": "Genetic modifiers of risk and age at onset in GBA associated Parkinson's disease and Lewy body dementia",
+      "authors": "Blauwendraat C, Reed X … Singleton AB",
+      "journal": "Brain",
+      "year": 2020,
+      "doi": "10.1093/brain/awz350",
+      "dawson": "TM"
+    },
+    "31930374": {
+      "title": "Ambroxol for the Treatment of Patients With Parkinson Disease With and Without Glucocerebrosidase Gene Mutations: A Nonrandomized, Noncontrolled Trial",
+      "authors": "Mullin S, Smith L … Schapira AHV",
+      "journal": "JAMA Neurol",
+      "year": 2020,
+      "doi": "10.1001/jamaneurol.2019.4611",
+      "dawson": null
+    },
+    "32138754": {
+      "title": "PARIS induced defects in mitochondrial biogenesis drive dopamine neuron loss under conditions of parkin or PINK1 deficiency",
+      "authors": "Pirooznia SK, Yuan C … Dawson TM",
+      "journal": "Mol Neurodegener",
+      "year": 2020,
+      "doi": "10.1186/s13024-020-00363-x",
+      "dawson": "TM+VL"
+    },
+    "32381174": {
+      "title": "Poly (ADP-ribose) (PAR)-dependent cell death in neurodegenerative diseases",
+      "authors": "Park H, Kam TI … Dawson VL",
+      "journal": "Int Rev Cell Mol Biol",
+      "year": 2020,
+      "doi": "10.1016/bs.ircmb.2019.12.009",
+      "dawson": "TM+VL"
+    },
+    "32736085": {
+      "title": "Microglia and astrocyte dysfunction in parkinson's disease",
+      "authors": "Kam TI, Hinkle JT … Dawson VL",
+      "journal": "Neurobiol Dis",
+      "year": 2020,
+      "doi": "10.1016/j.nbd.2020.105028",
+      "dawson": "TM+VL"
+    },
+    "32846140": {
+      "title": "Defects in mRNA Translation in LRRK2-Mutant hiPSC-Derived Dopaminergic Neurons Lead to Dysregulated Calcium Homeostasis",
+      "authors": "Kim JW, Yin X … Dawson VL",
+      "journal": "Cell Stem Cell",
+      "year": 2020,
+      "doi": "10.1016/j.stem.2020.08.002",
+      "dawson": "TM+VL"
+    },
+    "33177086": {
+      "title": "Determinants of seeding and spreading of α-synuclein pathology in the brain",
+      "authors": "Henrich MT, Geibl FF … Surmeier DJ",
+      "journal": "Sci Adv",
+      "year": 2020,
+      "doi": "10.1126/sciadv.abc2487",
+      "dawson": "TM+VL"
+    },
+    "35021742": {
+      "title": "Molecular Mediation of Prion-like α-Synuclein Fibrillation from Toxic PFFs to Nontoxic Species",
+      "authors": "Jia L, Liu Y … Mao X",
+      "journal": "ACS Appl Bio Mater",
+      "year": 2020,
+      "doi": "10.1021/acsabm.0c00684",
+      "dawson": "TM+VL"
+    },
+    "31036561": {
+      "title": "Fyn kinase regulates misfolded α-synuclein uptake and NLRP3 inflammasome activation in microglia",
+      "authors": "Panicker N, Sarkar S … Kanthasamy A",
+      "journal": "J Exp Med",
+      "year": 2019,
+      "doi": "10.1084/jem.20182191",
+      "dawson": "TM+VL"
+    },
+    "31113940": {
+      "title": "Development of human cGAS-specific small-molecule inhibitors for repression of dsDNA-triggered interferon expression",
+      "authors": "Lama L, Adura C … Tuschl T",
+      "journal": "Nat Commun",
+      "year": 2019,
+      "doi": "10.1038/s41467-019-08620-4",
+      "dawson": null
+    },
+    "31136698": {
+      "title": "The A1 astrocyte paradigm: New avenues for pharmacological intervention in neurodegeneration",
+      "authors": "Hinkle JT, Dawson VL, Dawson TM",
+      "journal": "Mov Disord",
+      "year": 2019,
+      "doi": "10.1002/mds.27718",
+      "dawson": "TM+VL"
+    },
+    "31237944": {
+      "title": "Parkin interacting substrate zinc finger protein 746 is a pathological mediator in Parkinson's disease",
+      "authors": "Brahmachari S, Lee S … Dawson TM",
+      "journal": "Brain",
+      "year": 2019,
+      "doi": "10.1093/brain/awz172",
+      "dawson": "TM+VL"
+    },
+    "31255487": {
+      "title": "Transneuronal Propagation of Pathologic α-Synuclein from the Gut to the Brain Models Parkinson's Disease",
+      "authors": "Kim S, Kwon SH … Ko HS",
+      "journal": "Neuron",
+      "year": 2019,
+      "doi": "10.1016/j.neuron.2019.05.035",
+      "dawson": "TM+VL"
+    },
+    "31501588": {
+      "title": "Ageing as a risk factor for neurodegenerative disease",
+      "authors": "Hou Y, Dan X … Bohr VA",
+      "journal": "Nat Rev Neurol",
+      "year": 2019,
+      "doi": "10.1038/s41582-019-0244-7",
+      "dawson": null
+    },
+    "28213892": {
+      "title": "Opportunities for the repurposing of PARP inhibitors for the therapy of non-oncological diseases",
+      "authors": "Berger NA, Besson VC … Szabo C",
+      "journal": "Br J Pharmacol",
+      "year": 2018,
+      "doi": "10.1111/bph.13748",
+      "dawson": "TM+VL"
+    },
+    "29310663": {
+      "title": "α-Synuclein accumulation and GBA deficiency due to L444P GBA mutation contributes to MPTP-induced parkinsonism",
+      "authors": "Yun SP, Kim D … Ko HS",
+      "journal": "Mol Neurodegener",
+      "year": 2018,
+      "doi": "10.1186/s13024-017-0233-5",
+      "dawson": "TM+VL"
+    },
+    "29311330": {
+      "title": "GBA1 deficiency negatively affects physiological α-synuclein tetramers and related multimers",
+      "authors": "Kim S, Yun SP … Ko HS",
+      "journal": "Proc Natl Acad Sci U S A",
+      "year": 2018,
+      "doi": "10.1073/pnas.1700465115",
+      "dawson": "TM+VL"
+    },
+    "29386392": {
+      "title": "Robust kinase- and age-dependent dopaminergic and norepinephrine neurodegeneration in LRRK2 G2019S transgenic mice",
+      "authors": "Xiong Y, Neifert S … Dawson VL",
+      "journal": "Proc Natl Acad Sci U S A",
+      "year": 2018,
+      "doi": "10.1073/pnas.1712648115",
+      "dawson": "TM+VL"
+    },
+    "29413528": {
+      "title": "Nitric Oxide Signaling in Neurodegeneration and Cell Death",
+      "authors": "Dawson TM, Dawson VL",
+      "journal": "Adv Pharmacol",
+      "year": 2018,
+      "doi": "10.1016/bs.apha.2017.09.003",
+      "dawson": "TM+VL"
+    },
+    "29892066": {
+      "title": "Block of A1 astrocyte conversion by microglia is neuroprotective in models of Parkinson's disease",
+      "authors": "Yun SP, Kam TI … Ko HS",
+      "journal": "Nat Med",
+      "year": 2018,
+      "doi": "10.1038/s41591-018-0051-5",
+      "dawson": "TM+VL"
+    },
+    "30381407": {
+      "title": "Inflammasome inhibition prevents α-synuclein pathology and dopaminergic neurodegeneration in mice",
+      "authors": "Gordon R, Albornoz EA … Woodruff TM",
+      "journal": "Sci Transl Med",
+      "year": 2018,
+      "doi": "10.1126/scitranslmed.aah4066",
+      "dawson": null
+    },
+    "30385548": {
+      "title": "Poly(ADP-ribose) drives pathologic α-synuclein neurodegeneration in Parkinson's disease",
+      "authors": "Kam TI, Mao X … Dawson VL",
+      "journal": "Science",
+      "year": 2018,
+      "doi": "10.1126/science.aat8407",
+      "dawson": "TM+VL"
+    },
+    "28061689": {
+      "title": "Mitochondrial Mechanisms of Neuronal Cell Death: Potential Therapeutics",
+      "authors": "Dawson TM, Dawson VL",
+      "journal": "Annu Rev Pharmacol Toxicol",
+      "year": 2017,
+      "doi": "10.1146/annurev-pharmtox-010716-105001",
+      "dawson": "TM+VL"
+    },
+    "28099414": {
+      "title": "Neurotoxic reactive astrocytes are induced by activated microglia",
+      "authors": "Liddelow SA, Guttenplan KA … Barres BA",
+      "journal": "Nature",
+      "year": 2017,
+      "doi": "10.1038/nature21029",
+      "dawson": "TM+VL"
+    },
+    "28636593": {
+      "title": "T cells from patients with Parkinson's disease recognize α-synuclein peptides",
+      "authors": "Sulzer D, Alcalay RN … Sette A",
+      "journal": "Nature",
+      "year": 2017,
+      "doi": "10.1038/nature22815",
+      "dawson": "TM+VL"
+    },
+    "28674991": {
+      "title": "Cell Death Mechanisms of Neurodegeneration",
+      "authors": "Fan J, Dawson TM, Dawson VL",
+      "journal": "Adv Neurobiol",
+      "year": 2017,
+      "doi": "10.1007/978-3-319-57193-5_16",
+      "dawson": "TM+VL"
+    },
+    "28860335": {
+      "title": "Activation mechanisms of the E3 ubiquitin ligase parkin",
+      "authors": "Panicker N, Dawson VL, Dawson TM",
+      "journal": "Biochem J",
+      "year": 2017,
+      "doi": "10.1042/BCJ20170476",
+      "dawson": "TM+VL"
+    },
+    "29103051": {
+      "title": "c-Abl and Parkinson's Disease: Mechanisms and Therapeutic Potential",
+      "authors": "Brahmachari S, Karuppagounder SS … Ko HS",
+      "journal": "J Parkinsons Dis",
+      "year": 2017,
+      "doi": "10.3233/JPD-171191",
+      "dawson": "TM+VL"
+    },
+    "27348587": {
+      "title": "Activation of tyrosine kinase c-Abl contributes to α-synuclein-induced neurodegeneration",
+      "authors": "Brahmachari S, Ge P … Ko HS",
+      "journal": "J Clin Invest",
+      "year": 2016,
+      "doi": "10.1172/JCI85456",
+      "dawson": "TM+VL"
+    },
+    "27571329": {
+      "title": "Association of GBA Mutations and the E326K Polymorphism With Motor and Cognitive Progression in Parkinson Disease",
+      "authors": "Davis MY, Johnson CO … Zabetian CP",
+      "journal": "JAMA Neurol",
+      "year": 2016,
+      "doi": "10.1001/jamaneurol.2016.2245",
+      "dawson": "TM"
+    },
+    "27622213": {
+      "title": "Adult Conditional Knockout of PGC-1α Leads to Loss of Dopamine Neurons",
+      "authors": "Jiang H, Kang SU … Dawson TM",
+      "journal": "eNeuro",
+      "year": 2016,
+      "doi": "10.1523/ENEURO.0183-16.2016",
+      "dawson": "TM+VL"
+    },
+    "27708076": {
+      "title": "Pathological α-synuclein transmission initiated by binding lymphocyte-activation gene 3",
+      "authors": "Mao X, Ou MT … Dawson TM",
+      "journal": "Science",
+      "year": 2016,
+      "doi": "10.1126/science.aah3374",
+      "dawson": "TM+VL"
+    },
+    "27846469": {
+      "title": "A nuclease that mediates cell death induced by DNA damage and poly(ADP-ribose) polymerase-1",
+      "authors": "Wang Y, An R … Dawson TM",
+      "journal": "Science",
+      "year": 2016,
+      "doi": "10.1126/science.aad6872",
+      "dawson": "TM+VL"
+    },
+    "25686105": {
+      "title": "A small-molecule inhibitor of the NLRP3 inflammasome for the treatment of inflammatory diseases",
+      "authors": "Coll RC, Robertson AA … O'Neill LA",
+      "journal": "Nat Med",
+      "year": 2015,
+      "doi": "10.1038/nm.3806",
+      "dawson": null
+    },
+    "26324925": {
+      "title": "Parkin loss leads to PARIS-dependent declines in mitochondrial mass and respiration",
+      "authors": "Stevens DA, Lee Y … Dawson TM",
+      "journal": "Proc Natl Acad Sci U S A",
+      "year": 2015,
+      "doi": "10.1073/pnas.1500624112",
+      "dawson": "TM+VL"
+    },
+    "24029689": {
+      "title": "Parkin plays a role in sporadic Parkinson's disease",
+      "authors": "Dawson TM, Dawson VL",
+      "journal": "Neurodegener Dis",
+      "year": 2014,
+      "doi": "10.1159/000354307",
+      "dawson": "TM+VL"
+    },
+    "24725412": {
+      "title": "Ribosomal protein s15 phosphorylation mediates LRRK2 neurodegeneration in Parkinson's disease",
+      "authors": "Martin I, Kim JW … Dawson VL",
+      "journal": "Cell",
+      "year": 2014,
+      "doi": "10.1016/j.cell.2014.01.064",
+      "dawson": "TM+VL"
+    },
+    "24786396": {
+      "title": "The c-Abl inhibitor, nilotinib, protects dopaminergic neurons in a preclinical animal model of Parkinson's disease",
+      "authors": "Karuppagounder SS, Brahmachari S … Ko HS",
+      "journal": "Sci Rep",
+      "year": 2014,
+      "doi": "10.1038/srep04874",
+      "dawson": "TM+VL"
+    },
+    "25251388": {
+      "title": "LRRK2 pathobiology in Parkinson's disease",
+      "authors": "Martin I, Kim JW … Dawson TM",
+      "journal": "J Neurochem",
+      "year": 2014,
+      "doi": "10.1111/jnc.12949",
+      "dawson": "TM+VL"
+    },
+    "23258413": {
+      "title": "Cyclic GMP-AMP synthase is a cytosolic DNA sensor that activates the type I interferon pathway",
+      "authors": "Sun L, Wu J … Chen ZJ",
+      "journal": "Science",
+      "year": 2013,
+      "doi": "10.1126/science.1232458",
+      "dawson": null
+    },
+    "23535647": {
+      "title": "Sulfhydration mediates neuroprotective actions of parkin",
+      "authors": "Vandiver MS, Paul BD … Snyder SH",
+      "journal": "Nat Commun",
+      "year": 2013,
+      "doi": "10.1038/ncomms2623",
+      "dawson": "TM+VL"
+    },
+    "23604588": {
+      "title": "Anle138b: a novel oligomer modulator for disease-modifying therapy of neurodegenerative diseases such as prion and Parkinson's disease",
+      "authors": "Wagner J, Ryazanov S … Giese A",
+      "journal": "Acta Neuropathol",
+      "year": 2013,
+      "doi": "10.1007/s00401-013-1114-9",
+      "dawson": null
+    },
+    "23953109": {
+      "title": "A neo-substrate that amplifies catalytic activity of parkinson's-disease-related kinase PINK1",
+      "authors": "Hertz NT, Berthet A … Shokat KM",
+      "journal": "Cell",
+      "year": 2013,
+      "doi": "10.1016/j.cell.2013.07.030",
+      "dawson": null
+    },
+    "23974709": {
+      "title": "Parthanatos mediates AIMP2-activated age-dependent dopaminergic neuronal loss",
+      "authors": "Lee Y, Karuppagounder SS … Dawson TM",
+      "journal": "Nat Neurosci",
+      "year": 2013,
+      "doi": "10.1038/nn.3500",
+      "dawson": "TM+VL"
+    },
+    "22237023": {
+      "title": "A PGC1-α-dependent myokine that drives brown-fat-like development of white fat and thermogenesis",
+      "authors": "Boström P, Wu J … Spiegelman BM",
+      "journal": "Nature",
+      "year": 2012,
+      "doi": "10.1038/nature10777",
+      "dawson": null
+    },
+    "22343943": {
+      "title": "A lysosome-to-nucleus signalling mechanism senses and regulates the lysosome via mTOR and TFEB",
+      "authors": "Settembre C, Zoncu R … Ballabio A",
+      "journal": "EMBO J",
+      "year": 2012,
+      "doi": "10.1038/emboj.2012.32",
+      "dawson": null
+    },
+    "22357653": {
+      "title": "Neurodegenerative phenotypes in an A53T α-synuclein transgenic mouse model are independent of LRRK2",
+      "authors": "Daher JP, Pletnikova O … Moore DJ",
+      "journal": "Hum Mol Genet",
+      "year": 2012,
+      "doi": "10.1093/hmg/dds057",
+      "dawson": "TM+VL"
+    },
+    "21376232": {
+      "title": "PARIS (ZNF746) repression of PGC-1α contributes to neurodegeneration in Parkinson's disease",
+      "authors": "Shin JH, Ko HS … Dawson TM",
+      "journal": "Cell",
+      "year": 2011,
+      "doi": "10.1016/j.cell.2011.02.010",
+      "dawson": "TM+VL"
+    },
+    "21467298": {
+      "title": "Poly(ADP-ribose) (PAR) binding to apoptosis-inducing factor is critical for PAR polymerase-1-dependent cell death (parthanatos)",
+      "authors": "Wang Y, Kim NS … Dawson TM",
+      "journal": "Sci Signal",
+      "year": 2011,
+      "doi": "10.1126/scisignal.2000902",
+      "dawson": "TM+VL"
+    },
+    "21639795": {
+      "title": "Recent advances in the genetics of Parkinson's disease",
+      "authors": "Martin I, Dawson VL, Dawson TM",
+      "journal": "Annu Rev Genomics Hum Genet",
+      "year": 2011,
+      "doi": "10.1146/annurev-genom-082410-101440",
+      "dawson": "TM+VL"
+    },
+    "20187240": {
+      "title": "The role of parkin in familial and sporadic Parkinson's disease",
+      "authors": "Dawson TM, Dawson VL",
+      "journal": "Mov Disord",
+      "year": 2010,
+      "doi": "10.1002/mds.22798",
+      "dawson": "TM+VL"
+    },
+    "20547124": {
+      "title": "Genetic animal models of Parkinson's disease",
+      "authors": "Dawson TM, Ko HS, Dawson VL",
+      "journal": "Neuron",
+      "year": 2010,
+      "doi": "10.1016/j.neuron.2010.04.034",
+      "dawson": "TM+VL"
+    },
+    "20823226": {
+      "title": "Phosphorylation by the c-Abl protein tyrosine kinase inhibits parkin's ubiquitination and protective function",
+      "authors": "Ko HS, Lee Y … Dawson TM",
+      "journal": "Proc Natl Acad Sci U S A",
+      "year": 2010,
+      "doi": "10.1073/pnas.1006083107",
+      "dawson": "TM+VL"
+    },
+    "19846850": {
+      "title": "Multicenter analysis of glucocerebrosidase mutations in Parkinson's disease",
+      "authors": "Sidransky E, Nalls MA … Ziegler SG",
+      "journal": "N Engl J Med",
+      "year": 2009,
+      "doi": "10.1056/NEJMoa0901281",
+      "dawson": null
+    },
+    "19863494": {
+      "title": "Outer mitochondrial membrane localization of apoptosis-inducing factor: mechanistic implications for release",
+      "authors": "Yu SW, Wang Y … Dawson TM",
+      "journal": "ASN Neuro",
+      "year": 2009,
+      "doi": "10.1042/AN20090046",
+      "dawson": "TM+VL"
+    },
+    "18297291": {
+      "title": "Morphometry of the human substantia nigra in ageing and Parkinson's disease",
+      "authors": "Rudow G, O'Brien R … Troncoso JC",
+      "journal": "Acta Neuropathol",
+      "year": 2008,
+      "doi": "10.1007/s00401-008-0352-8",
+      "dawson": "TM"
+    },
+    "18320306": {
+      "title": "Role of tuberin in neuronal degeneration",
+      "authors": "Habib SL, Michel D … Imam SZ",
+      "journal": "Neurochem Res",
+      "year": 2008,
+      "doi": "10.1007/s11064-007-9558-8",
+      "dawson": "TM"
+    },
+    "19127586": {
+      "title": "What causes cell death in Parkinson's disease?",
+      "authors": "Gupta A, Dawson VL, Dawson TM",
+      "journal": "Ann Neurol",
+      "year": 2008,
+      "doi": "10.1002/ana.21573",
+      "dawson": "TM+VL"
+    },
+    "16005074": {
+      "title": "Role of nitric oxide in Parkinson's disease",
+      "authors": "Zhang L, Dawson VL, Dawson TM",
+      "journal": "Pharmacol Ther",
+      "year": 2006,
+      "doi": "10.1016/j.pharmthera.2005.05.007",
+      "dawson": "TM+VL"
+    },
+    "17116881": {
+      "title": "Apoptosis-inducing factor mediates poly(ADP-ribose) (PAR) polymer-induced cell death",
+      "authors": "Yu SW, Andrabi SA … Dawson VL",
+      "journal": "Proc Natl Acad Sci U S A",
+      "year": 2006,
+      "doi": "10.1073/pnas.0606528103",
+      "dawson": "TM+VL"
+    },
+    "17116882": {
+      "title": "Poly(ADP-ribose) (PAR) polymer is a death signal",
+      "authors": "Andrabi SA, Kim NS … Dawson TM",
+      "journal": "Proc Natl Acad Sci U S A",
+      "year": 2006,
+      "doi": "10.1073/pnas.0606526103",
+      "dawson": "TM+VL"
+    },
+    "15944382": {
+      "title": "Alpha-synuclein phosphorylation enhances eosinophilic cytoplasmic inclusion formation in SH-SY5Y cells",
+      "authors": "Smith WW, Margolis RL … Ross CA",
+      "journal": "J Neurosci",
+      "year": 2005,
+      "doi": "10.1523/JNEUROSCI.0482-05.2005",
+      "dawson": "TM+VL"
+    },
+    "16135753": {
+      "title": "Accumulation of the authentic parkin substrate aminoacyl-tRNA synthetase cofactor, p38/JTV-1, leads to catecholaminergic cell death",
+      "authors": "Ko HS, von Coelln R … Dawson TM",
+      "journal": "J Neurosci",
+      "year": 2005,
+      "doi": "10.1523/JNEUROSCI.2172-05.2005",
+      "dawson": "TM+VL"
+    },
+    "16239241": {
+      "title": "Endoplasmic reticulum stress and mitochondrial cell death pathways mediate A53T mutant alpha-synuclein-induced toxicity",
+      "authors": "Smith WW, Jiang H … Ross CA",
+      "journal": "Hum Mol Genet",
+      "year": 2005,
+      "doi": "10.1093/hmg/ddi396",
+      "dawson": "TM+VL"
+    },
+    "15105460": {
+      "title": "S-nitrosylation of parkin regulates ubiquitination and compromises parkin's protective function",
+      "authors": "Chung KK, Thomas B … Dawson TM",
+      "journal": "Science",
+      "year": 2004,
+      "doi": "10.1126/science.1093891",
+      "dawson": "TM+VL"
+    },
+    "12531866": {
+      "title": "Rare genetic mutations shed light on the pathogenesis of Parkinson disease",
+      "authors": "Dawson TM, Dawson VL",
+      "journal": "J Clin Invest",
+      "year": 2003,
+      "doi": "10.1172/JCI17575",
+      "dawson": "TM+VL"
+    },
+    "12084935": {
+      "title": "Human alpha-synuclein-harboring familial Parkinson's disease-linked Ala-53 --> Thr mutation causes neurodegenerative disease with alpha-synuclein aggregation in transgenic mice",
+      "authors": "Lee MK, Stirling W … Price DL",
+      "journal": "Proc Natl Acad Sci U S A",
+      "year": 2002,
+      "doi": "10.1073/pnas.132197599",
+      "dawson": "TM"
+    },
+    "12114629": {
+      "title": "Mediation of poly(ADP-ribose) polymerase-1-dependent cell death by apoptosis-inducing factor",
+      "authors": "Yu SW, Wang H … Dawson VL",
+      "journal": "Science",
+      "year": 2002,
+      "doi": "10.1126/science.1072221",
+      "dawson": "TM+VL"
+    },
+    "10318960": {
+      "title": "Poly(ADP-ribose) polymerase activation mediates 1-methyl-4-phenyl-1, 2,3,6-tetrahydropyridine (MPTP)-induced parkinsonism",
+      "authors": "Mandir AS, Przedborski S … Dawson TM",
+      "journal": "Proc Natl Acad Sci U S A",
+      "year": 1999,
+      "doi": "10.1073/pnas.96.10.5774",
+      "dawson": "TM+VL"
+    },
+    "10581083": {
+      "title": "Inducible nitric oxide synthase stimulates dopaminergic neurodegeneration in the MPTP model of Parkinson disease",
+      "authors": "Liberatore GT, Jackson-Lewis V … Przedborski S",
+      "journal": "Nat Med",
+      "year": 1999,
+      "doi": "10.1038/70978",
+      "dawson": "TM+VL"
+    },
+    "9197268": {
+      "title": "Mutation in the alpha-synuclein gene identified in families with Parkinson's disease",
+      "authors": "Polymeropoulos MH, Lavedan C … Nussbaum RL",
+      "journal": "Science",
+      "year": 1997,
+      "doi": "10.1126/science.276.5321.2045",
+      "dawson": null
+    },
+    "8080500": {
+      "title": "Nitric oxide activation of poly(ADP-ribose) synthetase in neurotoxicity",
+      "authors": "Zhang J, Dawson VL … Snyder SH",
+      "journal": "Science",
+      "year": 1994,
+      "doi": "10.1126/science.8080500",
+      "dawson": "TM+VL"
+    }
+  }
+}

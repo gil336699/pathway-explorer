@@ -1,0 +1,3 @@
+[submodule "vendor/molecule-studio"]
+	path = vendor/molecule-studio
+	url = https://github.com/gil336699/molecule-studio.git

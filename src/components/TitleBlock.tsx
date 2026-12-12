@@ -1,0 +1,66 @@
+// The sheet's title block, as on a drawing set: title, sheet number, key, what is selected, credits and source.
+
+import { SHEET } from '../data/m124'
+import { DRAFT } from '../data/content'
+
+interface Props {
+  selected: string
+}
+
+export default function TitleBlock({ selected }: Props) {
+  return (
+    <footer className="tblock" aria-label="Title block">
+      <div className="tb-title">
+        <span className="k">Title</span>
+        <b>{SHEET.title}</b>
+      </div>
+      <div className="tb-sheet">
+        <span className="k">Sheet</span>
+        <span className="num">{SHEET.id}</span>
+      </div>
+      <div className="tb-key">
+        <span className="k">Key</span>
+        <svg viewBox="0 0 300 34" width="300" height="34" role="img" aria-label="Key: a line with an arrowhead leads to; a dashed line loops back; a red line with a bar blocks; ↑ raised, ↓ lowered; red tables list treatments">
+          <g className="key-ink">
+            <path d="M2 8H18" />
+            <polygon points="23,8 16,5 16,11" className="fill" />
+            <path d="M100 8H116" strokeDasharray="4 3" />
+            <polygon points="121,8 114,5 114,11" className="fill" />
+          </g>
+          <g className="key-red">
+            <path d="M200 8H216" />
+            <rect x="216" y="2.5" width="2" height="11" className="fill" />
+          </g>
+          <g className="key-txt">
+            <text x="28" y="12">leads to</text>
+            <text x="126" y="12">loops back</text>
+            <text x="224" y="12">blocks</text>
+            <text x="2" y="29">↑ raised  ↓ lowered</text>
+            <text x="126" y="29" className="red">red table: treatments</text>
+          </g>
+        </svg>
+      </div>
+      <div className="tb-sel" aria-live="off">
+        <span className="k">Selected</span>
+        <span>{selected}</span>
+      </div>
+      <div className="tb-credit">
+        <span className="k">Credits</span>
+        <span>Research The Dawson Lab</span>
+        <span>Drawing Gil Chen · Code Claude</span>
+      </div>
+      <div className="tb-foot">
+        <span>
+          Source{' '}
+          {SHEET.sourceUrl ? (
+            <a href={SHEET.sourceUrl} target="_blank" rel="noreferrer">{SHEET.source}</a>
+          ) : (
+            SHEET.source
+          )}
+        </span>
+        <span>Pathway Explorer {__APP_VERSION__} · MIT</span>
+        {DRAFT && <span className="draft">Draft content under review</span>}
+      </div>
+    </footer>
+  )
+}

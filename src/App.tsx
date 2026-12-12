@@ -1,0 +1,392 @@
+// Pathway Explorer: the drawing (board A), a detail sheet beside it, and the sheet's title block.
+// The drawing itself is plain TypeScript (view/drawingView); React draws the panels around it.
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import DetailSheet from './components/DetailSheet'
+import Help from './components/Help'
+import HoverNote from './components/HoverNote'
+import Search, { type SearchHandle } from './components/Search'
+import TitleBlock from './components/TitleBlock'
+import Tooltips from './components/Tooltips'
+import { boxContent } from './data/content'
+import { M124, SHEET } from './data/m124'
+import type { LNode, Model, Trace } from './graph/layout'
+import { canvasMeasure } from './graph/measure'
+import { parse } from './graph/parse'
+import { fullPageUrl, isEmbedded, postHeight } from './lib/embed'
+import type { Findable } from './lib/search'
+import { readHash, writeHash, type Theme } from './lib/state'
+import { DrawingView, kindName, type DirMode, type Rect } from './view/drawingView'
+import { flowFacts, regArrow } from './view/facts'
+
+const GRAPH = parse(M124)
+const EMBEDDED = isEmbedded()
+const THEME_KEY = 'pathway-explorer:theme'
+const SEEN_KEY = 'pathway-explorer:seen'
+const PHONE = '(max-width: 719px)'
+const touch = window.matchMedia('(hover: none)').matches
+
+function storedTheme(): Theme | null {
+  try {
+    const t = localStorage.getItem(THEME_KEY)
+    return t === 'blueprint' || t === 'light' ? t : null
+  } catch {
+    return null
+  }
+}
+
+function store(key: string, v: string) {
+  try {
+    localStorage.setItem(key, v)
+  } catch {
+    // storage blocked (a partitioned iframe, private mode): the choice lasts for this visit
+  }
+}
+
+const WHERE: Record<string, string> = { glia: 'in glia', neuron: 'in neurons', cause: 'among causes', shared: '' }
+
+export default function App() {
+  const first = useMemo(() => readHash(location.hash, (id) => GRAPH.nodes.some((n) => n.id === id)), [])
+  const [theme, setTheme] = useState<Theme>(first.theme ?? storedTheme() ?? 'light')
+  const [dirMode, setDirMode] = useState<DirMode>(first.flow)
+  const [dir, setDir] = useState<'LR' | 'TB'>('LR')
+  const [sel, setSel] = useState<string | null>(first.sel)
+  const [model, setModel] = useState<Model | null>(null)
+  const [trace, setTrace] = useState<Trace | null>(null)
+  const [hover, setHover] = useState<{ id: string; rect: Rect; by: 'pointer' | 'keyboard' | null } | null>(null)
+  const [hint, setHint] = useState('')
+  const [say, setSay] = useState('')
+  const [help, setHelp] = useState(false)
+  const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [seen, setSeen] = useState(() => {
+    try {
+      return localStorage.getItem(SEEN_KEY) === '1'
+    } catch {
+      return true
+    }
+  })
+  const [room, setRoom] = useState({ width: 1000, height: 640 })
+  const host = useRef<HTMLDivElement>(null)
+  const appEl = useRef<HTMLDivElement>(null)
+  const view = useRef<DrawingView | null>(null)
+  const search = useRef<SearchHandle>(null)
+  const hintTimer = useRef(0)
+  const selRef = useRef<string | null>(first.sel)
+
+  // ---- the drawing ----
+  const choose = useCallback((id: string | null, by: 'pointer' | 'keyboard' | 'search' | 'link') => {
+    const v = view.current
+    if (!v) return
+    if (id === selRef.current && id !== null) {
+      if (by === 'search' || by === 'link') {
+        v.revealPath()
+        v.focusBox(id)
+      }
+      return
+    }
+    v.setSelection(id)
+    selRef.current = id
+    setSel(id)
+    setTrace(v.trace)
+    if (id && (by === 'search' || by === 'link')) {
+      v.revealPath()
+      v.focusBox(id)
+    }
+    // a phone shows the sheet's head first, so the traced path stays in view; More opens it
+    if (id && by === 'link') setSheetOpen(true)
+    else if (!id) setSheetOpen(false)
+    const m = v.model
+    const n = id ? m?.byId.get(id) : null
+    if (m && n && v.trace) {
+      const f = flowFacts(m, n, v.trace)
+      setSay(n.kind === 'drug' ? `${n.label} chosen. It blocks ${f.target.label}. Details are on the detail sheet.` : `${n.label} chosen. ${f.up} ${f.up === 1 ? 'leads' : 'lead'} to it, ${f.down} ${f.down === 1 ? 'follows' : 'follow'}. Details are on the detail sheet.`)
+    } else if (!id) setSay('Path cleared.')
+  }, [])
+
+  useEffect(() => {
+    const v = new DrawingView(
+      host.current!,
+      {
+        onHover: (id, rect, by) => setHover(id && rect ? { id, rect, by } : null),
+        onSelect: (id, by) => choose(id, by),
+        onHint: (text) => {
+          setHint(text)
+          window.clearTimeout(hintTimer.current)
+          hintTimer.current = window.setTimeout(() => setHint(''), 2600)
+        },
+        onChange: () => {
+          const vv = view.current
+          if (!vv) return
+          setDir(vv.dir)
+          setModel(vv.model)
+          setTrace(vv.trace)
+          const r = vv.room()
+          setRoom((p) => (p.width === r.width && p.height === r.height ? p : { width: r.width, height: r.height }))
+        },
+      },
+      canvasMeasure(),
+      EMBEDDED,
+    )
+    view.current = v
+    v.setGraph(GRAPH, first.flow)
+    if (first.sel) {
+      v.setSelection(first.sel)
+      v.home()
+    }
+    setModel(v.model)
+    setTrace(v.trace)
+    setDir(v.dir)
+    return () => {
+      v.destroy()
+      view.current = null
+    }
+  }, [choose, first])
+
+  useEffect(() => {
+    view.current?.setDirMode(dirMode)
+  }, [dirMode])
+
+  // ---- theme, address, phone ----
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
+  useEffect(() => {
+    const h = writeHash({ sel, flow: dirMode, theme: theme === 'blueprint' ? theme : null })
+    if (h !== location.hash && !(h === '' && !location.hash)) history.replaceState(null, '', h || location.pathname + location.search)
+  }, [sel, dirMode, theme])
+  useEffect(() => {
+    const mq = window.matchMedia(PHONE)
+    const on = () => setPhone(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  useEffect(() => (EMBEDDED ? postHeight(appEl.current!) : undefined), [])
+
+  // ---- printing: the drawing sized to its paper, then put back ----
+  useEffect(() => {
+    let restore: (() => void) | null = null
+    const before = () => {
+      restore = view.current?.preparePrint() ?? null
+    }
+    const after = () => {
+      restore?.()
+      restore = null
+    }
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    return () => {
+      window.removeEventListener('beforeprint', before)
+      window.removeEventListener('afterprint', after)
+    }
+  }, [])
+  // opened from an embed to print: wait for the molecule (or 6 s), then print once
+  useEffect(() => {
+    if (!first.print) return
+    let tries = 0
+    const t = window.setInterval(() => {
+      tries++
+      const needsMol = !!document.querySelector('.turntable .mat')
+      const ready = !needsMol || document.querySelector('.turntable .mat[data-ready]')
+      if (ready || tries > 24) {
+        window.clearInterval(t)
+        history.replaceState(null, '', writeHash({ sel: selRef.current, flow: dirMode, theme: null }) || location.pathname)
+        window.setTimeout(() => window.print(), 300)
+      }
+    }, 250)
+    return () => window.clearInterval(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const print = () => {
+    if (EMBEDDED) {
+      window.open(fullPageUrl(writeHash({ sel, flow: dirMode, print: true })), '_blank', 'noopener')
+      return
+    }
+    window.print()
+  }
+
+  // ---- keys ----
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      const typing = t.closest('input, textarea, select, [contenteditable="true"]')
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === 'Escape') {
+        if (help) return
+        if (selRef.current) {
+          choose(null, 'keyboard')
+          e.preventDefault()
+        }
+        return
+      }
+      if (typing) return
+      if (e.key === '/') {
+        e.preventDefault()
+        search.current?.focus()
+      } else if (e.key === '?') {
+        e.preventDefault()
+        setHelp(true)
+      } else if (e.key === 'f' || e.key === 'F') view.current?.fit()
+      else if (e.key === '+' || e.key === '=') view.current?.zoomAt(1.25)
+      else if (e.key === '-' || e.key === '_') view.current?.zoomAt(0.8)
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [help, choose])
+
+  // ---- derived ----
+  const node: LNode | null = (sel && model?.byId.get(sel)) || null
+  const items: Findable[] = useMemo(() => {
+    if (!model) return []
+    // copies with the same name and note (NLRP3 in glia and in neurons) say where they sit
+    const key = (n: LNode) => n.label + '\u0000' + (n.sub ?? '')
+    const count = new Map<string, number>()
+    for (const n of model.nodes) count.set(key(n), (count.get(key(n)) ?? 0) + 1)
+    return model.nodes.map((n) => ({
+      id: n.id,
+      label: n.label,
+      sub: n.sub,
+      kind: n.kind,
+      where: (count.get(key(n)) ?? 0) > 1 ? WHERE[n.g ?? ''] || null : null,
+    }))
+  }, [model])
+  const selectedText = useMemo(() => {
+    if (!model || !node || !trace) return 'Nothing: click a box to trace its path'
+    const f = flowFacts(model, node, trace)
+    if (node.kind === 'drug') return `${node.label}: blocks ${f.target.label}`
+    return `${regArrow(node)}${node.label}: ${f.up} ${f.up === 1 ? 'leads' : 'lead'} to it, ${f.down} ${f.down === 1 ? 'follows' : 'follow'}`
+  }, [model, node, trace])
+
+  const hoverNode = hover && model ? model.byId.get(hover.id) : null
+  const hoverC = hoverNode ? boxContent(hoverNode) : null
+
+  const dismissSeen = () => {
+    setSeen(true)
+    store(SEEN_KEY, '1')
+  }
+
+  const FLOWS: [DirMode, string, string][] = [
+    ['auto', 'Auto', 'Pick the flow that fits the window best'],
+    ['LR', 'Right', 'Flow from left to right'],
+    ['TB', 'Down', 'Flow from top to bottom'],
+  ]
+
+  return (
+    <div ref={appEl} className={'app' + (EMBEDDED ? ' embedded' : '') + (phone ? ' is-phone' : '') + (sel ? ' has-sel' : '')}>
+      <a className="skip" href="#sheet">Skip to the detail sheet</a>
+      <header className="bar" aria-label="Drawing controls">
+        <h1 className="sr-only">Pathway Explorer: {SHEET.title}</h1>
+        <Search ref={search} items={items} onPick={(id) => choose(id, 'search')} />
+        <div className="grp" role="group" aria-label="Flow">
+          <span className="lbl" aria-hidden="true">Flow</span>
+          <div className="seg">
+            {FLOWS.map(([m, label, tip]) => (
+              <button
+                key={m}
+                type="button"
+                className="btn"
+                aria-pressed={dirMode === m}
+                onClick={() => setDirMode(m)}
+                data-tip={m === 'auto' ? `${tip} (now ${dir === 'LR' ? 'right' : 'down'})` : tip}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="grp" role="group" aria-label="View">
+          <span className="lbl" aria-hidden="true">View</span>
+          <div className="seg">
+            <button type="button" className="btn" onClick={() => view.current?.fit()} data-tip="Fit the whole drawing" data-key="F">Fit</button>
+            <button type="button" className="btn" onClick={() => view.current?.zoomAt(0.8)} aria-label="Zoom out" data-tip="Zoom out" data-key="−">−</button>
+            <button type="button" className="btn" onClick={() => view.current?.zoomAt(1.25)} aria-label="Zoom in" data-tip="Zoom in" data-key="+">+</button>
+          </div>
+        </div>
+        <div className="grp" role="group" aria-label="Path">
+          <span className="lbl" aria-hidden="true">Path</span>
+          <div className="seg">
+            <button type="button" className="btn" onClick={() => view.current?.revealPath()} disabled={!sel} data-tip={sel ? 'Frame the chosen box’s path' : 'Choose a box first'}>Focus</button>
+            <button type="button" className="btn" onClick={() => choose(null, 'pointer')} disabled={!sel} data-tip={sel ? 'Clear the path' : 'Nothing is chosen'} data-key="Esc">Clear</button>
+          </div>
+        </div>
+        <span className="grow" />
+        <button
+          type="button"
+          className="btn"
+          aria-pressed={theme === 'blueprint'}
+          onClick={() => {
+            const t = theme === 'blueprint' ? 'light' : 'blueprint'
+            setTheme(t)
+            store(THEME_KEY, t)
+          }}
+          data-tip={theme === 'blueprint' ? 'Back to ink on white paper' : 'White lines on blueprint blue'}
+        >
+          Blueprint
+        </button>
+        <button type="button" className="btn" onClick={print} data-tip={EMBEDDED ? 'Opens the explorer in its own tab to print' : 'Print the sheet, and the detail if a box is chosen, on Letter or A4'}>
+          Print<span className="long"> or save PDF</span>
+        </button>
+        {EMBEDDED && (
+          <a className="btn" href={fullPageUrl(writeHash({ sel, flow: dirMode }))} target="_blank" rel="noopener" data-tip="Open the explorer in its own tab">
+            Open full page
+          </a>
+        )}
+        <button type="button" className="btn" onClick={() => setHelp(true)} aria-label="Help and shortcuts" data-tip="Help and shortcuts" data-key="?">?</button>
+      </header>
+
+      <main className="work">
+        <div className="stage" aria-label={`${SHEET.title}, sheet ${SHEET.id}`}>
+          <div className="host" ref={host} />
+          {hover && hoverNode && !(hover.id === sel && hover.by === 'keyboard') && (
+            <HoverNote
+              rect={hover.rect}
+              room={room}
+              by={hover.by}
+              chosen={hover.id === sel}
+              title={`${regArrow(hoverNode)}${hoverNode.label}${hoverNode.sub ? ' ' + hoverNode.sub : ''}`}
+              note={hoverC?.note ?? (hoverNode.host ? `A treatment that blocks ${hoverNode.host.label}` : kindName(hoverNode).replace(/^./, (c) => c.toUpperCase()))}
+            />
+          )}
+          {hint && <div className="hint-toast" role="status">{hint}</div>}
+          {!seen && !sel && (
+            <div className="quick" role="note" aria-label="Quick start">
+              {touch ? (
+                <ol>
+                  <li><b>Tap</b> a box to trace its path</li>
+                  <li><b>Open</b> its detail sheet for papers and structure</li>
+                  <li><b>Pinch</b> to zoom, drag to move</li>
+                </ol>
+              ) : (
+                <ol>
+                  <li><b>Hover</b> a box for a note</li>
+                  <li><b>Click</b> it to trace its path</li>
+                  <li><b>Read</b> its papers and structure on the detail sheet</li>
+                </ol>
+              )}
+              <button type="button" className="btn" onClick={dismissSeen}>Got it</button>
+            </div>
+          )}
+        </div>
+        <div className="rule-v" aria-hidden="true" />
+        <div id="sheet" className={'side' + (phone ? ' phone' : '') + (phone && sheetOpen && sel ? ' open' : '')}>
+          <DetailSheet
+            model={model}
+            node={node}
+            trace={trace}
+            onJump={(id) => choose(id, 'link')}
+            onClose={() => choose(null, 'pointer')}
+            phone={phone}
+            open={sheetOpen}
+            onToggle={() => setSheetOpen((o) => !o)}
+          />
+        </div>
+      </main>
+
+      <TitleBlock selected={selectedText} />
+      <div className="sr-only" aria-live="polite">{say}</div>
+      <Help open={help} onClose={() => setHelp(false)} />
+      <Tooltips />
+    </div>
+  )
+}

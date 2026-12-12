@@ -1,0 +1,169 @@
+# Pathway Explorer
+
+An interactive drawing of the pathways of neurodegeneration in Parkinson disease, after Fig. 4 of Park, Kam, Dawson and Dawson, *Nat Rev Neurol* 2025 ([doi:10.1038/s41582-024-01043-w](https://doi.org/10.1038/s41582-024-01043-w)). Hover a box for a one-line note. Click it to trace its path: what leads to it and what follows stay in ink, and the rest fades. The detail sheet beside the drawing says what the box does, turns its protein live in the style of David Goodsell's illustrations, and lists The Dawson Lab's papers about it, newest first. The sheet prints on US Letter or A4.
+
+Made for [The Dawson Lab](https://www.thedawsonlab.org) at Johns Hopkins. Research The Dawson Lab · Drawing Gil Chen · Code Claude.
+
+**Live:** not published yet. The box texts are a draft under the lab's name and wait for the lab's approval.
+
+## Run
+
+```bash
+git clone --recurse-submodules https://github.com/gil336699/pathway-explorer.git
+cd pathway-explorer
+npm install
+npm run dev
+```
+
+Node 22 or newer. If you cloned without `--recurse-submodules`, run `git submodule update --init` first: the molecule engine comes from [Molecule Studio](https://github.com/gil336699/molecule-studio) as a git submodule in `vendor/molecule-studio`, so improvements there reach here.
+
+## Publish
+
+GitHub Pages builds and publishes on every push to `main` (`.github/workflows/pages.yml`). Turn Pages on once:
+
+```bash
+gh api -X POST repos/gil336699/pathway-explorer/pages -f build_type=workflow
+```
+
+### On the lab's Squarespace site
+
+Squarespace's Code block needs the Core plan or higher (or a legacy Business or Commerce plan). Paste this into a Code block on the page, with the published address in `SRC`. The explorer posts its height and the page sizes the frame to fit, so there is no scroll bar inside it. The page only listens to messages from the explorer's own address and its own frame.
+
+```html
+<iframe id="pathway-explorer" title="Pathway Explorer: pathways of neurodegeneration in Parkinson disease"
+  src="https://gil336699.github.io/pathway-explorer/" loading="lazy"
+  style="display:block;width:100%;height:820px;border:0"></iframe>
+<script>
+(function () {
+  var SRC = 'https://gil336699.github.io'
+  var frame = document.getElementById('pathway-explorer')
+  window.addEventListener('message', function (e) {
+    if (e.origin !== SRC || e.source !== frame.contentWindow) return
+    if (!e.data || e.data.type !== 'pathway-explorer:height') return
+    frame.style.height = Math.max(360, Math.min(4000, e.data.height)) + 'px'
+  })
+})()
+</script>
+```
+
+Check the page logged out as well: logged in, Squarespace shows the site on its own `*.squarespace.com` address, which is fine for this snippet because it checks the explorer's address, not the page's.
+
+## Layout
+
+| Part | What it holds |
+| --- | --- |
+| Toolbar | Find, Flow (Auto, Right, Down), View (Fit, −, +), Path (Focus, Clear), Blueprint, Print or save PDF, Help |
+| Drawing | The pathway, with an overview map while part of it is off screen |
+| Detail sheet | The chosen box: name, full name, description, its place in the flow, structure, lab papers |
+| Title block | Title, sheet number, key, what is selected, credits, source, version, draft flag |
+
+On a phone the detail sheet becomes a bottom sheet: its head shows the chosen box, and More opens it.
+
+## Help in the app
+
+- Every control has a tooltip with its shortcut. Unavailable controls say why ("Choose a box first").
+- First visits get a three-step quick start in the corner of the drawing.
+- **?** opens the help: how to read the drawing (arrows, dashed loops, red bars and tables, ↑ and ↓) and the shortcuts.
+- Gestures that do something other than you may have meant say so: a plain scroll over an embedded drawing says how to zoom; a one-finger drag on a phone says to use two fingers.
+
+## Workflow
+
+1. Hover a box: its note shows beside it.
+2. Click it, or find it by name, full name, or a lab paper's PMID or author.
+3. Read the detail sheet. Drag the molecule to turn it; Pause stops it.
+4. Follow the links in the sheet ("Leads to", "Blocked by", "Loops back to") to walk the pathway.
+5. Print or save a PDF: page 1 is the sheet with its title block, page 2 the detail of the chosen box.
+
+## Feature reference
+
+| Feature | Notes |
+| --- | --- |
+| Tracing | What leads to the chosen box and what follows it stay in ink and are drawn heavier; the rest fades to fixed grey that still reads (4.5:1) |
+| Treatments | Each red table sits on the step its treatments block; choosing a treatment traces its target |
+| Flow | Auto picks right or down, whichever draws larger in the window, and keeps the current flow unless the other is clearly better |
+| Opening view | The whole drawing if its lettering reads; otherwise readable size, starting where the flow starts |
+| Overview map | Shows while part of the drawing is off screen; press or drag on it to move there |
+| Structure | The box's own protein only, from the entry's first biological assembly: no ligands, ions, water or partner proteins |
+| Lab papers | Up to 5, newest first, each with PubMed and DOI links; only papers with Ted M. or Valina L. Dawson as an author |
+| Address | The chosen box, flow and theme live in the address (`#sel=MIF&flow=TB`), so a link opens the same view |
+| Blueprint | White lines on blueprint blue; the molecule keeps its white mat |
+| Print | Landscape, 10 mm margins, sized to fit both US Letter and A4; nothing fades on paper |
+
+## Controls
+
+| Control | Does |
+| --- | --- |
+| Find a protein or step | Finds boxes by name (α, alpha or a all work), full name, PMID or author |
+| Auto · Right · Down | The direction of the flow |
+| Fit · − · + | The whole drawing; zoom out; zoom in |
+| Focus | Frames the chosen box's path at a readable size |
+| Clear | Clears the path |
+| Blueprint | Switches between ink on paper and the blueprint |
+| Print or save PDF | Prints; inside the lab's page it opens the explorer in its own tab to print |
+| Open full page | Inside the lab's page only: the explorer in its own tab |
+
+## Keyboard shortcuts
+
+| Key | Does |
+| --- | --- |
+| `/` | Find a protein or step |
+| `F` | Fit the whole drawing |
+| `+` `−` | Zoom in and out |
+| Arrow keys | Move between boxes: right follows the flow, left goes back, up and down move across (in a downward flow, down follows) |
+| `Enter` | Choose the focused box |
+| `Esc` | Clear the path |
+| `?` | Help |
+
+Tab reaches the drawing once, on the chosen box or the first box of the flow.
+
+## How it works
+
+- **Text in, drawing out.** The pathway is a short text (`src/data/m124.ts`): one line per box or arrow, `A -> B` leads to, `A -| B` blocks, `[loop]` for an arrow that runs back. `src/graph/parse.ts` reads it.
+- **Layout** (`src/graph/layout.ts`) is a port of the Flow Graph applet's engine: layers along the flow, fewer crossings by reordering, then lines routed as smooth curves around the boxes. Treatments that block one step fold into a red table on that step. The engine takes a text-measuring function, so tests run without a browser and give the same layout every time.
+- **The drawing** (`src/view/drawingView.ts`) is plain TypeScript writing SVG; React draws only the panels around it.
+- **Molecules** come straight from the RCSB PDB as mmCIF when a box is chosen, and are drawn by Molecule Studio's engine (WebGL 2): Goodsell-style flat colour, outlines and shadows. One drawing surface serves every box.
+- **Honest limits.** The drawing follows the figure as drawn, including arrows a reader might question (see Known limits). Loop arrows are left out of a traced path so a path doesn't spread round a cycle; the detail sheet names where they go instead.
+
+## Known limits
+
+Measured on an M1 Max in Chrome, 11 Dec 2026.
+
+| What | Measured |
+| --- | --- |
+| Layout of M-124 (44 boxes, 17 treatments, 60 arrows) | 3.0–6.2 ms |
+| Crossings in M-124 | 14, in either flow |
+| Molecule ready after choosing a box | 0.2–1.9 s (first load of an entry; 5 ms when already loaded) |
+| Turning | 60 frames per second |
+| Drawing surfaces after 13 proteins | 1 |
+| Download | 112 KB (gzip) for the explorer; 146 KB more for the molecule engine, loaded when a box has a structure |
+| Print | 1 page (sheet), or 2 with a chosen box, on Letter and A4 |
+
+- The molecule needs WebGL 2 with float render targets; without it the sheet says so and links to rcsb.org.
+- Printing a live molecule is checked in Chrome only. Safari fires `beforeprint` only in the outer page, so print from inside the lab's page opens a new tab.
+- Not yet checked on real phones and tablets, in Safari or in Firefox.
+- Arrows a content reviewer flagged as questionable, kept because the figure draws them: α-synuclein aggregation → α-synuclein, mitochondrial dysfunction → AIMP2, and the immune system activation box has no outgoing arrow.
+
+## Development
+
+```bash
+npm run dev        # local server
+npm run lint       # ESLint, zero warnings
+npm test           # Vitest
+npm run build      # type-check and build into dist/
+npm run preview    # serve dist/
+```
+
+| Folder | Holds |
+| --- | --- |
+| `src/graph/` | Parser, layout engine, text measuring (plain TypeScript, tested) |
+| `src/view/` | The SVG drawing and its pointer and keyboard handling; flow facts |
+| `src/molecule/` | The turntable controller and the chain lookup over Molecule Studio's engine |
+| `src/data/` | Sheet M-124 and its box content (`m124.content.json`) |
+| `src/lib/` | Search, address state, embedding |
+| `src/components/` | Toolbar search, hover note, detail sheet, turntable, title block, help, tooltips |
+| `vendor/molecule-studio/` | Molecule Studio, as a git submodule |
+| `local/` | Scratch scripts and QA notes, not in git |
+
+## License
+
+MIT. See [LICENSE](LICENSE). Box texts and paper lists: The Dawson Lab. Molecular structures: RCSB PDB entries as named on each sheet.
