@@ -4,6 +4,7 @@
 import { layout, S, type Dir, type LNode, type Model, type Trace } from '../graph/layout'
 import type { Measure } from '../graph/measure'
 import type { Graph } from '../graph/parse'
+import { easeEdges, pickCorner } from './frame'
 
 export type DirMode = 'auto' | Dir
 
@@ -57,6 +58,10 @@ export class DrawingView {
   private miniContent: SVGGElement
   /** the node rects of the last layout, in drawing units, for placing the overview map */
   private geoNodes: { n: LNode; x: number; y: number; w: number; h: number }[] = []
+  /** every box drawn, the treatment tables included, by centre and size: what the view's edges and the map should spare */
+  private geoParts: { n: LNode; x: number; y: number; w: number; h: number }[] = []
+  /** the overview map has been placed once, so later moves keep its corner unless another is clearly better */
+  private miniPlaced = false
   model: Model | null = null
   private graph: Graph | null = null
   private dirMode: DirMode = 'auto'
@@ -305,6 +310,7 @@ export class DrawingView {
     })
     this.bounds = geo.bounds
     this.geoNodes = geo.nodes.map((q) => ({ n: q.n, x: q.x, y: q.y, w: q.w, h: q.h }))
+    this.geoParts = [...this.geoNodes, ...geo.scheds.map((q) => ({ n: q.n, x: q.x, y: q.y, w: q.w, h: q.h }))]
     this.refreshMini()
     const b = geo.bounds, p = 8
     this.mini.setAttribute('viewBox', `${b.x - p} ${b.y - p} ${b.w + 2 * p} ${b.h + 2 * p}`)
@@ -335,23 +341,19 @@ export class DrawingView {
     this.cb.onChange?.()
   }
 
-  /** puts the overview map in the bottom corner that covers less of what matters: the traced path if there is one,
-   * else any box */
+  /** puts the overview map in the corner that covers least of what matters: the traced path if there is one, else
+   * any box */
   private placeMini(R: { width: number; height: number }) {
     const mw = parseFloat(this.mini.style.width) || 160, mh = parseFloat(this.mini.style.height) || 100
     const tr = this.trace
-    const want = tr ? this.geoNodes.filter((q) => q.n === tr.node || tr.up.has(q.n) || tr.down.has(q.n)) : this.geoNodes
-    const cover = (left: boolean) => {
-      const x0 = left ? 10 : R.width - 10 - mw, x1 = x0 + mw, y0 = R.height - 10 - mh, y1 = R.height - 10
-      let n = 0
-      for (const q of want) {
-        const sx = this.tx + q.x * this.k, sy = this.ty + q.y * this.k, hw = (q.w * this.k) / 2, hh = (q.h * this.k) / 2
-        if (sx + hw > x0 && sx - hw < x1 && sy + hh > y0 && sy - hh < y1) n += tr && q.n === tr.node ? 10 : 1
-      }
-      return n
-    }
-    const r = cover(false)
-    this.mini.classList.toggle('left', r > 0 && cover(true) < r)
+    const want = tr ? this.geoParts.filter((q) => q.n === tr.node || tr.up.has(q.n) || tr.down.has(q.n)) : this.geoParts
+    const k = this.k
+    const boxes = want.map((q) => ({ x: this.tx + q.x * k, y: this.ty + q.y * k, hw: (q.w * k) / 2, hh: (q.h * k) / 2, w: tr && q.n === tr.node ? 10 : 1 }))
+    const cur = this.mini.classList.contains('top') ? (this.mini.classList.contains('left') ? 'tl' : 'tr') : this.mini.classList.contains('left') ? 'bl' : 'br'
+    const c = pickCorner(boxes, R, mw, mh, this.miniPlaced ? cur : undefined)
+    this.miniPlaced = true
+    this.mini.classList.toggle('left', c === 'bl' || c === 'tl')
+    this.mini.classList.toggle('top', c === 'tr' || c === 'tl')
   }
 
   /** the scale at which the whole drawing fits */
@@ -395,16 +397,30 @@ export class DrawingView {
         this.ty = R.height / 2 - (geo ? geo.y : b.y + b.h / 2) * this.k
       }
       this.clamp()
+      // then let the side edges fall between boxes, not through them
+      const lim = this.range(), k = this.k, H = R.height - this.inset
+      const seen = this.geoParts.filter((q) => m.TB
+        ? this.ty + (q.y + q.h / 2) * k > 0 && this.ty + (q.y - q.h / 2) * k < H
+        : this.tx + (q.x + q.w / 2) * k > 0 && this.tx + (q.x - q.w / 2) * k < R.width)
+      if (m.TB) this.tx = easeEdges(seen.map((q) => ({ lo: q.x - q.w / 2, hi: q.x + q.w / 2 })), k, this.tx, R.width, { min: lim.minTx, max: lim.maxTx })
+      else this.ty = easeEdges(seen.map((q) => ({ lo: q.y - q.h / 2, hi: q.y + q.h / 2 })), k, this.ty, H, { min: lim.minTy, max: lim.maxTy })
     }
     this.autoView = true
     this.setView()
   }
 
+  /** how far the view may move at the current scale before the drawing leaves its padding */
+  private range() {
+    const R = this.room(), b = this.bounds, k = this.k
+    return {
+      minTx: R.width - PAD - (b.x + b.w) * k, maxTx: PAD - b.x * k,
+      minTy: R.height - this.inset - PAD - (b.y + b.h) * k, maxTy: PAD - b.y * k,
+    }
+  }
+
   /** keeps some of the drawing on screen */
   private clamp() {
-    const R = this.room(), b = this.bounds, k = this.k
-    const minTx = R.width - PAD - (b.x + b.w) * k, maxTx = PAD - b.x * k
-    const minTy = R.height - this.inset - PAD - (b.y + b.h) * k, maxTy = PAD - b.y * k
+    const { minTx, maxTx, minTy, maxTy } = this.range()
     this.tx = minTx > maxTx ? (minTx + maxTx) / 2 : Math.min(maxTx, Math.max(minTx, this.tx))
     this.ty = minTy > maxTy ? (minTy + maxTy) / 2 : Math.min(maxTy, Math.max(minTy, this.ty))
   }

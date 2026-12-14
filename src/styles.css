@@ -237,6 +237,7 @@ svg.drawing:focus { outline: none; }
 .minimap:hover, .minimap:active { opacity: 1; }
 .minimap.show { display: block; }
 .minimap.left { right: auto; left: 10px; }
+.minimap.top { bottom: auto; top: 10px; }
 .minimap .mini-paper { fill: var(--paper); }
 .minimap .mini-view { fill: color-mix(in srgb, var(--red) 8%, transparent); stroke: var(--red); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .minimap .e .halo { display: none; }

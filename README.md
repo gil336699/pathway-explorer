@@ -62,7 +62,7 @@ Checked live on an unlisted test page, logged out, 12 Dec 2026: the frame was 78
 | Part | What it holds |
 | --- | --- |
 | Toolbar | Find, Flow (Auto, Right, Down), View (Fit, −, +), Path (Frame, Clear), Blueprint, Print or save PDF, Help |
-| Drawing | The pathway, with an overview map while part of it is off screen |
+| Drawing | The pathway, with an overview map while part of it is off screen. It opens whole if it reads at that size; otherwise at a readable size, starting where the flow starts, with its side edges between boxes. The map takes the corner that hides least |
 | Detail sheet | The chosen box: name, full name, description, its place in the flow, structure, lab papers |
 | Title block | Title, sheet number, key, what is selected, credits, source, version, draft flag |
 

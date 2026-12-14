@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 2026-12-14
+
+The opening view, tried on the lab's staged Research page.
+
+- When the drawing is too big to read whole, the opening view still zooms to a readable size, but now moves sideways (by up to a third of the drawing area) so its edges fall in the gaps between boxes. Before, at the lab page's 1440 px width, the edges cut through Lag3, the NLRP3 box and two red treatment tables; now one box, three quarters hidden, is cut at the bottom corner. Where no place cuts nothing, it cuts a box that is mostly hidden or mostly shown, not one sliced through its label.
+- The overview map can sit in any of the four corners and takes the one that hides least of the boxes and treatment tables; before, it chose between the two bottom corners only and could cover two boxes. It stays in its corner while you move the drawing unless another is clearly better.
+
 ## 0.3.0 2026-12-12
 
 Three reviews of the explorer (as a user, as a developer and as a UI/UX designer) and a content expert's check, with every fix they asked for; the explorer also tried live on the lab's Squarespace site.
