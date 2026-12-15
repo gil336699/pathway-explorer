@@ -15,8 +15,8 @@ export interface Loaded {
   assembly: string
   /** each chain its own colour (the default), or each protein */
   colorBy?: 'chain' | 'molecule'
-  /** each polymer chain's UniProt accession */
-  acc: Record<string, string>
+  /** each polymer chain's reference accessions, UniProt first */
+  acc: Record<string, string[]>
   /** the colour key's name for a chain's protein, when the box names several proteins ("NLRP3", "NEK7") */
   names?: Record<string, string>
 }
@@ -174,13 +174,13 @@ export function loadEntry(text: string, id: string, uniprot: string, colorBy: Lo
  * For a box that names several proteins ("Q96P20,Q8TDX7" as "NLRP3,NEK7"), each chain's protein by the name the
  * caption uses, so the colour key matches it rather than giving the entry's long names ("Isoform 4 of Tuberin").
  */
-export function keyNames(acc: Record<string, string>, uniprot: string, genes: string): Record<string, string> | undefined {
+export function keyNames(acc: Record<string, string[]>, uniprot: string, genes: string): Record<string, string> | undefined {
   const accs = uniprot.split(',').map((a) => a.trim().toUpperCase().replace(/-\d+$/, ''))
   const gs = genes.split(',').map((g) => g.trim())
   if (accs.length < 2 || gs.length !== accs.length) return undefined
   const out: Record<string, string> = {}
-  for (const [c, a] of Object.entries(acc)) {
-    const i = accs.indexOf(a)
+  for (const [c, list] of Object.entries(acc)) {
+    const i = accs.findIndex((a) => list.includes(a))
     if (i >= 0 && gs[i]) out[c] = gs[i]
   }
   return out

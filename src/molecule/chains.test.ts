@@ -45,6 +45,26 @@ describe('chainsOf', () => {
   it('matches an isoform the entry cites to the protein (2FO0 cites P00519-2 for c-Abl)', () => {
     const iso = SINGLE.replace('P37840', 'P00519-2')
     expect(chainsOf(iso, 'P00519')).toEqual(['A'])
-    expect(accessionsOf(iso)).toEqual({ A: 'P00519' })
+    expect(accessionsOf(iso)).toEqual({ A: ['P00519'] })
+  })
+  it('reads every reference row of an entity, not only the first (6BCX lists "PDB 6BCX" before mTOR’s UniProt row)', () => {
+    const two = `data_TWO
+loop_
+_struct_ref.id
+_struct_ref.db_name
+_struct_ref.entity_id
+_struct_ref.pdbx_db_accession
+1 PDB 1 6BCX
+2 UNP 1 P42345
+3 UNP 2 Q8N122
+loop_
+_entity_poly.entity_id
+_entity_poly.type
+_entity_poly.pdbx_strand_id
+1 'polypeptide(L)' A,B
+2 'polypeptide(L)' W,Y
+`
+    expect(chainsOf(two, 'P42345,Q8N122')).toEqual(['A', 'B', 'W', 'Y'])
+    expect(accessionsOf(two).A).toEqual(['P42345', '6BCX'])
   })
 })

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 2026-12-15
+
+- mTORC1 draws its whole complex again: two mTOR, two mLST8 and two Raptor chains, joined as one. Since 0.7.0 both mTOR chains were missing, so it showed as loose pieces, because the entry lists a "PDB" reference before mTOR's UniProt one and only the first was read. Every other structure was checked and was whole.
+
 ## 0.7.0 2026-12-15
 
 From three QAs (user, developer, UI/UX) and a content expert's fact-check, with scientists, researchers, students and lab members in mind.
