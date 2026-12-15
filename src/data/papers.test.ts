@@ -18,10 +18,22 @@ describe('lab papers', () => {
     expect(paperUrl(paper)).toBe('https://pubmed.ncbi.nlm.nih.gov/12345678/')
   })
 
+  const has = (label: string, key: string) => papersFor({ id: label, label }).some((p) => p.id === key)
+
   it("lists the lab's two preprints on the boxes their findings drew", () => {
-    const has = (label: string, key: string) => papersFor({ id: label, label }).some((p) => p.id === key)
     for (const b of ['NOD2', 'RIPK2', 'Microglia activation']) expect(has(b, 'doi:10.1101/2024.02.19.580982'), b).toBe(true)
     for (const b of ['Neurotoxic reactive astrocytes', 'Release lysosomal contents', 'pH', 'Asic1 activation']) expect(has(b, 'doi:10.64898/2026.01.06.697893'), b).toBe(true)
     expect(Object.values(CONTENT.papers).filter((p) => p.preprint).every((p) => p.journal === 'bioRxiv')).toBe(true)
+  })
+
+  it('lists the five papers Gil added on 15 Dec 2026 on their boxes', () => {
+    const added: [string, string][] = [
+      ['Autosomal dominant PD', '20729864'],
+      ['Nitrative oxidative stress', '1715581'],
+      ['Nitrative oxidative stress', '8943206'],
+      ['PAR', '21825151'],
+      ['PARP inhibitors', '27053772'],
+    ]
+    for (const [box, pmid] of added) expect(has(box, pmid), `${box} ${pmid}`).toBe(true)
   })
 })

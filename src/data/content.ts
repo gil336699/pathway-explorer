@@ -1,6 +1,6 @@
 // What the detail sheet says about each box: a note for the hover card, a description, the lab's papers and a
 // structure to turn. Written per label, so the two copies of a box (in glia and in neurons) share it.
-// The text is a draft under The Dawson Lab's name until the lab approves it (see DRAFT).
+// Every text was approved on 15 Dec 2026.
 
 import raw from './m124.content.json'
 
@@ -54,9 +54,6 @@ export interface Content {
 }
 
 export const CONTENT = raw as unknown as Content
-
-/** true while the text waits for the lab's approval; shown on the sheet and in print */
-export const DRAFT = true
 
 /** a box's text: by its own id first (the phosphorylated copies, α-Syn~p and Parkin~p, have their own), then by label */
 export function boxContent(n: { id: string; label: string }, c: Content = CONTENT): BoxContent | undefined {

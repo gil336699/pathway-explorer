@@ -3,11 +3,12 @@
 // Kam TI, Dawson VL, Dawson TM, Nat Rev Neurol 21, 32-47 (2025). Against that figure it adds pathologic
 // alpha-synuclein (made by aggregation, seeding more of it, and passed on through LAG3 to microglia), the
 // NOD2 -> RIPK2 step in microglia, and the reactive astrocytes' route to cell death through released lysosomal
-// contents, low pH and ASIC1a. Pathologic alpha-synuclein -> NOD2 -> RIPK2 -> microglia activation runs in the
+// contents, low pH and Asic1. Pathologic alpha-synuclein -> NOD2 -> RIPK2 -> microglia activation runs in the
 // order of the lab's 2024 preprint (doi 10.1101/2024.02.19.580982), not after microglia activation as the
-// diagram draws it (Gil, 12 Dec 2026); alpha-synuclein now leads to aggregation; it drops nitrative stress -> PARP-1 and
-// the Parkin or PINK1 activators treatment (Gil, 12 Dec 2026). Mitochondrial dysfunction and nitrative oxidative
-// stress, drawn twice in the figure, are one node each here, so the loops close.
+// diagram draws it (Gil, 12 Dec 2026); alpha-synuclein now leads to aggregation; it drops the Parkin or PINK1
+// activators treatment (Gil, 12 Dec 2026). Nitrative stress -> PARP-1, dropped on 12 Dec, is back (Gil, 15 Dec 2026).
+// Mitochondrial dysfunction and nitrative oxidative stress, drawn twice in the figure, are one node each here, so
+// the loops close.
 // Format: see src/graph/parse.ts.
 
 export const SHEET = {
@@ -55,6 +56,7 @@ Mitochondrial dysfunction -> Nitrative oxidative stress
 Nitrative oxidative stress -> α-Syn [loop]
 Nitrative oxidative stress -> α-Syn aggregation [loop]
 Nitrative oxidative stress -> c-Abl
+Nitrative oxidative stress -> PARP-1
 PAR -> Mitochondrial dysfunction [loop]
 NRF-1 -> Mitochondrial dysfunction [loop]
 Mitochondrial dysfunction -> AIMP2

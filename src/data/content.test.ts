@@ -10,9 +10,9 @@ describe('the box content', () => {
     const missing = g.nodes.filter((n) => !boxContent(n)).map((n) => n.id)
     expect(missing).toEqual([])
   })
-  it('lists only Dawson-authored lab papers, at most 8 a box, all in the paper table', () => {
+  it('lists only Dawson-authored lab papers, at most 10 a box, all in the paper table', () => {
     for (const [label, b] of Object.entries(CONTENT.boxes)) {
-      expect(b.papers.length, label).toBeLessThanOrEqual(8)
+      expect(b.papers.length, label).toBeLessThanOrEqual(10)
       for (const id of b.papers) {
         const p = CONTENT.papers[String(id)]
         expect(p, `${label} ${id}`).toBeDefined()
@@ -35,6 +35,13 @@ describe('the box content', () => {
       expect(p.year, id).toBeLessThanOrEqual(2026)
       if (p.doi) expect(p.doi, id).toMatch(/^10\.\d{4,9}\//)
     }
+  })
+  it('names Asic1 and GBA as the drawing does in every box text, and leaves paper titles as PubMed has them', () => {
+    for (const [label, b] of Object.entries(CONTENT.boxes)) {
+      for (const t of [b.fullName ?? '', b.note, b.description]) expect(t, label).not.toMatch(/ASIC1a|GBA1/)
+    }
+    expect(CONTENT.papers['27820820'].title).toMatch(/^ASIC1a Deficient Mice/)
+    expect(CONTENT.papers['29311330'].title).toMatch(/^GBA1 deficiency/)
   })
   it('fits the hover note and the sheet', () => {
     for (const [label, b] of Object.entries(CONTENT.boxes)) {

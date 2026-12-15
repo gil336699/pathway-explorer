@@ -4,7 +4,7 @@ An interactive drawing of the pathways of neurodegeneration in Parkinson's disea
 
 Made for [The BRAIN Lab](https://www.thedawsonlab.org) at Johns Hopkins. Research The BRAIN Lab · Drawing Gil Chen · Code Claude.
 
-**Live:** [gil336699.github.io/pathway-explorer](https://gil336699.github.io/pathway-explorer/), for review. The box texts are a draft under the lab's name, marked on printed copies, until the lab approves them; the explorer goes on the lab's site after that.
+**Live:** [gil336699.github.io/pathway-explorer](https://gil336699.github.io/pathway-explorer/), and on the lab's site. Every box text was approved on 15 Dec 2026.
 
 ## Run
 
@@ -64,7 +64,7 @@ Checked live on an unlisted test page, logged out, 12 Dec 2026: the frame was 78
 | Toolbar | Find, Flow (Auto, Right, Down), View (Fit, −, +), Path (Frame, Clear), Dark, Print or save PDF, Help |
 | Drawing | The pathway, with an overview map while part of it is off screen. It opens whole if it reads at that size; otherwise at a readable size, starting where the flow starts, with its side edges between boxes. The map takes the corner that hides least |
 | Detail sheet | The chosen box: name, full name, description, its place in the flow, structure, lab papers |
-| Title block | Title, key, what is selected and credits; printed copies add the sheet number and a row with the source, version and review note |
+| Title block | Title, key, what is selected and credits; printed copies add the sheet number and a row with the source and version |
 
 On a phone the detail sheet becomes a bottom sheet: its head shows the chosen box, and More opens it.
 
@@ -93,7 +93,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 | Opening view | The whole drawing if its lettering reads; otherwise readable size, starting where the flow starts |
 | Overview map | Shows while part of the drawing is off screen; press or drag on it to move there |
 | Structure | The box's own protein only, from the entry's first biological assembly: no ligands, ions, water or partner proteins. If the RCSB PDB can't be reached or doesn't answer within 20 s, the sheet says so and offers Try again |
-| Lab papers | Up to 8, newest first, each with PubMed and DOI links, and a link to the lab's own post where there is one; preprints carry a Preprint tag, say "not yet peer reviewed" and link to PubMed only if PubMed lists them; only papers with Ted M. or Valina L. Dawson as an author |
+| Lab papers | Up to 10, newest first, each with PubMed and DOI links, and a link to the lab's own post where there is one; preprints carry a Preprint tag, say "not yet peer reviewed" and link to PubMed only if PubMed lists them; only papers with Ted M. or Valina L. Dawson as an author |
 | Address | The chosen box, flow and theme live in the address (`#sel=MIF&flow=TB`), so a link opens the same view; editing the address in an open tab moves the view too |
 | Look | The lab site's look (thedawsonlab.org, look A): Lato, Heritage Blue lines and buttons, white and pale-blue bands; molecules sit on the pale band, processes on white; red only for treatments and the bars that block. Lato ships with the app (OFL); α and β come from the next sans, as on the site |
 | Dark | White lines on Heritage Blue, like the site's footer; the molecule keeps its white mat |
@@ -140,8 +140,8 @@ Measured on an M1 Max in Chrome, 12 Dec 2026.
 
 | What | Measured |
 | --- | --- |
-| Layout of M-124 (50 boxes, 19 treatments, 67 arrows) | 3.0–3.6 ms (best and median of 12, headless Chrome) |
-| Crossings in M-124 | 12, in either flow |
+| Layout of M-124 (50 boxes, 19 treatments, 68 arrows) | 3.0–3.6 ms (best and median of 12, headless Chrome) |
+| Crossings in M-124 | 14, in either flow |
 | Molecule ready after choosing a box | 0.2–1.9 s (first load of an entry; 5 ms when already loaded) |
 | Turning | 60 frames per second |
 | Drawing surfaces after 13 proteins | 1 |

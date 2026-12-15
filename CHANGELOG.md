@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 2026-12-15
+
+Gil reviewed every box text, and the texts are now approved.
+
+- The arrow from nitrative oxidative stress to PARP-1 is back. The first version drew it; it was left out when the drawing followed the updated diagram in 0.2.0. The nitrative oxidative stress sheet now lists PARP-1 under "Leads to", and the PARP-1 sheet lists nitrative oxidative stress under "Comes from". The drawing has 68 arrows; the new one crosses two lines, so there are 14 crossings in either flow, up from 12.
+- The box texts use the drawing's names: Asic1 in place of ASIC1a, and GBA in place of GBA1. Paper titles keep PubMed's wording.
+- Five more of the lab's papers, 191 in all: the 2010 LRRK2 kinase inhibitor paper (Nat Med) on autosomal dominant PD; the 1991 paper showing that nitric oxide synthase and NADPH diaphorase are the same enzyme (PNAS) and the 1996 paper on immunologic NO synthase in AIDS dementia (Science) on nitrative oxidative stress; the 2011 paper on Iduna, a PAR-dependent ubiquitin ligase (PNAS), on PAR; and the 2016 paper on cultured networks of human cortical neurons (Sci Transl Med) on PARP inhibitors.
+- A box can now list up to 10 lab papers, up from 8. Nitrative oxidative stress lists 10 and autosomal dominant PD 9.
+- Printed copies no longer say the texts are being reviewed with the lab. The source and the version still print under the title block.
+
 ## 0.4.1 2026-12-14
 
 - The credits in the title block read "Research The BRAIN Lab", the name the lab site uses, in place of "Research The Dawson Lab".

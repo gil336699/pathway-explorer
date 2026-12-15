@@ -18,7 +18,8 @@
         "16269541",
         "16980962",
         "12084935",
-        "15895422"
+        "15895422",
+        "20729864"
       ]
     },
     "α-Syn mutations": {
@@ -81,9 +82,9 @@
     },
     "GBA mutations": {
       "kind": "process",
-      "fullName": "GBA1 (glucocerebrosidase gene) mutations",
+      "fullName": "GBA (glucocerebrosidase gene) mutations",
       "note": "Common genetic risk factor that weakens a lysosomal enzyme",
-      "description": "Variants in GBA1, which encodes the lysosomal enzyme glucocerebrosidase (GCase), are the most common genetic risk factor for PD. Lower GCase activity lets lipids build up and lets α-synuclein accumulate.",
+      "description": "Variants in GBA, which encodes the lysosomal enzyme glucocerebrosidase (GCase), are the most common genetic risk factor for PD. Lower GCase activity lets lipids build up and lets α-synuclein accumulate.",
       "sources": [
         "19846850",
         "29310663",
@@ -285,7 +286,9 @@
         "8080500",
         "1648740",
         "8643444",
-        "19273858"
+        "19273858",
+        "1715581",
+        "8943206"
       ]
     },
     "Mitochondrial dysfunction": {
@@ -481,7 +484,7 @@
       "kind": "process",
       "fullName": "Acid-sensing ion channel 1a activation",
       "note": "Falling pH opens a channel that lets calcium into neurons",
-      "description": "ASIC1a is a proton-gated, calcium-permeable channel on neurons. Acid outside opens it and calcium floods in; in brain ischemia this kills neurons, and blocking or deleting ASIC1a protected the brain. The lab’s 2026 preprint puts the same step after astrocyte-driven acidosis in α-synucleinopathy.",
+      "description": "Asic1 is a proton-gated, calcium-permeable channel on neurons. Acid outside opens it and calcium floods in; in brain ischemia this kills neurons, and blocking or deleting Asic1 protected the brain. The lab’s 2026 preprint puts the same step after astrocyte-driven acidosis in α-synucleinopathy.",
       "sources": [
         "15369669",
         "10829030"
@@ -933,7 +936,8 @@
         "17116882",
         "24987120",
         "21602803",
-        "doi:10.1101/2023.06.18.545460"
+        "doi:10.1101/2023.06.18.545460",
+        "21825151"
       ]
     },
     "AIF": {
@@ -1213,7 +1217,7 @@
       "kind": "drug",
       "fullName": null,
       "note": "Amiloride and the spider peptide PcTx1 close the acid-gated channel",
-      "description": "The diuretic amiloride blocks acid-sensing channels and the tarantula peptide PcTx1 blocks ASIC1a selectively. Amiloride protected dopamine neurons in an acute MPTP model, although ASIC1a-null mice were not protected in a subacute one; in the lab’s 2026 preprint, blocking ASIC1a with a drug protected α-synucleinopathy mice.",
+      "description": "The diuretic amiloride blocks acid-sensing channels and the tarantula peptide PcTx1 blocks Asic1 selectively. Amiloride protected dopamine neurons in an acute MPTP model, although Asic1-null mice were not protected in a subacute one; in the lab’s 2026 preprint, blocking Asic1 with a drug protected α-synucleinopathy mice.",
       "sources": [
         "18606547",
         "10829030",
@@ -1328,7 +1332,8 @@
         "30385548",
         "28213892",
         "23974709",
-        "23550801"
+        "23550801",
+        "27053772"
       ]
     },
     "MIF nuclease inhibitors": {
@@ -2329,12 +2334,28 @@
       "doi": "10.1073/pnas.88.14.6368",
       "dawson": "TM+VL"
     },
+    "1715581": {
+      "title": "Nitric oxide synthase and neuronal NADPH diaphorase are identical in brain and peripheral tissues",
+      "authors": "Dawson TM, Bredt DS … Snyder SH",
+      "journal": "Proc Natl Acad Sci U S A",
+      "year": 1991,
+      "doi": "10.1073/pnas.88.17.7797",
+      "dawson": "TM"
+    },
     "8643444": {
       "title": "Role of neuronal nitric oxide in 1-methyl-4-phenyl-1,2,3,6-tetrahydropyridine (MPTP)-induced dopaminergic neurotoxicity",
       "authors": "Przedborski S, Jackson-Lewis V … Dawson TM",
       "journal": "Proc Natl Acad Sci U S A",
       "year": 1996,
       "doi": "10.1073/pnas.93.10.4565",
+      "dawson": "TM+VL"
+    },
+    "8943206": {
+      "title": "Immunologic NO synthase: elevation in severe AIDS dementia and induction by HIV-1 gp41",
+      "authors": "Adamson DC, Wildemann B … Dawson VL",
+      "journal": "Science",
+      "year": 1996,
+      "doi": "10.1126/science.274.5294.1917",
       "dawson": "TM+VL"
     },
     "9334719": {
@@ -2545,6 +2566,14 @@
       "doi": "10.1097/NEN.0b013e3181b44ed8",
       "dawson": "TM+VL"
     },
+    "20729864": {
+      "title": "Inhibitors of leucine-rich repeat kinase-2 protect against models of Parkinson's disease",
+      "authors": "Lee BD, Shin JH … Dawson TM",
+      "journal": "Nat Med",
+      "year": 2010,
+      "doi": "10.1038/nm.2199",
+      "dawson": "TM+VL"
+    },
     "21304957": {
       "title": "Resistance to MPTP-neurotoxicity in α-synuclein knockout mice is complemented by human α-synuclein and associated with increased β-synuclein and Akt activation",
       "authors": "Thomas B, Mandir AS … Lee MK",
@@ -2559,6 +2588,14 @@
       "journal": "Nat Med",
       "year": 2011,
       "doi": "10.1038/nm.2387",
+      "dawson": "TM+VL"
+    },
+    "21825151": {
+      "title": "Iduna is a poly(ADP-ribose) (PAR)-dependent E3 ubiquitin ligase that regulates DNA damage",
+      "authors": "Kang HC, Lee YI … Dawson TM",
+      "journal": "Proc Natl Acad Sci U S A",
+      "year": 2011,
+      "doi": "10.1073/pnas.1108799108",
       "dawson": "TM+VL"
     },
     "22451204": {
@@ -2632,6 +2669,14 @@
       "year": 2016,
       "doi": "10.1002/mds.26359",
       "dawson": "TM"
+    },
+    "27053772": {
+      "title": "Cultured networks of excitatory projection neurons and inhibitory interneurons for studying human cortical neurotoxicity",
+      "authors": "Xu JC, Fan J … Dawson VL",
+      "journal": "Sci Transl Med",
+      "year": 2016,
+      "doi": "10.1126/scitranslmed.aad0623",
+      "dawson": "TM+VL"
     },
     "27109867": {
       "title": "The Identification and Pharmacological Characterization of 6-(tert-Butylsulfonyl)-N-(5-fluoro-1H-indazol-3-yl)quinolin-4-amine (GSK583), a Highly Potent and Selective Inhibitor of RIP2 Kinase",

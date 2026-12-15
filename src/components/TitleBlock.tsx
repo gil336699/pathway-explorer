@@ -1,7 +1,6 @@
 // The sheet's title block, as on a drawing set: title, sheet number, key, what is selected and credits. The source row shows only in print.
 
 import { SHEET } from '../data/m124'
-import { DRAFT } from '../data/content'
 
 interface Props {
   selected: string
@@ -65,7 +64,6 @@ export default function TitleBlock({ selected }: Props) {
           )}
         </span>
         <span>Pathway Explorer {__APP_VERSION__} · MIT</span>
-        {DRAFT && <span className="draft">Texts are being reviewed with the lab</span>}
       </div>
     </footer>
   )

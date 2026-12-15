@@ -143,6 +143,10 @@ describe('layout of sheet M-124', () => {
       expect(both, n.id).toEqual([])
     }
   })
+  it('draws nitrative oxidative stress straight to PARP-1, along the flow', () => {
+    const e = build(M124).E.find((x) => x.s === 'Nitrative oxidative stress' && x.t === 'PARP-1')
+    expect(e).toMatchObject({ type: 'act', rev: false })
+  })
   it('traces a drug as its target', () => {
     const m = build(M124)
     expect(m.trace('MIF nuclease inhibitors')!.node.id).toBe('MIF')

@@ -376,13 +376,12 @@ svg.drawing:focus { outline: none; }
 .key-red .fill { fill: var(--red); }
 .key-txt text { font: 11.5px var(--sans); fill: var(--ink); white-space: pre; }
 .key-txt text.red { fill: var(--red); }
-/* the source row (source, version, review note) is for paper only */
+/* the source row (source and version) is for paper only */
 .tblock > .tb-foot { display: none; }
 .tblock > .tb-foot {
   grid-column: 1 / -1; flex-wrap: wrap; gap: 4px 18px;
   border-left: 0; border-top: var(--rule) solid var(--hair); font-size: var(--step-note); color: var(--ink-2);
 }
-.tb-foot .draft { margin-left: auto; }
 
 /* ---------- help and tooltips ---------- */
 dialog.help {
