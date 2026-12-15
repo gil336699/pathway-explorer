@@ -14,7 +14,7 @@
 export const SHEET = {
   id: "M-124",
   title: "Pathways of neurodegeneration in Parkinson's disease and therapeutics",
-  source: "After Gil Chen's updated diagram of Fig. 4 in Park, Kam, Dawson and Dawson, Nat Rev Neurol 2025",
+  source: "After Gilbert Chen's updated diagram of Fig. 4 in Park, Kam, Dawson and Dawson, Nat Rev Neurol 2025",
   sourceUrl: "https://doi.org/10.1038/s41582-024-01043-w",
 } as const
 

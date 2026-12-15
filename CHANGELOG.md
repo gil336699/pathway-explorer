@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1 2026-12-15
+
+- The credits read "Design Gilbert Chen" in place of "Drawing Gil Chen", and the printed source line says "After Gilbert Chen's updated diagram".
+- The "Detail 1 · protein" line above the box's name is gone. On a computer the name now sits in the head row beside the close button; on a phone the head shows the name once, without "Detail" in front of it.
+- Printed and saved PDF copies keep the molecule's shape. Before, it was stretched to fill the printed frame, so the inflammasome disc came out squashed into an oval.
+- The page title, which some browsers print at the top of each page, says "Pathway Explorer · The BRAIN Lab" in place of "The Dawson Lab".
+
 ## 0.6.0 2026-12-15
 
 - NLRP3 now shows a single NLRP3 (RCSB 6NPY, cryo-EM 3.8 Å): the inactive, ADP-bound sensor before it assembles. Before, it showed the assembled disc.

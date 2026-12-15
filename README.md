@@ -1,8 +1,8 @@
 # Pathway Explorer
 
-An interactive drawing of the pathways of neurodegeneration in Parkinson's disease and their therapeutics, after Gil Chen's updated diagram (December 2026) of Fig. 4 in Park, Kam, Dawson and Dawson, *Nat Rev Neurol* 2025 ([doi:10.1038/s41582-024-01043-w](https://doi.org/10.1038/s41582-024-01043-w)). Hover a box for a one-line note. Click it to trace its path: what leads to it and what follows stay dark, and the rest fades. The detail sheet beside the drawing says what the box does, turns its protein live in the style of David Goodsell's illustrations, and lists The Dawson Lab's publications about it, newest first. The sheet prints on US Letter or A4.
+An interactive drawing of the pathways of neurodegeneration in Parkinson's disease and their therapeutics, after Gilbert Chen's updated diagram (December 2026) of Fig. 4 in Park, Kam, Dawson and Dawson, *Nat Rev Neurol* 2025 ([doi:10.1038/s41582-024-01043-w](https://doi.org/10.1038/s41582-024-01043-w)). Hover a box for a one-line note. Click it to trace its path: what leads to it and what follows stay dark, and the rest fades. The detail sheet beside the drawing says what the box does, turns its protein live in the style of David Goodsell's illustrations, and lists The Dawson Lab's publications about it, newest first. The sheet prints on US Letter or A4.
 
-Made for [The BRAIN Lab](https://www.thedawsonlab.org) at Johns Hopkins. Research The BRAIN Lab · Drawing Gil Chen · Code Claude.
+Made for [The BRAIN Lab](https://www.thedawsonlab.org) at Johns Hopkins. Research The BRAIN Lab · Design Gilbert Chen · Code Claude.
 
 **Live:** [gil336699.github.io/pathway-explorer](https://gil336699.github.io/pathway-explorer/), and on the lab's site. Every box text was approved on 15 Dec 2026.
 

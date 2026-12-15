@@ -3,7 +3,7 @@
 
 import { lazy, Suspense, useState } from 'react'
 import type { LNode, Model, Trace } from '../graph/layout'
-import { boxContent, doiUrl, kindOf, paperUrl, papersFor, pubmedUrl, rcsbUrl, structureKey, structuresOf, type Pdb } from '../data/content'
+import { boxContent, doiUrl, paperUrl, papersFor, pubmedUrl, rcsbUrl, structureKey, structuresOf, type Pdb } from '../data/content'
 import { flowFacts, regArrow } from '../view/facts'
 import ErrorBoundary from './ErrorBoundary'
 
@@ -95,9 +95,6 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
     const starts = STARTS.map((l) => model?.core.find((n) => n.label === l)).filter((n): n is LNode => !!n)
     return (
       <section className="sheet empty" aria-label="Detail sheet">
-        <div className="sheet-head">
-          <span className="sheetno">Detail</span>
-        </div>
         <h2 className="sheet-title">Choose a box</h2>
         {touch ? (
           <ol className="qsteps" aria-label="Quick start">
@@ -128,7 +125,6 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
   const c = boxContent(node)
   const papers = papersFor(node)
   const f = flowFacts(model, node, trace)
-  const kind = kindOf(node)
   const name = regArrow(node) + node.label + (node.sub ? ' ' + node.sub : '')
   const headId = 'det-title'
   return (
@@ -136,12 +132,11 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
       <div className="sheet-head">
         {phone ? (
           <button type="button" className="sheet-grab" aria-expanded={open} aria-controls="sheet-body" onClick={onToggle}>
-            <span className="sheetno">Detail</span>
             <span className="grab-name">{name}</span>
             <span className="grab-act">{open ? 'Less' : 'More'}</span>
           </button>
         ) : (
-          <span className="sheetno">Detail 1 · {kind}</span>
+          <h2 id={headId} className="sheet-title">{name}</h2>
         )}
         <button type="button" className="btn x" onClick={onClose} aria-label="Close the detail sheet and clear the path" data-tip="Clear the path" data-key="Esc">
           ×
@@ -149,9 +144,8 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
       </div>
       {/* a closed phone sheet shows only its head: the rest is out of reach of Tab too */}
       <div className="sheet-body" id="sheet-body" inert={phone && !open}>
-        {/* a phone's head has room only for the name: what kind of box it is goes here */}
-        {phone && <p className="sheetno kind-line">{kind}</p>}
-        <h2 id={headId} className="sheet-title">{name}</h2>
+        {/* on a phone the head (the open and close button) already shows the name: the heading is for screen readers */}
+        {phone && <h2 id={headId} className="sheet-title sr-only">{name}</h2>}
         {c?.fullName && <p className="full">{c.fullName}</p>}
         {c ? <p className="desc">{c.description}</p> : <p className="desc muted">The notes for this box are still being written.</p>}
         <dl className="facts">

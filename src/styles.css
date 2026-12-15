@@ -302,11 +302,12 @@ svg.drawing:focus { outline: none; }
 
 /* ---------- detail sheet ---------- */
 .sheet { padding: 12px 16px 20px; }
-.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+/* the box's name shares the head row with the close button */
+.sheet-head .sheet-title { margin: 0; padding-top: 8px; min-width: 0; }
 .sheetno { font-size: var(--step--1); font-weight: 700; color: var(--accent); }
 .btn.x { min-width: var(--target); padding: 0; font-size: 18px; }
 .sheet-title { margin: 6px 0 2px; font: 700 var(--step-1)/1.2 var(--sans); color: var(--accent); }
-.kind-line { margin: 6px 0 0; }
 .full { margin: 0 0 8px; color: var(--ink-2); font-size: var(--step-ui); }
 .desc { margin: 8px 0; font-size: var(--step-ui); line-height: 1.5; max-width: 62ch; }
 .facts { margin: 10px 0 4px; font-size: var(--step-ui); }
@@ -325,7 +326,7 @@ svg.drawing:focus { outline: none; }
   background: var(--mat); border: var(--rule) solid var(--hair); cursor: grab; touch-action: none; overflow: hidden;
 }
 .turntable .mat:active { cursor: grabbing; }
-.turntable canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.turntable canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
 /* the shared canvas may still hold the last box's protein until this one is in */
 .turntable .mat:not([data-ready]) canvas { visibility: hidden; }
 .mat-msg { position: absolute; left: 8px; right: 8px; top: 50%; transform: translateY(-50%); text-align: center; font: var(--step-note) var(--mono); color: #5c5c5c; pointer-events: none; }
@@ -449,7 +450,7 @@ dialog.help::backdrop { background: color-mix(in srgb, var(--page) 70%, transpar
   .sheet.phone { padding-top: 0; }
   .sheet.phone .sheet-head { position: sticky; top: 0; background: var(--paper); z-index: 1; }
   .sheet-grab {
-    flex: 1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; min-height: 44px; min-width: 0;
+    flex: 1; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; min-height: 44px; min-width: 0;
     padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
   }
   .grab-name { font: 700 var(--step-ui) var(--sans); color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
