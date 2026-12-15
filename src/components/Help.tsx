@@ -1,8 +1,6 @@
 // The ? dialog: how to read and use the drawing, and the shortcuts. A native modal dialog, so focus stays inside.
 
 import { useEffect, useRef } from 'react'
-import { SHEET } from '../data/m124'
-import { DRAFT } from '../data/content'
 
 interface Props {
   open: boolean
@@ -64,14 +62,6 @@ export default function Help({ open, touch, onClose }: Props) {
             </table>
           </>
         )}
-        {/* the source, version and review note, which the printed title block carries on paper */}
-        <h3>About this drawing</h3>
-        <p className="about">
-          Source:{' '}
-          {SHEET.sourceUrl ? <a href={SHEET.sourceUrl} target="_blank" rel="noreferrer">{SHEET.source}</a> : SHEET.source}.
-          {' '}Pathway Explorer {__APP_VERSION__}, MIT license.
-          {DRAFT && ' The texts are being reviewed with the lab.'}
-        </p>
       </div>
     </dialog>
   )

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 2026-12-14
+
+- The credits in the title block read "Research The BRAIN Lab", the name the lab site uses, in place of "Research The Dawson Lab".
+- "About this drawing" is gone from the ? help. The source, version and review note now appear only on printed copies, in the row under the title block.
+
 ## 0.4.0 2026-12-14
 
 The explorer now wears the lab site's look, so it sits on thedawsonlab.org as part of the site rather than as a drawing pinned to it.

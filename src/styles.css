@@ -376,7 +376,7 @@ svg.drawing:focus { outline: none; }
 .key-red .fill { fill: var(--red); }
 .key-txt text { font: 11.5px var(--sans); fill: var(--ink); white-space: pre; }
 .key-txt text.red { fill: var(--red); }
-/* the source row is for paper only: on screen the source, version and review note live in the ? help */
+/* the source row (source, version, review note) is for paper only */
 .tblock > .tb-foot { display: none; }
 .tblock > .tb-foot {
   grid-column: 1 / -1; flex-wrap: wrap; gap: 4px 18px;
@@ -385,8 +385,6 @@ svg.drawing:focus { outline: none; }
 .tb-foot .draft { margin-left: auto; }
 
 /* ---------- help and tooltips ---------- */
-.help .about { font-size: var(--step--1); color: var(--ink-2); }
-.help .about a { color: inherit; }
 dialog.help {
   width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 0;
   color: var(--ink); background: var(--paper); border: var(--rule) solid var(--hair); border-radius: 0;

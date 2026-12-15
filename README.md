@@ -2,9 +2,9 @@
 
 An interactive drawing of the pathways of neurodegeneration in Parkinson's disease and their therapeutics, after Gil Chen's updated diagram (December 2026) of Fig. 4 in Park, Kam, Dawson and Dawson, *Nat Rev Neurol* 2025 ([doi:10.1038/s41582-024-01043-w](https://doi.org/10.1038/s41582-024-01043-w)). Hover a box for a one-line note. Click it to trace its path: what leads to it and what follows stay dark, and the rest fades. The detail sheet beside the drawing says what the box does, turns its protein live in the style of David Goodsell's illustrations, and lists The Dawson Lab's papers about it, newest first. The sheet prints on US Letter or A4.
 
-Made for [The Dawson Lab](https://www.thedawsonlab.org) at Johns Hopkins. Research The Dawson Lab · Drawing Gil Chen · Code Claude.
+Made for [The BRAIN Lab](https://www.thedawsonlab.org) at Johns Hopkins. Research The BRAIN Lab · Drawing Gil Chen · Code Claude.
 
-**Live:** [gil336699.github.io/pathway-explorer](https://gil336699.github.io/pathway-explorer/), for review. The box texts are a draft under the lab's name, marked in the ? help and on printed copies, until the lab approves them; the explorer goes on the lab's site after that.
+**Live:** [gil336699.github.io/pathway-explorer](https://gil336699.github.io/pathway-explorer/), for review. The box texts are a draft under the lab's name, marked on printed copies, until the lab approves them; the explorer goes on the lab's site after that.
 
 ## Run
 
@@ -64,7 +64,7 @@ Checked live on an unlisted test page, logged out, 12 Dec 2026: the frame was 78
 | Toolbar | Find, Flow (Auto, Right, Down), View (Fit, −, +), Path (Frame, Clear), Dark, Print or save PDF, Help |
 | Drawing | The pathway, with an overview map while part of it is off screen. It opens whole if it reads at that size; otherwise at a readable size, starting where the flow starts, with its side edges between boxes. The map takes the corner that hides least |
 | Detail sheet | The chosen box: name, full name, description, its place in the flow, structure, lab papers |
-| Title block | Title, key, what is selected and credits; printed copies add the sheet number and a row with the source, version and review note, which on screen are in the ? help |
+| Title block | Title, key, what is selected and credits; printed copies add the sheet number and a row with the source, version and review note |
 
 On a phone the detail sheet becomes a bottom sheet: its head shows the chosen box, and More opens it.
 
