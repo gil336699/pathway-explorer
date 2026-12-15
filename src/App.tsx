@@ -13,7 +13,7 @@ import { M124, SHEET } from './data/m124'
 import type { LNode, Model, Trace } from './graph/layout'
 import { canvasMeasure } from './graph/measure'
 import { parse } from './graph/parse'
-import { fullPageUrl, isEmbedded, postHeight } from './lib/embed'
+import { askCanExpand, askExpand, fullPageUrl, isEmbedded, onAway, openedByExplore, postHeight, tellEngaged } from './lib/embed'
 import type { Findable } from './lib/search'
 import { isStateHash, readHash, resolveBox, writeHash, type Theme } from './lib/state'
 import { DrawingView, type DirMode, type Rect } from './view/drawingView'
@@ -22,6 +22,8 @@ import { flowFacts, regArrow } from './view/facts'
 const GRAPH = parse(M124)
 const boxFor = (raw: string) => resolveBox(GRAPH.nodes, raw)
 const EMBEDDED = isEmbedded()
+/** a tab Explore opened from an embed: it offers Done to close itself */
+const BACK = !EMBEDDED && openedByExplore()
 const THEME_KEY = 'pathway-explorer:theme'
 const SEEN_KEY = 'pathway-explorer:seen'
 const PHONE = '(max-width: 719px)'
@@ -56,6 +58,9 @@ export default function App() {
   const [trace, setTrace] = useState<Trace | null>(null)
   const [hover, setHover] = useState<{ id: string; rect: Rect; by: 'pointer' | 'keyboard' | null } | null>(null)
   const [hint, setHint] = useState('')
+  // Explore: on a touch screen, an embed fills the screen so one finger can move the drawing
+  const [full, setFull] = useState(false)
+  const [canExpand, setCanExpand] = useState(false)
   const [say, setSay] = useState('')
   const [help, setHelp] = useState(false)
   const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches)
@@ -117,17 +122,20 @@ export default function App() {
     } else if (!id) setSay('Path cleared.')
   }, [])
 
+  const flash = useCallback((text: string) => {
+    setHint(text)
+    window.clearTimeout(hintTimer.current)
+    hintTimer.current = window.setTimeout(() => setHint(''), 2600)
+  }, [])
+
   useEffect(() => {
     const v = new DrawingView(
       host.current!,
       {
         onHover: (id, rect, by) => setHover(id && rect ? { id, rect, by } : null),
         onSelect: (id, by) => choose(id, by),
-        onHint: (text) => {
-          setHint(text)
-          window.clearTimeout(hintTimer.current)
-          hintTimer.current = window.setTimeout(() => setHint(''), 2600)
-        },
+        onHint: (text) => flash(text),
+        onEngage: () => EMBEDDED && tellEngaged(),
         onChange: () => {
           const vv = view.current
           if (!vv) return
@@ -143,6 +151,7 @@ export default function App() {
     )
     view.current = v
     v.kindOf = kindOf
+    if (EMBEDDED && touch) v.touchHint = 'Tap Explore, then move the drawing with one finger'
     v.setGraph(GRAPH, first.flow)
     if (first.sel) {
       v.setSelection(first.sel)
@@ -155,7 +164,7 @@ export default function App() {
       v.destroy()
       view.current = null
     }
-  }, [choose, first])
+  }, [choose, first, flash])
 
   useEffect(() => {
     view.current?.setDirMode(dirMode)
@@ -203,6 +212,9 @@ export default function App() {
     return () => cancelAnimationFrame(id)
   }, [phone, sel])
   useEffect(() => (EMBEDDED ? postHeight(appEl.current!) : undefined), [])
+  useEffect(() => (EMBEDDED && touch ? askCanExpand(() => setCanExpand(true)) : undefined), [])
+  useEffect(() => view.current?.setInPage(EMBEDDED && !full), [full])
+  useEffect(() => (EMBEDDED ? onAway(() => view.current?.disengage()) : undefined), [])
   // the toolbar's real height, so a phone's drawing fills the screen under it exactly
   useEffect(() => {
     const bar = appEl.current!.querySelector('.bar') as HTMLElement
@@ -328,6 +340,23 @@ export default function App() {
   const hoverNode = hover && model ? model.byId.get(hover.id) : null
   const hoverC = hoverNode ? boxContent(hoverNode) : null
 
+  /** Explore: the page around the embed fills the screen with it, or, if it can't, the explorer opens in its own tab */
+  const explore = () => {
+    if (canExpand) {
+      askExpand(true)
+      setFull(true)
+    } else window.open(fullPageUrl(writeHash({ sel, flow: dirMode }), true), '_blank')
+  }
+  const unexplore = () => {
+    askExpand(false)
+    setFull(false)
+  }
+  /** Done in a tab Explore opened: a tab a script opened may close itself; if the browser says no, say how */
+  const closeTab = () => {
+    window.close()
+    window.setTimeout(() => flash('Close this tab to go back to the page'), 300)
+  }
+
   const dismissSeen = () => {
     setSeen(true)
     store(SEEN_KEY, '1')
@@ -340,7 +369,7 @@ export default function App() {
   ]
 
   return (
-    <div ref={appEl} className={'app' + (EMBEDDED ? ' embedded' : '') + (phone ? ' is-phone' : '') + (sel ? ' has-sel' : '')}>
+    <div ref={appEl} className={'app' + (EMBEDDED ? ' embedded' : '') + (full ? ' full' : '') + (phone ? ' is-phone' : '') + (sel ? ' has-sel' : '')}>
       <a
         className="skip"
         href="#sheet"
@@ -435,13 +464,21 @@ export default function App() {
             />
           )}
           {hint && <div className="hint-toast" role="status">{hint}</div>}
+          {EMBEDDED && touch && (
+            <button type="button" className="btn explore" onClick={full ? unexplore : explore} aria-label={full ? 'Done: back to the page' : 'Explore: fill the screen with the drawing'}>
+              {full ? 'Done' : 'Explore'}
+            </button>
+          )}
+          {BACK && touch && (
+            <button type="button" className="btn explore" onClick={closeTab}>Done</button>
+          )}
           {phone && !seen && !sel && (
             <div className="quick" role="note" aria-label="Quick start">
               {touch ? (
                 <ol className="qsteps">
                   <li><b>Tap</b> a box to trace its path</li>
                   <li><b>Open</b> its detail sheet for publications and structure</li>
-                  <li><b>Pinch</b> to zoom, drag to move</li>
+                  <li><b>Pinch</b> to zoom, {EMBEDDED ? 'tap Explore to move' : 'drag to move'}</li>
                 </ol>
               ) : (
                 <ol className="qsteps">

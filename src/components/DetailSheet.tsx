@@ -117,7 +117,7 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
           <ol className="qsteps" aria-label="Quick start">
             <li><b>Tap</b> a box, or find one above, to trace its path: the rest fades</li>
             <li><b>Read</b> here what it does, the lab’s publications and its structure</li>
-            <li><b>Pinch</b> to zoom, {embedded ? 'two fingers to move' : 'drag to move'}</li>
+            <li><b>Pinch</b> to zoom, {embedded ? 'tap Explore to move with one finger' : 'drag to move'}</li>
           </ol>
         ) : (
           <ol className="qsteps" aria-label="Quick start">

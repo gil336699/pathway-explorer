@@ -1,6 +1,7 @@
 // The drawing: an SVG the engine's geometry is written into, plus pointer and keyboard handling and a small overview
 // map. Plain TypeScript, so React only re-renders the panels around it; the SVG is updated in place.
 
+import { wheelAction, wheelFactor } from './wheel'
 import { layout, S, type Dir, type LNode, type Model, type Trace } from '../graph/layout'
 import type { Measure } from '../graph/measure'
 import type { Graph } from '../graph/parse'
@@ -19,6 +20,8 @@ export interface ViewCallbacks {
   onHint(text: string): void
   /** the view moved or the layout changed (for the panels that show the flow) */
   onChange?(): void
+  /** the reader clicked or dragged in the drawing: from now the wheel zooms (until disengage) */
+  onEngage?(): void
 }
 
 const NS = 'http://www.w3.org/2000/svg'
@@ -85,7 +88,14 @@ export class DrawingView {
   private host: HTMLElement
   private cb: ViewCallbacks
   private measure: Measure
-  private embedded: boolean
+  /** on a page that holds the drawing (an embed not filling the screen): one finger and the wheel go to the page */
+  private inPage: boolean
+  /** the reader clicked or dragged in the drawing, so the wheel zooms until the pointer leaves the explorer */
+  private engaged = false
+  private hinted = false
+  private offDoc: (() => void) | null = null
+  /** what a one-finger drag on the drawing says when it scrolled the page instead */
+  touchHint = 'Use two fingers to move the drawing'
   private hoverId: string | null = null
   private roving: string | null = null
 
@@ -93,7 +103,7 @@ export class DrawingView {
     this.host = host
     this.cb = cb
     this.measure = measure
-    this.embedded = embedded
+    this.inPage = embedded
     const id = 'pe-content-' + ++uid
     this.svg = el('svg', { class: 'drawing', tabindex: -1, role: 'application', 'aria-roledescription': 'pathway drawing', 'aria-label': 'Pathway drawing. Arrow keys move between boxes: right follows the flow, left goes back, up and down move across. Enter chooses a box.' })
     this.svg.classList.toggle('two-finger', embedded)
@@ -116,9 +126,28 @@ export class DrawingView {
 
   destroy() {
     this.ro.disconnect()
+    this.offDoc?.()
     cancelAnimationFrame(this.raf)
     this.svg.remove()
     this.mini.remove()
+  }
+
+  /** false while an embed fills the screen (Explore): one finger moves the drawing and the wheel zooms, as on its own page */
+  setInPage(on: boolean) {
+    this.inPage = on
+    this.svg.classList.toggle('two-finger', on)
+  }
+
+  private engage() {
+    if (this.engaged) return
+    this.engaged = true
+    this.cb.onEngage?.()
+  }
+
+  /** the pointer is outside the explorer: the wheel goes back to the page */
+  disengage() {
+    this.engaged = false
+    this.hinted = false
   }
 
   get dir(): Dir {
@@ -653,6 +682,7 @@ export class DrawingView {
     })
     svg.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return
+      if (e.pointerType !== 'touch') this.engage()
       const p = this.local(e)
       this.ptrs.set(e.pointerId, p)
       if (this.ptrs.size === 2) {
@@ -661,7 +691,7 @@ export class DrawingView {
         return
       }
       // in an embed, one finger scrolls the page, so the drawing waits for a second finger (or a tap)
-      const touchScroll = e.pointerType === 'touch' && this.embedded
+      const touchScroll = e.pointerType === 'touch' && this.inPage
       this.gest = { type: touchScroll ? 'tap' : 'pan', p0: p, tx: this.tx, ty: this.ty, id: this.idAt(e.target), moved: false }
       if (!touchScroll) svg.setPointerCapture(e.pointerId)
     })
@@ -701,34 +731,35 @@ export class DrawingView {
       svg.classList.remove('panning')
       if (!g) return
       if (e.type === 'pointercancel') {
-        if (g.type === 'tap' && !this.ptrs.size) this.cb.onHint('Use two fingers to move the drawing')
+        if (g.type === 'tap' && !this.ptrs.size) this.cb.onHint(this.touchHint)
       } else if ((g.type === 'pan' || g.type === 'tap') && !g.moved) this.cb.onSelect(g.id ?? null, 'pointer')
       this.gest = this.ptrs.size ? { type: 'none' } : null
     }
     svg.addEventListener('pointerup', end)
     svg.addEventListener('pointercancel', end)
-    // a plain wheel scrolls the page around the drawing; pinch on a trackpad (ctrl) or ⌘ / Ctrl + wheel zooms
+    // scrolling zooms toward the pointer, like a map (wheel.ts); on a page that holds the drawing, only after a click
     svg.addEventListener('wheel', (e) => {
-      if (!(e.ctrlKey || e.metaKey)) {
-        if (this.embedded) {
-          this.cb.onHint('Pinch, or hold ⌘ or Ctrl and scroll, to zoom')
-          return
-        }
-        e.preventDefault()
-        const line = e.deltaMode === 1 ? 16 : 1
-        this.tx -= e.deltaX * line
-        this.ty -= e.deltaY * line
-        this.clamp()
-        this.autoView = false
-        this.setView()
+      if (wheelAction(e, this.inPage, this.engaged) === 'page') {
+        if (!this.hinted) this.cb.onHint('Click the drawing, then scroll to zoom')
+        this.hinted = true
         return
       }
       e.preventDefault()
       const p = this.local(e)
-      // a trackpad pinch sends small steps; a wheel notch with ⌘ or Ctrl sends about 100: cap it at 1.4 times
-      const d = Math.max(-34, Math.min(34, e.deltaY * (e.deltaMode === 1 ? 16 : 1)))
-      this.zoomAt(Math.exp(-d * 0.01), p.x, p.y)
+      this.zoomAt(wheelFactor(e), p.x, p.y)
     }, { passive: false })
+    // the pointer left the explorer (the iframe, or the window): scrolling goes back to the page. Browsers don't always
+    // tell a frame, so the page around it also says so (disengage, from the App)
+    const leave = (e: Event) => {
+      if (e instanceof MouseEvent && e.relatedTarget) return
+      this.disengage()
+    }
+    document.addEventListener('mouseout', leave)
+    window.addEventListener('blur', leave)
+    this.offDoc = () => {
+      document.removeEventListener('mouseout', leave)
+      window.removeEventListener('blur', leave)
+    }
     // the overview map: press or drag to move the view there
     const miniMove = (e: PointerEvent) => {
       const R = this.mini.getBoundingClientRect(), vb = this.mini.viewBox.baseVal
@@ -743,6 +774,7 @@ export class DrawingView {
       this.setView()
     }
     this.mini.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch') this.engage()
       this.mini.setPointerCapture(e.pointerId)
       this.gest = { type: 'mini' }
       miniMove(e)

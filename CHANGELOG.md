@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 2026-12-15
+
+- Scroll to zoom, with no key held. The mouse wheel or a two-finger trackpad swipe zooms toward the pointer, like a map; drag still moves the drawing and a pinch still zooms. Before, a plain scroll moved the drawing and zooming needed ⌘ or Ctrl.
+- On the lab's page, scrolling past the explorer still scrolls the page, so nobody gets caught in it. Click or drag in the drawing, and from then on scrolling zooms, until the pointer leaves the explorer. A pinch zooms any time. Before, zooming there needed ⌘ or Ctrl.
+- On a phone, Explore fills the screen with the drawing: one finger moves it, a pinch zooms, and Done brings back the page where you were. Before, the drawing on the lab's page could only be moved with two fingers. (With an older embed snippet, Explore opens the explorer in its own tab, with Done to close it.)
+- The embed snippet in the README answers the explorer's Explore and scrolling messages; the lab's page has the new one.
+
 ## 0.7.1 2026-12-15
 
 - mTORC1 draws its whole complex again: two mTOR, two mLST8 and two Raptor chains, joined as one. Since 0.7.0 both mTOR chains were missing, so it showed as loose pieces, because the entry lists a "PDB" reference before mTOR's UniProt one and only the first was read. Every other structure was checked and was whole.

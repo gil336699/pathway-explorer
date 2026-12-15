@@ -120,6 +120,9 @@ a:hover { text-decoration-thickness: 2px; }
 /* the frame takes the explorer's whole height (no scroll inside it), so keep it within a laptop screen */
 .app.embedded .work { height: clamp(420px, 50vw, 620px); }
 .app.embedded.is-phone .work { height: clamp(460px, 135vw, 680px); }
+/* Explore: the page around the embed fills the screen with it, and the explorer fills the frame */
+.app.embedded.full { height: 100dvh; grid-template-rows: auto minmax(0, 1fr) auto; }
+.app.embedded.full .work, .app.embedded.full.is-phone .work { height: auto; }
 body:has(.app.embedded) { background: transparent; }
 
 /* ---------- controls: square, Heritage Blue, Lato bold, as the site's buttons; the hover fill sweeps in from the left ---------- */
@@ -291,6 +294,10 @@ svg.drawing:focus { outline: none; }
 .note .t { display: block; font: 700 var(--step-ui) var(--sans); color: var(--accent); }
 .note .d { display: block; margin-top: 2px; }
 .note .h { display: block; margin-top: 6px; font-size: var(--step-note); color: var(--ink-2); }
+/* Explore / Done on a touch screen: top right of the drawing, with the overview map stepping below it */
+.btn.explore { position: absolute; right: 10px; top: 10px; z-index: 6; background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.btn.explore:hover, .btn.explore:active { background: color-mix(in srgb, var(--accent) 82%, var(--paper)); }
+.stage:has(.explore) .minimap.top:not(.left) { top: 58px; }
 .hint-toast {
   position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 6;
   padding: 6px 10px; background: var(--accent); color: var(--paper); font-size: var(--step--1); pointer-events: none;

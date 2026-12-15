@@ -41,7 +41,7 @@ export default function Help({ open, touch, embedded, onClose }: Props) {
           <ol className="steps">
             <li><b>Tap a box</b> to trace its path: what leads to it and what follows stay dark, the rest fades.</li>
             <li><b>Open its detail sheet</b> (More, at the bottom): what it does, its structure turning live, and the lab’s publications.</li>
-            <li><b>Pinch</b> to zoom, and {embedded ? 'move the drawing with two fingers' : 'drag to move the drawing'}.</li>
+            <li><b>Pinch</b> to zoom, and {embedded ? 'tap Explore to move the drawing with one finger (or use two fingers here)' : 'drag to move the drawing'}.</li>
           </ol>
         ) : (
           <ol className="steps">
@@ -51,7 +51,7 @@ export default function Help({ open, touch, embedded, onClose }: Props) {
           </ol>
         )}
         <p>Lines with an arrowhead lead to the next step. Dashed lines loop back to an earlier one. A red line ending in a bar blocks a step; the red tables list the treatments being studied for that step. ↑ and ↓ mark a level or activity that is raised or lowered in disease.</p>
-        <p>Drag to move the drawing. Pinch, or hold ⌘ or Ctrl and scroll, to zoom. On a page that holds the drawing, use two fingers to move it.</p>
+        <p>{touch ? 'Drag to move the drawing and pinch to zoom.' : embedded ? 'Drag to move the drawing. Click it, then scroll to zoom; until you do, scrolling moves the page. Pinch on a trackpad zooms any time.' : 'Drag to move the drawing. Scroll, or pinch on a trackpad, to zoom.'}{touch && embedded ? ' On a page that holds the drawing, one finger scrolls the page: tap Explore to fill the screen with the drawing, and Done to go back.' : ''}</p>
         {/* a touch screen has no keyboard to speak of */}
         {!touch && (
           <>

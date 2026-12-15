@@ -27,7 +27,7 @@ gh api -X POST repos/gil336699/pathway-explorer/pages -f build_type=workflow
 
 ### On the lab's Squarespace site
 
-Paste this into a Code block on the page, with the published address in `SRC`. The explorer posts its height and the page sizes the frame to fit, so there is no scroll bar inside it. The page only listens to messages from the explorer's own address and its own frame. Scripts in Code blocks need the Core plan or higher (or a legacy Business or Commerce plan); without them the frame keeps its first height, 480 px, and scrolls inside, so the explorer still works on every plan.
+Paste this into a Code block on the page, with the published address in `SRC`. The explorer posts its height and the page sizes the frame to fit, so there is no scroll bar inside it. The page only listens to messages from the explorer's own address and its own frame. On a touch screen the explorer shows Explore, and the snippet fills the screen with the frame so one finger can move the drawing; Done puts it back. With an older snippet, Explore opens the explorer in its own tab instead. Scripts in Code blocks need the Core plan or higher (or a legacy Business or Commerce plan); without them the frame keeps its first height, 480 px, and scrolls inside, so the explorer still works on every plan.
 
 ```html
 <iframe id="pathway-explorer" title="Pathway Explorer: pathways of neurodegeneration in Parkinson's disease"
@@ -37,10 +37,53 @@ Paste this into a Code block on the page, with the published address in `SRC`. T
 (function () {
   var SRC = 'https://gil336699.github.io'
   var frame = document.getElementById('pathway-explorer')
+  var full = false, height = 0, kept = [], engaged = false
+  // Explore on a phone fills the screen with the frame. A transform, filter or z-index on a block around it would
+  // trap a fixed frame inside that block, so those are lifted while it fills the screen and put back after.
+  function lift(on) {
+    if (!on) {
+      kept.forEach(function (k) { k[1] === null ? k[0].removeAttribute('style') : k[0].setAttribute('style', k[1]) })
+      kept = []
+      return
+    }
+    kept.push([frame, frame.getAttribute('style')])
+    for (var el = frame.parentElement; el && el !== document.body; el = el.parentElement) {
+      var cs = getComputedStyle(el)
+      if (cs.transform !== 'none' || cs.filter !== 'none' || cs.zIndex !== 'auto' || cs.contain !== 'none' || cs.willChange !== 'auto') {
+        kept.push([el, el.getAttribute('style')])
+        el.style.setProperty('transform', 'none', 'important')
+        el.style.setProperty('filter', 'none', 'important')
+        el.style.setProperty('contain', 'none', 'important')
+        el.style.setProperty('will-change', 'auto', 'important')
+        el.style.setProperty('z-index', '2147483000', 'important')
+      }
+    }
+    frame.style.cssText = 'display:block;position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;border:0;z-index:2147483000;background:#fff'
+  }
+  // once the reader clicks in the drawing, scrolling over it zooms; a pointer move or a scroll out here hands
+  // scrolling back to the page
+  function away() {
+    if (!engaged) return
+    engaged = false
+    frame.contentWindow.postMessage({ type: 'pathway-explorer:away' }, SRC)
+  }
+  document.addEventListener('pointermove', away, { passive: true })
+  window.addEventListener('scroll', away, { passive: true })
   window.addEventListener('message', function (e) {
-    if (e.origin !== SRC || e.source !== frame.contentWindow) return
-    if (!e.data || e.data.type !== 'pathway-explorer:height') return
-    frame.style.height = Math.max(360, Math.min(4000, e.data.height)) + 'px'
+    if (e.origin !== SRC || e.source !== frame.contentWindow || !e.data) return
+    var t = e.data.type
+    if (t === 'pathway-explorer:engaged') engaged = true
+    else if (t === 'pathway-explorer:height') {
+      height = Math.max(360, Math.min(4000, e.data.height))
+      if (!full) frame.style.height = height + 'px'
+    } else if (t === 'pathway-explorer:hello') {
+      frame.contentWindow.postMessage({ type: 'pathway-explorer:ready', expand: true }, SRC)
+    } else if (t === 'pathway-explorer:expand' && !!e.data.on !== full) {
+      full = !!e.data.on
+      lift(full)
+      document.documentElement.style.overflow = full ? 'hidden' : ''
+      if (!full && height) frame.style.height = height + 'px'
+    }
   })
 })()
 </script>
@@ -73,7 +116,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 - Every control has a tooltip with its shortcut. Unavailable controls say why ("Choose a box first").
 - First visits get three numbered steps: in the empty detail sheet, and on a phone over the drawing until a box is chosen.
 - **?** opens the help: how to read the drawing (arrows, dashed loops, red bars and tables, ↑ and ↓) and, on screens with a keyboard, the shortcuts.
-- Gestures that do something other than you may have meant say so: a plain scroll over an embedded drawing says how to zoom; a one-finger drag on a phone says to use two fingers.
+- Gestures that do something other than you may have meant say so: on the lab's page, a scroll over the drawing before clicking it says "Click the drawing, then scroll to zoom"; a one-finger drag on a phone says to tap Explore.
 
 ## Workflow
 
@@ -91,6 +134,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 | Treatments | Each red table sits on the step its treatments block; choosing a treatment traces its target |
 | Flow | Auto picks right or down, whichever draws larger in the window, and keeps the current flow unless the other is clearly better. On a landscape window it starts with the figure's own left-to-right reading unless down draws at least 20 % larger. A flip re-frames the drawing |
 | Opening view | The whole drawing if its lettering reads; otherwise readable size, starting where the flow starts |
+| Moving and zooming | Drag to move; scroll, or pinch on a trackpad, to zoom toward the pointer (a mouse notch is about 1.35 times). On the lab's page, scrolling over the drawing moves the page until you click or drag in the drawing, then zooms until the pointer leaves the explorer; a pinch zooms any time. On a phone the lab's page scrolls with one finger as usual: Explore fills the screen with the drawing, where one finger moves it and a pinch zooms, and Done puts it back |
 | Overview map | Shows while part of the drawing is off screen; press or drag on it to move there |
 | Structure | The box's own protein only, from the entry's first biological assembly: no ligands, ions, water or partner proteins. A box for an assembly draws all of its proteins, one colour each (Inflammasome activation: ten NLRP3 and ten NEK7). A box that names several proteins has a switch above the molecule to show one at a time (TNF-α, IL-1α, C1q). A large entry on a slow link keeps loading as long as it keeps arriving (mTORC1, 2.7 MB, loads in 22 s at 1 Mbit/s); if rcsb.org doesn't start answering within 20 s, or a download stops for 15 s, the sheet says so and offers Try again. Leaving a box calls off its download. On a phone the structure loads when the sheet is opened. The colour key of a several-protein structure names its proteins as the caption does (NLRP3, NEK7) |
 | Lab publications | Up to 10, newest first, each with PubMed and DOI links, and a link to the lab's own post where there is one; preprints carry a Preprint tag, say "not yet peer reviewed" and link to PubMed only if PubMed lists them; only papers with Ted M. or Valina L. Dawson as an author |
