@@ -15,6 +15,7 @@ import { canvasMeasure } from './graph/measure'
 import { parse } from './graph/parse'
 import { askCanExpand, askExpand, fullPageUrl, isEmbedded, onAway, openedByExplore, postHeight, tellEngaged } from './lib/embed'
 import type { Findable } from './lib/search'
+import { tryPrint } from './lib/print'
 import { isStateHash, readHash, resolveBox, writeHash, type Theme } from './lib/state'
 import { DrawingView, type DirMode, type Rect } from './view/drawingView'
 import { flowFacts, regArrow } from './view/facts'
@@ -61,6 +62,8 @@ export default function App() {
   // Explore: on a touch screen, an embed fills the screen so one finger can move the drawing
   const [full, setFull] = useState(false)
   const [canExpand, setCanExpand] = useState(false)
+  // a tab opened to print, in a browser that prints only from a click (Safari): it asks for that click
+  const [printAsk, setPrintAsk] = useState(false)
   const [say, setSay] = useState('')
   const [help, setHelp] = useState(false)
   const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches)
@@ -268,8 +271,11 @@ export default function App() {
       const ready = !needsMol || document.querySelector('.turntable .mat[data-ready]')
       if (ready || tries > 24) {
         window.clearInterval(t)
-        // the address effect has already dropped print=1, so a reload won't print again
-        window.setTimeout(() => window.print(), 300)
+        // the address effect has already dropped print=1, so a reload won't print again. Safari ignores a print
+        // that isn't from a click, so if printing didn't start, the tab offers a Print button instead
+        window.setTimeout(() => {
+          if (!tryPrint()) setPrintAsk(true)
+        }, 300)
       }
     }, 250)
     return () => window.clearInterval(t)
@@ -464,6 +470,16 @@ export default function App() {
             />
           )}
           {hint && <div className="hint-toast" role="status">{hint}</div>}
+          {printAsk && (
+            <div className="quick print-ask" role="dialog" aria-label="Print">
+              <span>Ready to print. Your browser needs one click to open its print dialog.</span>
+              {/* focus goes to Print: it is the one thing this tab was opened for */}
+              <button type="button" className="btn primary" autoFocus onClick={() => { setPrintAsk(false); window.print() }}>
+                Print<span className="long"> or save PDF</span>
+              </button>
+              <button type="button" className="btn" onClick={() => setPrintAsk(false)}>Not now</button>
+            </div>
+          )}
           {EMBEDDED && touch && (
             <button type="button" className="btn explore" onClick={full ? unexplore : explore} aria-label={full ? 'Done: back to the page' : 'Explore: fill the screen with the drawing'}>
               {full ? 'Done' : 'Explore'}
@@ -472,7 +488,7 @@ export default function App() {
           {BACK && touch && (
             <button type="button" className="btn explore" onClick={closeTab}>Done</button>
           )}
-          {phone && !seen && !sel && (
+          {phone && !seen && !sel && !printAsk && (
             <div className="quick" role="note" aria-label="Quick start">
               {touch ? (
                 <ol className="qsteps">

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.2 2026-12-15
+
+- Print works from the lab's page in Safari. Safari opens a print dialog only straight after a click, so the tab that Print opens now shows "Ready to print" with a Print or save PDF button whenever the browser didn't start printing by itself. Chrome and Firefox still print straight away. Before, in Safari that tab just showed the drawing, with no print dialog.
+
 ## 0.8.1 2026-12-15
 
 - Exploring on a phone gives the drawing more room: the title block keeps its title and key, and drops the Selected and Credits rows (the chosen box is on the bottom sheet; the credits stay on the page). The drawing gets about 580 of 844 px, up from 465.

@@ -153,7 +153,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 | Frame | Frames the chosen box's whole path, smaller than readable size if that's what it takes |
 | Clear | Clears the path |
 | Dark | Switches between blue lines on white and white lines on Heritage Blue |
-| Print or save PDF | Prints; inside the lab's page it opens the explorer in its own tab to print |
+| Print or save PDF | Prints; inside the lab's page it opens the explorer in its own tab to print, and where the browser needs a click first (Safari), that tab offers a Print or save PDF button |
 | Open full page | Inside the lab's page only: the explorer in its own tab |
 
 ## Keyboard shortcuts
@@ -194,7 +194,7 @@ Measured on an M1 Max in Chrome, 12 Dec 2026.
 | Print | 1 page (sheet), plus 1–2 pages of detail with a chosen box (MIF 2, PARP-1 3 in all), on Letter and A4 |
 
 - The molecule needs WebGL 2 with float render targets; without it the sheet says so and links to rcsb.org.
-- Printing a live molecule is checked in Chrome only. Safari fires `beforeprint` only in the outer page, so print from inside the lab's page opens a new tab.
+- Printing a live molecule is checked in Chrome only. Safari fires `beforeprint` only in the outer page, so print from inside the lab's page opens a new tab. Safari also ignores `print()` that isn't straight after a click, so that tab asks for one click; Safari's own print dialog opening from that click is not tested by automation (Safari's automation window blocks printing).
 - Not yet checked on real phones and tablets, in Safari or in Firefox.
 - Arrows a content reviewer flagged as questionable, kept because the figure draws them: mitochondrial dysfunction → AIMP2, and the immune system activation box has no outgoing arrow.
 - If the molecule engine's file fails to load (a dropped connection, or a tab left open across an update), the sheet asks for a reload; the rest of the explorer keeps working.

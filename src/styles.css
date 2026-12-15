@@ -297,8 +297,11 @@ svg.drawing:focus { outline: none; }
 .note .d { display: block; margin-top: 2px; }
 .note .h { display: block; margin-top: 6px; font-size: var(--step-note); color: var(--ink-2); }
 /* Explore / Done on a touch screen: top right of the drawing, with the overview map stepping below it */
-.btn.explore { position: absolute; right: 10px; top: 10px; z-index: 6; background: var(--accent); border-color: var(--accent); color: var(--paper); }
-.btn.explore:hover, .btn.explore:active { background: color-mix(in srgb, var(--accent) 82%, var(--paper)); }
+.btn.explore { position: absolute; right: 10px; top: 10px; z-index: 6; }
+/* the one main action in a place: filled, in the site's primary button colour */
+.btn.explore, .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.btn.explore:hover, .btn.explore:active, .btn.primary:hover, .btn.primary:active { background: color-mix(in srgb, var(--accent) 82%, var(--paper)); }
+.print-ask { z-index: 7; }
 .stage:has(.explore) .minimap.top:not(.left) { top: 58px; }
 .hint-toast {
   position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 6;
