@@ -1,13 +1,23 @@
 // One tooltip layer for every control with data-tip (and its shortcut in data-key): native title tooltips are slow,
 // missing on touch and can't be styled. Shows after a short wait on hover, at once on keyboard focus.
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 interface Tip { text: string; key: string | null; x: number; y: number; below: boolean }
 
 export default function Tooltips() {
   const [tip, setTip] = useState<Tip | null>(null)
   const timer = useRef(0)
+  const tipEl = useRef<HTMLDivElement>(null)
+  // centred on its control, but never past the window's edge (a narrow window, a control at its side)
+  useLayoutEffect(() => {
+    const el = tipEl.current
+    if (!el) return
+    el.style.marginLeft = '0px'
+    const r = el.getBoundingClientRect()
+    const dx = r.left < 8 ? 8 - r.left : r.right > window.innerWidth - 8 ? window.innerWidth - 8 - r.right : 0
+    el.style.marginLeft = dx + 'px'
+  })
   useEffect(() => {
     let cur: Element | null = null
     const show = (el: Element, delay: number) => {
@@ -56,7 +66,7 @@ export default function Tooltips() {
   if (!tip || !tip.text) return null
   const left = Math.max(8, Math.min(window.innerWidth - 8, tip.x))
   return (
-    <div className={'tip' + (tip.below ? ' below' : '')} role="tooltip" style={{ left, top: tip.y }}>
+    <div ref={tipEl} className={'tip' + (tip.below ? ' below' : '')} role="tooltip" style={{ left, top: tip.y }}>
       {tip.text}
       {tip.key && <kbd>{tip.key}</kbd>}
     </div>

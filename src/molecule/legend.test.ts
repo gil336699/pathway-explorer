@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { partColor } from '../../vendor/molecule-studio/src/app/model'
 import { buildDrawList } from '../../vendor/molecule-studio/src/molecule/appearance'
 import { legendFor } from './legend'
-import { appearanceFor, load, loadEntry, type Loaded } from './load'
+import { appearanceFor, keyNames, load, loadEntry, type Loaded } from './load'
 
 // real entries from Molecule Studio's test files
 const fixture = (f: string) => {
@@ -62,5 +62,14 @@ describe('legendFor', () => {
     const swatches = (l: Loaded) => legendFor(l, buildDrawList(l.s, appearanceFor(l), l.only).colours).map((r) => new Set(r.colors).size)
     expect(swatches(loadEntry(text, '4HHB', 'P69905,P68871', 'molecule'))).toEqual([1, 1])
     expect(swatches(loadEntry(text, '4HHB', 'P69905,P68871'))).toEqual([2, 2])
+  })
+
+  it('names each protein as the caption does when a box names several', () => {
+    const l = load(fixture('4HHB.cif.gz'), '4HHB', 'P69905,P68871')
+    const named: Loaded = { ...l, colorBy: 'molecule', names: keyNames(l.acc, 'P69905,P68871', 'HBA1,HBB') }
+    const list = buildDrawList(named.s, appearanceFor(named), named.only)
+    expect(legendFor(named, list.colours).map((r) => r.name)).toEqual(['HBA1', 'HBB'])
+    // one protein: the entry's own name stays
+    expect(keyNames(l.acc, 'P69905', 'HBA1')).toBeUndefined()
   })
 })

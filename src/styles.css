@@ -36,7 +36,8 @@
   --ghost-ink: #767676;
   --ghost-line: #8090aa;
   /* a faded treatment: its text greys like faded ink, its frame and lines keep a pale red, so the lit ones stand out */
-  --ghost-red: #dba29d;
+  /* faded treatment tables still reach 3:1 on white (3.09:1) */
+  --ghost-red: #c97f79;
   --ghost-red-text: var(--ghost-ink);
 
   /* Lato has no Greek: α and β come from the next sans in the list, as on the lab site */
@@ -76,9 +77,12 @@
 
 @media (pointer: coarse) {
   :root { --target: 44px; }
+  /* box names in the facts and the PubMed and DOI links: a finger's width to tap */
+  .facts .btn.link { display: inline-block; padding: 12px 0; }
+  .pubs .links a { min-width: 44px; }
 }
 @media (prefers-contrast: more) {
-  :root { --ink-2: var(--ink); --hair: var(--line); --ghost-ink: #595959; --ghost-line: #5f6f8a; }
+  :root { --ink-2: var(--ink); --hair: var(--line); --ghost-ink: #595959; --ghost-line: #5f6f8a; --ghost-red: #ad5850; }
   :root[data-theme='blueprint'] { --ghost-ink: #d5e3f5; --ghost-line: #b9cfee; }
 }
 
@@ -138,6 +142,8 @@ body:has(.app.embedded) { background: transparent; }
 }
 .btn:hover:not(:disabled), .btn:focus-visible { background-size: 100% 100%; }
 .btn[aria-pressed='true'], .btn[aria-pressed='true']:hover:not(:disabled) { background-color: var(--accent); background-image: none; color: var(--paper); }
+/* pressed but waiting (Atoms while the structure loads): a quiet tint, its text still readable */
+.btn[aria-pressed='true']:disabled { background-color: var(--tint-2); color: var(--ink-2); border-color: var(--hair); }
 .btn:disabled, .btn[aria-disabled='true'] { color: var(--ink-2); border-color: var(--hair); background-image: none; cursor: not-allowed; }
 .btn.link {
   min-height: 0; min-width: 0; padding: 1px 0; border: 0; background: none; font-size: inherit; line-height: inherit; font-weight: 400; color: inherit;
@@ -193,6 +199,8 @@ kbd { font-size: 0.85em; border: var(--rule) solid currentColor; padding: 0 4px;
 .stage { position: relative; overflow: hidden; min-height: 0; min-width: 0; background: var(--paper); }
 .host { position: absolute; inset: 0; }
 .side { overflow: auto; min-height: 0; overscroll-behavior: contain; }
+/* in the lab's page, the page scrolls on once the sheet reaches its end */
+.app.embedded .side { overscroll-behavior: auto; }
 
 svg.drawing { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 svg.drawing.two-finger { touch-action: pan-x pan-y; }
@@ -304,7 +312,7 @@ svg.drawing:focus { outline: none; }
 .sheet { padding: 12px 16px 20px; }
 .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 /* the box's name shares the head row with the close button */
-.sheet-head .sheet-title { margin: 0; padding-top: 8px; min-width: 0; }
+.sheet-head .sheet-title { margin: 0; padding-top: 0; min-width: 0; }
 .sheetno { font-size: var(--step--1); font-weight: 700; color: var(--accent); }
 .btn.x { min-width: var(--target); padding: 0; font-size: 18px; }
 .sheet-title { margin: 6px 0 2px; font: 700 var(--step-1)/1.2 var(--sans); color: var(--accent); }
@@ -323,13 +331,14 @@ svg.drawing:focus { outline: none; }
 .sec-head .num { font-size: var(--step--1); color: var(--ink-2); text-align: right; }
 .turntable .mat {
   position: relative; height: clamp(200px, 22vw, 280px);
-  background: var(--mat); border: var(--rule) solid var(--hair); cursor: grab; touch-action: none; overflow: hidden;
+  background: var(--mat); border: var(--rule) solid var(--hair); cursor: grab; touch-action: pan-y; overflow: hidden;
 }
 .turntable .mat:active { cursor: grabbing; }
 .turntable canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
 /* the shared canvas may still hold the last box's protein until this one is in */
 .turntable .mat:not([data-ready]) canvas { visibility: hidden; }
 .mat-msg { position: absolute; left: 8px; right: 8px; top: 50%; transform: translateY(-50%); text-align: center; font: var(--step-note) var(--mono); color: #5c5c5c; pointer-events: none; }
+.mat-msg a { pointer-events: auto; }
 .mat-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
 .mol-cap { margin: 6px 0 0; font-size: var(--step--1); color: var(--ink-2); line-height: 1.4; }
 /* a box with several structures: one switch button each, above the mat */
@@ -351,6 +360,9 @@ svg.drawing:focus { outline: none; }
 .pubs li:first-child { border-top: 0; }
 .pubs .y { font-size: var(--step--1); color: var(--ink-2); padding-top: 2px; }
 .pubs .pre { display: inline-block; margin-top: 4px; padding: 0 4px; border: var(--rule) solid var(--ink-2); color: var(--ink-2); font: var(--step-note)/1.5 var(--sans); }
+/* the paper a search found the box by */
+.pubs li.found { background: var(--tint); box-shadow: -8px 0 0 var(--tint), 8px 0 0 var(--tint); }
+.pubs .found-tag { border-color: var(--accent); color: var(--accent); }
 .pubs .ti { display: block; text-decoration: none; color: var(--accent); font-weight: 700; }
 .pubs .ti:hover { text-decoration: underline; }
 .pubs .au { display: block; margin-top: 3px; font-size: var(--step--1); color: var(--ink-2); }
@@ -358,6 +370,11 @@ svg.drawing:focus { outline: none; }
 .pubs .links a { display: inline-block; padding: 2px 0; }
 
 /* ---------- title block ---------- */
+@media (min-width: 720px) and (max-width: 1000px) {
+  .tblock { grid-template-columns: 1.2fr 1fr !important; }
+  .tblock .tb-sel { border-left: 0 !important; border-top: var(--rule) solid var(--hair); }
+  .tblock .tb-credit { border-top: var(--rule) solid var(--hair); }
+}
 .tblock {
   display: grid; grid-template-columns: 2.6fr 2.2fr 1.6fr 1.4fr;
   border-top: var(--rule) solid var(--hair); background: var(--tint);
@@ -447,6 +464,8 @@ dialog.help::backdrop { background: color-mix(in srgb, var(--page) 70%, transpar
     transition: max-height 200ms ease-out;
   }
   .has-sel .side.phone.open { max-height: 72%; overflow: auto; }
+  /* closed: only the head shows, not the top of the next line */
+  .has-sel .side.phone:not(.open) .sheet-body { visibility: hidden; }
   .sheet.phone { padding-top: 0; }
   .sheet.phone .sheet-head { position: sticky; top: 0; background: var(--paper); z-index: 1; }
   .sheet-grab {
@@ -465,6 +484,11 @@ dialog.help::backdrop { background: color-mix(in srgb, var(--page) 70%, transpar
   .tb-sel { grid-column: 1 / -1; border-left: 0 !important; }
   .tb-credit { grid-column: 1 / -1; border-left: 0 !important; }
   .tb-sheet { display: none; }
+}
+/* the narrowest phones: the toolbar keeps to three rows */
+@media (max-width: 359px) {
+  header.bar { padding-inline: 8px; }
+  header.bar .grp.end { gap: 4px; }
 }
 @media (max-width: 420px) {
   .grp[aria-label='Path'] { display: none; }
@@ -500,10 +524,17 @@ dialog.help::backdrop { background: color-mix(in srgb, var(--page) 70%, transpar
     --page: #fff; --paper: #fff; --ink: #1a1a1a; --ink-2: #5a5a5a; --line: #002d72; --accent: #002d72; --hair: #d5dce8;
     --tint: #eef2f8; --tint-2: #e0e6ef; --red: #b3261e;
     /* the trace prints: what's off the path stays faded, as on screen */
-    --ghost-ink: #767676; --ghost-line: #8090aa; --ghost-red: #dba29d; --ghost-red-text: #767676;
+    --ghost-ink: #767676; --ghost-line: #8090aa; --ghost-red: #c97f79; --ghost-red-text: #767676;
   }
   html, body { height: auto; background: #fff; }
-  .bar, .note, .hint-toast, .quick, .minimap, .mat-ctl, .skip, .btn.x, .tip, .rule-v, .grab-act, dialog { display: none !important; }
+  header.bar, .note, .hint-toast, .quick, .minimap, .mat-ctl, .skip, .btn.x, .tip, .rule-v, .grab-act, dialog { display: none !important; }
+  /* the structure shown, not the switch's other buttons; box names in the facts aren't links on paper */
+  .mol-pick .btn:not([aria-pressed='true']) { display: none; }
+  .btn.link { text-decoration: none; }
+  /* the papers' heading stays with the first paper, not alone at a column's foot */
+  .papers .sec-head { break-after: avoid; }
+  .pubs li.found { background: none; }
+  .found-tag { display: none; }
   /* page 1 is the drawing over its title block; page 2 the detail */
   .app, .app.embedded { display: flex; flex-direction: column; height: auto; margin: 0; border: 0; }
   .work, .app.embedded .work { display: contents; }

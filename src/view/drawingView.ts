@@ -438,8 +438,11 @@ export class DrawingView {
     this.setView()
   }
 
-  /** frames the chosen box's traced path if it reads at that size, else centres the box at a readable zoom */
-  revealPath(frame = false): boolean {
+  /**
+   * frames the chosen box's traced path if it reads at that size, else centres the box at a readable zoom. `force`
+   * (the Frame button) frames the whole path even when its lettering comes out small: the reader asked to see it all.
+   */
+  revealPath(frame = false, force = false): boolean {
     const m = this.model, tr = this.trace
     if (!m || !tr) return false
     const ids = new Set<LNode>([tr.node, ...tr.up, ...tr.down])
@@ -461,8 +464,8 @@ export class DrawingView {
       this.k = fk
       this.tx = R.width / 2 - (this.bounds.x + this.bounds.w / 2) * this.k
       this.ty = R.height / 2 - (this.bounds.y + this.bounds.h / 2) * this.k
-    } else if (kPath >= READABLE * 0.94) {
-      this.k = kPath
+    } else if (kPath >= READABLE * 0.94 || force) {
+      this.k = Math.max(kPath, Math.min(0.1, fk))
       this.tx = R.width / 2 - ((x0 + x1) / 2) * this.k
       this.ty = R.height / 2 - ((y0 + y1) / 2) * this.k
     } else {
@@ -555,6 +558,19 @@ export class DrawingView {
     this.hoverId = id
     if (id) this.emitHover(id, by)
     else this.cb.onHover(null, null, null)
+  }
+
+  /** pans a box into the part of the drawing a phone's open sheet leaves uncovered, if it is out of it */
+  keepInView(id: string) {
+    const q = this.model?.geometry().nodes.find((g) => g.n.id === id)
+    if (!q) return
+    const R = this.room(), H = Math.max(80, R.height - this.inset), k = this.k
+    const x = this.tx + q.x * k, y = this.ty + q.y * k, hw = (q.w * k) / 2, hh = (q.h * k) / 2
+    if (x - hw >= 0 && x + hw <= R.width && y - hh >= 0 && y + hh <= H) return
+    this.tx = R.width / 2 - q.x * k
+    this.ty = H / 2 - q.y * k
+    this.clamp()
+    this.setView()
   }
 
   focusBox(id: string) {
@@ -741,6 +757,8 @@ export class DrawingView {
   preparePrint(): () => void {
     // landscape paper: a downward flow is laid out to the right for printing, and put back after
     const flowBack = this.dir === 'TB' ? this.dirMode : null
+    // the reader's own zoom and pan come back after, even though the drawing is laid out twice meanwhile
+    const view = { k: this.k, tx: this.tx, ty: this.ty, auto: this.autoView }
     if (flowBack) {
       this.dirMode = 'LR'
       this.build()
@@ -759,7 +777,12 @@ export class DrawingView {
       if (flowBack) {
         this.dirMode = flowBack
         this.build()
-      } else this.setView()
+        this.k = view.k
+        this.tx = view.tx
+        this.ty = view.ty
+        this.autoView = view.auto
+      }
+      this.setView()
     }
   }
 }

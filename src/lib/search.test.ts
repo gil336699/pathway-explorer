@@ -31,17 +31,41 @@ describe('search', () => {
     const h = search(pmid, items, CONTENT)
     expect(h.map((x) => x.id)).toContain('MIF')
     expect(h.find((x) => x.id === 'MIF')!.why).toBe(`PMID ${pmid}`)
+    // and says which paper, so the sheet can mark it
+    expect(h.find((x) => x.id === 'MIF')!.paper).toBe(pmid)
+  })
+  it('finds a paper by its DOI, written bare, as doi: or as a link', () => {
+    const id = Object.keys(CONTENT.papers).find((k) => CONTENT.papers[k].doi && CONTENT.boxes.PAR?.papers.map(String).includes(k))!
+    const d = CONTENT.papers[id].doi!
+    for (const q of [d, 'doi:' + d, 'https://doi.org/' + d]) {
+      const h = search(q, items, CONTENT).find((x) => x.id === 'PAR')
+      expect(h, q).toBeDefined()
+      expect(h!.paper).toBe(id)
+      expect(h!.why).toBe(`DOI ${d}`)
+    }
+  })
+  it('finds a paper by words from its title', () => {
+    const id = String(CONTENT.boxes.MIF.papers[0])
+    const words = CONTENT.papers[id].title.split(/\s+/).slice(1, 4).join(' ')
+    const h = search(words, items, CONTENT).find((x) => x.id === 'MIF')
+    expect(h, words).toBeDefined()
+    expect(h!.paper).toBeDefined()
   })
   it('finds boxes by an author of their papers', () => {
     const h = search('Kam', items, CONTENT)
     expect(h.length).toBeGreaterThan(0)
-    expect(h.every((x) => x.why === null || /^paper by Kam/.test(x.why))).toBe(true)
+    expect(h.every((x) => x.why === null || /^Kam/.test(x.why))).toBe(true)
+  })
+  it('lists boxes found by an author newest paper first', () => {
+    const years = search('Kam', items, CONTENT).filter((x) => x.rank === 6).map((x) => x.year!)
+    expect(years.length).toBeGreaterThan(1)
+    expect([...years].sort((a, b) => b - a)).toEqual(years)
   })
   it('finds words from what a box does', () => {
     expect(ids('parthanatos')).toContain('MIF')
   })
   it('returns every match, not just the first few', () => {
-    const kam = search('Kam', items, CONTENT).filter((h) => h.why?.startsWith('paper by'))
+    const kam = search('Kam', items, CONTENT).filter((h) => h.why?.startsWith('Kam'))
     expect(kam.length).toBeGreaterThan(12)
   })
   it('gives nothing for an empty or symbol-only query', () => {

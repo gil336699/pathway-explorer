@@ -15,17 +15,33 @@ export interface UrlState {
 
 const FLOWS: DirMode[] = ['auto', 'LR', 'TB']
 
-export function readHash(hash: string, known?: (id: string) => boolean): UrlState {
+/**
+ * The state in an address. `resolve` turns the written box into a box id, or null for none: links written by hand
+ * ("#sel=nlrp3") can name a box loosely, so the caller decides what they mean.
+ */
+export function readHash(hash: string, resolve?: (id: string) => string | null): UrlState {
   const p = new URLSearchParams(hash.replace(/^#/, ''))
   const sel = p.get('sel')
   const flow = p.get('flow') as DirMode | null
   const theme = p.get('theme')
   return {
-    sel: sel && (!known || known(sel)) ? sel : null,
+    sel: sel ? (resolve ? resolve(sel) : sel) : null,
     flow: flow && FLOWS.includes(flow) ? flow : 'auto',
     theme: theme === 'light' || theme === 'blueprint' ? theme : null,
     print: p.get('print') === '1',
   }
+}
+
+/**
+ * The box a hand-written address means: the id itself, then the id in any case, then the first box with that name
+ * (NLRP3 is drawn twice, as NLRP3~g and NLRP3~n).
+ */
+export function resolveBox(nodes: readonly { id: string; label: string }[], raw: string): string | null {
+  const w = raw.trim()
+  if (!w) return null
+  if (nodes.some((n) => n.id === w)) return w
+  const low = w.toLowerCase()
+  return (nodes.find((n) => n.id.toLowerCase() === low) ?? nodes.find((n) => n.label.toLowerCase() === low))?.id ?? null
 }
 
 export function writeHash(s: Partial<UrlState>): string {

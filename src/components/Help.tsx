@@ -6,6 +6,8 @@ interface Props {
   open: boolean
   /** a touch screen: tap rather than hover and click */
   touch: boolean
+  /** inside the lab's page, where one finger scrolls the page and two move the drawing */
+  embedded: boolean
   onClose(): void
 }
 
@@ -15,11 +17,12 @@ const KEYS: [string, string][] = [
   ['+  −', 'Zoom in and out'],
   ['Arrow keys', 'Move between boxes: the arrow along the flow (→, or ↓ when it runs down) follows it, the opposite one goes back; dashed loop lines are skipped'],
   ['Enter', 'Choose the focused box'],
+  ['Arrow keys, on a molecule', 'Turn it'],
   ['Esc', 'Clear the path'],
   ['?', 'This help'],
 ]
 
-export default function Help({ open, touch, onClose }: Props) {
+export default function Help({ open, touch, embedded, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current!
@@ -38,7 +41,7 @@ export default function Help({ open, touch, onClose }: Props) {
           <ol className="steps">
             <li><b>Tap a box</b> to trace its path: what leads to it and what follows stay dark, the rest fades.</li>
             <li><b>Open its detail sheet</b> (More, at the bottom): what it does, its structure turning live, and the lab’s publications.</li>
-            <li><b>Pinch</b> to zoom and drag to move the drawing.</li>
+            <li><b>Pinch</b> to zoom, and {embedded ? 'move the drawing with two fingers' : 'drag to move the drawing'}.</li>
           </ol>
         ) : (
           <ol className="steps">

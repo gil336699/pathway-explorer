@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isStateHash, readHash, writeHash } from './state'
+import { isStateHash, readHash, resolveBox, writeHash } from './state'
 
 describe('the address holds the view', () => {
   it('round-trips a box, flow, theme and print', () => {
@@ -11,8 +11,23 @@ describe('the address holds the view', () => {
     expect(readHash('')).toEqual({ sel: null, flow: 'auto', theme: null, print: false })
   })
   it('drops values it does not know', () => {
-    expect(readHash('#sel=Nope&flow=sideways&theme=pink&print=yes', (id) => id === 'MIF')).toEqual({ sel: null, flow: 'auto', theme: null, print: false })
-    expect(readHash('#sel=MIF', (id) => id === 'MIF').sel).toBe('MIF')
+    const only = (id: string) => (id === 'MIF' ? id : null)
+    expect(readHash('#sel=Nope&flow=sideways&theme=pink&print=yes', only)).toEqual({ sel: null, flow: 'auto', theme: null, print: false })
+    expect(readHash('#sel=MIF', only).sel).toBe('MIF')
+    expect(readHash('#sel=%E0%A4%A', only).sel).toBe(null)
+  })
+  it('reads a box written by hand: any case, or a name drawn more than once', () => {
+    const nodes = [
+      { id: 'MIF', label: 'MIF' },
+      { id: 'NLRP3~g', label: 'NLRP3' },
+      { id: 'NLRP3~n', label: 'NLRP3' },
+    ]
+    expect(resolveBox(nodes, 'MIF')).toBe('MIF')
+    expect(resolveBox(nodes, 'mif')).toBe('MIF')
+    expect(resolveBox(nodes, 'NLRP3')).toBe('NLRP3~g')
+    expect(resolveBox(nodes, 'nlrp3~N')).toBe('NLRP3~n')
+    expect(resolveBox(nodes, 'Nope')).toBe(null)
+    expect(resolveBox(nodes, ' ')).toBe(null)
   })
 })
 

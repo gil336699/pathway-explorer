@@ -9,18 +9,33 @@ function table(cif: ReturnType<typeof readCif>, cat: string): Record<string, str
   return loop ? loop.rows.map((r) => Object.fromEntries(loop.fields.map((f, i) => [f, r[i]]))) : []
 }
 
-/** the author chain ids of the polymer entities whose reference sequence is one of these UniProt accessions
- * (one, or several joined by commas for a complex) */
-export function chainsOf(text: string, uniprot: string): string[] {
+/** an accession without its isoform suffix: an entry may cite P00519-2, the content the protein, P00519 */
+const base = (acc: string) => acc.trim().toUpperCase().replace(/-\d+$/, '')
+
+/** each polymer chain's UniProt accession (isoform suffix dropped), read from the entry's own mmCIF */
+export function accessionsOf(text: string): Record<string, string> {
   const cif = readCif(text)
-  const want = new Set(uniprot.toUpperCase().split(',').map((a) => a.trim()).filter(Boolean))
-  const entities = new Set(
-    table(cif, '_struct_ref').filter((r) => want.has((r.pdbx_db_accession ?? '').toUpperCase())).map((r) => r.entity_id),
-  )
-  const out: string[] = []
+  const ofEntity = new Map<string, string>()
+  for (const r of table(cif, '_struct_ref')) {
+    const acc = base(r.pdbx_db_accession ?? '')
+    if (acc && acc !== '?' && !ofEntity.has(r.entity_id)) ofEntity.set(r.entity_id, acc)
+  }
+  const out: Record<string, string> = {}
   for (const r of table(cif, '_entity_poly')) {
-    if (!entities.has(r.entity_id)) continue
-    for (const c of (r.pdbx_strand_id ?? '').split(',')) if (c.trim()) out.push(c.trim())
+    const acc = ofEntity.get(r.entity_id)
+    if (!acc) continue
+    for (const c of (r.pdbx_strand_id ?? '').split(',')) if (c.trim()) out[c.trim()] = acc
   }
   return out
+}
+
+/** the author chain ids that carry one of these UniProt accessions (one, or several joined by commas for a complex) */
+export function chainsFor(acc: Record<string, string>, uniprot: string): string[] {
+  const want = new Set(uniprot.split(',').map(base).filter(Boolean))
+  return Object.keys(acc).filter((c) => want.has(acc[c]))
+}
+
+/** the author chain ids of the polymer entities whose reference sequence is one of these UniProt accessions */
+export function chainsOf(text: string, uniprot: string): string[] {
+  return chainsFor(accessionsOf(text), uniprot)
 }

@@ -1,4 +1,4 @@
-// Find a box by what it is called, what it stands for, or a paper about it (a PMID or an author's name).
+// Find a box by what it is called, what it stands for, or a paper about it (a PMID, DOI, title words or an author).
 // Greek letters match as written, as the word (alpha) or as the Latin letter (a), so "a-syn" finds α-Syn.
 
 import type { Content } from '../data/content'
@@ -19,9 +19,13 @@ export interface Hit {
   sub: string | null
   kind: string
   where: string | null
-  /** why it matched, when it was not by name: "PMID 38552851", "paper by Kam TI" */
+  /** why it matched, when it was not by name: "PMID 38552851", "Kam TI, 2024" */
   why: string | null
   rank: number
+  /** the paper it was found by, so the sheet can show which one */
+  paper?: string
+  /** that paper's year: papers found by author or title list newest first */
+  year?: number
 }
 
 const GREEK: Record<string, [string, string]> = { α: ['alpha', 'a'], β: ['beta', 'b'], γ: ['gamma', 'g'], κ: ['kappa', 'k'] }
@@ -41,17 +45,21 @@ function words(s: string): string[][] {
 
 /** every match, best first (the list shows the first few and says how many more) */
 export function search(query: string, items: Findable[], content: Content): Hit[] {
-  // "PMID 30385548" or "pmid:30385548" is the number
-  const q = query.trim().replace(/^pmid[\s:]*(?=\d)/i, '')
+  // "PMID 30385548" or "pmid:30385548" is the number; "doi:10.…" or a doi.org link is the DOI
+  const q = query.trim().replace(/^pmid[\s:]*(?=\d)/i, '').replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i, '')
   if (!q) return []
   const [qa, qb] = keys(q)
   if (!qa && !qb) return []
   const hits = new Map<string, Hit>()
-  const add = (it: Findable, rank: number, why: string | null) => {
+  const add = (it: Findable, rank: number, why: string | null, paper?: { id: string; year: number }) => {
     const h = hits.get(it.id)
-    if (!h || rank < h.rank) hits.set(it.id, { id: it.id, label: it.label, sub: it.sub ?? null, kind: it.kind, where: it.where, why, rank })
+    const better = !h || rank < h.rank || (rank === h.rank && paper && h.year !== undefined && paper.year > h.year)
+    if (better) hits.set(it.id, { id: it.id, label: it.label, sub: it.sub ?? null, kind: it.kind, where: it.where, why, rank, paper: paper?.id, year: paper?.year })
   }
   const pmid = /^\d{6,9}$/.test(q) ? q : null
+  const doi = /^10\.\d{4,9}\//.test(q) ? keys(q)[0] : null
+  /** a paper title cut to a few words for the list */
+  const short = (t: string) => (t.length > 44 ? t.slice(0, 42).replace(/\s+\S*$/, '') + '…' : t)
   for (const it of items) {
     const [la, lb] = keys(it.label)
     // inside a name only from two letters on: "β" alone (b) would find every name with a b in it
@@ -71,15 +79,22 @@ export function search(query: string, items: Findable[], content: Content): Hit[
     for (const id of c.papers) {
       const p = content.papers[String(id)]
       if (!p) continue
-      if (pmid && String(id) === pmid) add(it, 2, `PMID ${pmid}`)
-      else if (q.length >= 3 && !pmid) {
+      const ref = { id: String(id), year: p.year }
+      if (pmid) {
+        if (String(id) === pmid) add(it, 2, `PMID ${pmid}`, ref)
+      } else if (doi) {
+        if (p.doi && keys(p.doi)[0] === doi) add(it, 2, `DOI ${p.doi}`, ref)
+      } else if (q.length >= 3) {
         const au = p.authors.split(/,\s*|\s+…\s+|\s*…\s*/).find((a) => keys(a)[0].startsWith(qa))
-        if (au) add(it, 6, `paper by ${au.trim()}`)
+        if (au) add(it, 6, `${au.trim()}, ${p.year}`, ref)
+        // words from the title, as a phrase: "iduna", "poly(ADP-ribose) drives", "nitric oxide"
+        else if (qa.length >= 5 && keys(p.title)[0].includes(qa)) add(it, 6, `“${short(p.title)}” ${p.year}`, ref)
       }
     }
   }
-  // ties: the plain box before its marked copy (α-Syn before α-Syn p-Y39), steps before treatments, short before long
-  const order = (h: Hit) => [h.rank, h.sub ? 1 : 0, h.kind === 'drug' ? 1 : 0, h.label.length] as const
+  // ties: papers newest first, then the plain box before its marked copy (α-Syn before α-Syn p-Y39), steps before
+  // treatments, short before long
+  const order = (h: Hit) => [h.rank, -(h.year ?? 0), h.sub ? 1 : 0, h.kind === 'drug' ? 1 : 0, h.label.length] as const
   return [...hits.values()]
     .sort((x, y) => {
       const a = order(x), b = order(y)

@@ -37,9 +37,10 @@ export interface Pdb {
 
 /**
  * One structure as the turntable draws it: an entry can hold several of the drawing's proteins (TSC1 + TSC2 and
- * TSC2 both use 9CE3), so the UniProt accession is part of it. The viewer is keyed by this, so it starts afresh.
+ * TSC2 both use 9CE3), so the UniProt accession is part of it, and so are its colours. The viewer is keyed by this,
+ * so it starts afresh.
  */
-export const structureKey = (p: Pick<Pdb, 'id' | 'uniprot'>) => p.id + ':' + p.uniprot
+export const structureKey = (p: Pick<Pdb, 'id' | 'uniprot' | 'colorBy'>) => p.id + ':' + p.uniprot + ':' + (p.colorBy ?? 'chain')
 
 export interface BoxContent {
   kind: string

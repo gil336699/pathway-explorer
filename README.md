@@ -78,7 +78,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 ## Workflow
 
 1. Hover a box: its note shows beside it.
-2. Click it, or find it by name, full name, or a lab paper's PMID ("PMID 30385548" works too) or author.
+2. Click it, or find it by name, full name, or a lab paper's PMID ("PMID 30385548" works too), DOI, title words or author.
 3. Read the detail sheet. Drag the molecule to turn it; Pause stops it.
 4. Follow the links in the sheet ("Leads to", "Treated by", "Loops back to") to walk the pathway.
 5. Print or save a PDF: page 1 is the sheet with its title block, the pages after it the detail of the chosen box.
@@ -92,9 +92,9 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 | Flow | Auto picks right or down, whichever draws larger in the window, and keeps the current flow unless the other is clearly better. On a landscape window it starts with the figure's own left-to-right reading unless down draws at least 20 % larger. A flip re-frames the drawing |
 | Opening view | The whole drawing if its lettering reads; otherwise readable size, starting where the flow starts |
 | Overview map | Shows while part of the drawing is off screen; press or drag on it to move there |
-| Structure | The box's own protein only, from the entry's first biological assembly: no ligands, ions, water or partner proteins. A box for an assembly draws all of its proteins, one colour each (Inflammasome activation: ten NLRP3 and ten NEK7). A box that names several proteins has a switch above the molecule to show one at a time (TNF-α, IL-1α, C1q). If the RCSB PDB can't be reached or doesn't answer within 20 s, the sheet says so and offers Try again |
+| Structure | The box's own protein only, from the entry's first biological assembly: no ligands, ions, water or partner proteins. A box for an assembly draws all of its proteins, one colour each (Inflammasome activation: ten NLRP3 and ten NEK7). A box that names several proteins has a switch above the molecule to show one at a time (TNF-α, IL-1α, C1q). A large entry on a slow link keeps loading as long as it keeps arriving (mTORC1, 2.7 MB, loads in 22 s at 1 Mbit/s); if rcsb.org doesn't start answering within 20 s, or a download stops for 15 s, the sheet says so and offers Try again. Leaving a box calls off its download. On a phone the structure loads when the sheet is opened. The colour key of a several-protein structure names its proteins as the caption does (NLRP3, NEK7) |
 | Lab publications | Up to 10, newest first, each with PubMed and DOI links, and a link to the lab's own post where there is one; preprints carry a Preprint tag, say "not yet peer reviewed" and link to PubMed only if PubMed lists them; only papers with Ted M. or Valina L. Dawson as an author |
-| Address | The chosen box, flow and theme live in the address (`#sel=MIF&flow=TB`), so a link opens the same view; editing the address in an open tab moves the view too |
+| Address | The chosen box, flow and theme live in the address (`#sel=MIF&flow=TB`), so a link opens the same view; editing the address in an open tab moves the view too. Each box chosen is a step the browser's Back and Forward buttons move through. A link may name a box loosely (`#sel=nlrp3` opens the first NLRP3) |
 | Look | The lab site's look (thedawsonlab.org, look A): Lato, Heritage Blue lines and buttons, white and pale-blue bands; molecules sit on the pale band, processes on white; red only for treatments and the bars that block. Lato ships with the app (OFL); α and β come from the next sans, as on the site |
 | Dark | White lines on Heritage Blue, like the site's footer; the molecule keeps its white mat |
 | Print | Landscape, 10 mm margins, sized to fit both US Letter and A4; a traced path prints as on screen, in blue with the rest in grey |
@@ -103,10 +103,10 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 
 | Control | Does |
 | --- | --- |
-| Find a box or publication | Finds boxes by name (α, alpha or a all work; accents optional), full name, PMID or author |
+| Find a box or publication | Finds boxes by name (α, alpha or a all work; accents optional), full name, or a lab publication by PMID, DOI, words from its title, or author (newest first). A box found by a publication opens with that publication marked Found and in view |
 | Auto · Right · Down | The direction of the flow |
 | Fit · − · + | The whole drawing; zoom out; zoom in |
-| Frame | Frames the chosen box's path at a readable size |
+| Frame | Frames the chosen box's whole path, smaller than readable size if that's what it takes |
 | Clear | Clears the path |
 | Dark | Switches between blue lines on white and white lines on Heritage Blue |
 | Print or save PDF | Prints; inside the lab's page it opens the explorer in its own tab to print |
@@ -145,8 +145,8 @@ Measured on an M1 Max in Chrome, 12 Dec 2026.
 | Molecule ready after choosing a box | 0.2–1.9 s (first load of an entry; 5 ms when already loaded) |
 | Turning | 60 frames per second |
 | Drawing surfaces after 13 proteins | 1 |
-| Download | 128 KB (gzip) for the explorer, box texts and paper lists included; 149 KB more for the molecule engine, loaded when a box has a structure, and 11 KB for the surface builder, loaded the first time a smooth surface is asked for |
-| Smooth surface, first time for a protein | 0.1–5.9 s across the 25 structures (the NLRP3 inflammasome disc and mTORC1 take longest); the atoms stay on screen meanwhile, and the last 4 surfaces are kept |
+| Download | 125 KB (gzip) for the explorer, box texts and paper lists included; 150 KB more for the molecule engine, loaded when a box has a structure, and 11 KB for the surface builder, loaded the first time a smooth surface is asked for |
+| Smooth surface, first time for a protein | 0.1–5.9 s across the 25 structures (the NLRP3 inflammasome disc and mTORC1 take longest); the atoms stay on screen meanwhile, and the last 4 surfaces are kept, up to 96 MB in all |
 | Print | 1 page (sheet), plus 1–2 pages of detail with a chosen box (MIF 2, PARP-1 3 in all), on Letter and A4 |
 
 - The molecule needs WebGL 2 with float render targets; without it the sheet says so and links to rcsb.org.

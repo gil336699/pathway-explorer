@@ -118,7 +118,7 @@
         "title": "Cryo-EM structure of alpha-synuclein filaments from Parkinson's disease and dementia with Lewy bodies",
         "method": "cryo-EM",
         "resolution": 2.2,
-        "chains": "three stacked α-synuclein chains, one segment of a single-protofilament filament (the Lewy fold), each with two short unidentified peptides that are not α-synuclein",
+        "chains": "a filament from PD brain, shown because free α-synuclein is disordered and has no structure of its own: three stacked α-synuclein chains in the Lewy fold; two short unidentified peptides in the entry are left out",
         "why": "Filaments extracted from human PD and dementia with Lewy bodies brain: the pathologic form this pathway centers on, at 2.2 Å. Free α-synuclein is disordered and has no X-ray or cryo-EM structure. Also used for the p-Y39 copy."
       },
       "papers": [
@@ -147,7 +147,7 @@
         "title": "Cryo-EM structure of alpha-synuclein filaments from Parkinson's disease and dementia with Lewy bodies",
         "method": "cryo-EM",
         "resolution": 2.2,
-        "chains": "three stacked α-synuclein chains forming one segment of a single-protofilament filament (the Lewy fold); two short unidentified peptides are not α-synuclein",
+        "chains": "a filament from PD brain, shown because free α-synuclein is disordered and has no structure of its own: three stacked α-synuclein chains in the Lewy fold; two short unidentified peptides in the entry are left out",
         "why": "Filaments extracted from human PD and dementia with Lewy bodies brain: the pathologic form this pathway centers on, at 2.2 Å. Free α-synuclein is disordered and has no X-ray or cryo-EM structure. Also used for the p-Y39 copy."
       },
       "papers": [
@@ -177,7 +177,7 @@
         "title": "Structure of human LAG3 in complex with antibody single-chain variable fragment",
         "method": "X-ray",
         "resolution": 3.71,
-        "chains": "LAG3 ectodomain (domains D1 to D4) homodimer; two antibody scFv fragments are partners",
+        "chains": "LAG3 ectodomain (domains D1 to D4) homodimer, with one point mutation (M171I); two antibody scFv fragments are partners",
         "why": "Every human LAG3 structure carries an antibody or MHC partner; this one is LAG3-dominated and includes D1, the domain that binds the α-synuclein C terminus. Resolution 3.7 Å is modest."
       },
       "papers": [
@@ -232,7 +232,7 @@
         "title": "Cryo-EM structure of alpha-synuclein filaments from Parkinson's disease and dementia with Lewy bodies",
         "method": "cryo-EM",
         "resolution": 2.2,
-        "chains": "three stacked α-synuclein chains, one segment of a single-protofilament filament (the Lewy fold), each with two short unidentified peptides that are not α-synuclein",
+        "chains": "three stacked α-synuclein chains forming one segment of a single-protofilament filament (the Lewy fold) from PD brain; two short unidentified peptides in the entry are left out",
         "why": "Filaments pulled from human PD and dementia with Lewy bodies brain at 2.2 Å: this box's own subject, pathologic α-synuclein in the Lewy fold. The α-Syn and p-Y39 boxes borrow the same entry, since free α-synuclein is disordered and has none of its own."
       },
       "papers": [
@@ -426,20 +426,20 @@
           "why": "Wild-type human TNF-α, ligand-free; the soluble cytokine is a trimer."
         },
         {
-          "id": "2ILA",
+          "id": "5UC6",
           "uniprot": "P01583",
           "gene": "IL1A",
           "label": "IL-1α",
-          "title": "STRUCTURE OF INTERLEUKIN 1ALPHA AT 2.7-ANGSTROMS RESOLUTION",
+          "title": "Structural insights into IL-1 alpha recognition by a naphthyl-modified aptamer that mimics IL-1RI Domain III",
           "method": "X-ray",
-          "resolution": 2.3,
-          "chains": "mature IL-1α monomer, residues 5 to 152",
-          "why": "Ligand-free mature human IL-1α, the only crystal structure of it alone; like IL-1β it acts as a monomer. The entry gives 2.3 Å; its 1990 paper reported 2.7 Å."
+          "resolution": 2.1,
+          "chains": "mature IL-1α monomer, residues 9 to 159; the DNA aptamer it was crystallised with is a partner",
+          "why": "Mature human IL-1α at 2.1 Å with every atom modelled; the only other crystal structure, 2ILA, holds only the Cα backbone. Like IL-1β it acts as a monomer."
         },
         {
           "id": "1PK6",
           "uniprot": "P02745,P02746,P02747",
-          "gene": "C1QA, C1QB, C1QC",
+          "gene": "C1QA,C1QB,C1QC",
           "label": "C1q",
           "title": "Globular Head of the Complement System Protein C1q",
           "method": "X-ray",
@@ -558,7 +558,7 @@
         "title": "Human STING bound to both cGAMP and 1-[(2-chloro-6-fluorophenyl)methyl]-3,3-dimethyl-2-oxo-N-[(2,4,6-trifluorophenyl)methyl]-2,3-dihydro-1H-indole-6-carboxamide (Compound 53)",
         "method": "cryo-EM",
         "resolution": 3.45,
-        "chains": "full-length STING tetramer (two dimers side by side) bound to cGAMP",
+        "chains": "STING residues 1 to 344 as a tetramer (two dimers side by side); the C-terminal tail that recruits TBK1 is not in the construct",
         "why": "Full-length human STING in its activated, oligomerized cGAMP-bound state; a small-molecule agonist (C53) in the transmembrane domain helps hold the oligomer."
       },
       "papers": [
@@ -580,7 +580,7 @@
     },
     "NLRP3": {
       "kind": "protein",
-      "fullName": "NOD-, LRR- and pyrin domain-containing protein 3",
+      "fullName": "NACHT, LRR and PYD domains-containing protein 3",
       "note": "Danger sensor that assembles the inflammasome",
       "description": "A danger sensor that assembles the inflammasome. In microglia, α-synuclein aggregates prime and activate it; in dopamine neurons, parkin normally tags NLRP3 for degradation, so parkin loss lets it accumulate and assemble.",
       "sources": [
@@ -595,7 +595,7 @@
         "title": "Cryo-EM structure of NLRP3 bound to NEK7",
         "method": "cryo-EM",
         "resolution": 3.8,
-        "chains": "one NLRP3, residues 136 to 1035 (the pyrin domain is not resolved)",
+        "chains": "one NLRP3 (isoform 2), residues 136 to 1035; the pyrin domain is not resolved",
         "why": "A single human NLRP3 in its inactive, ADP-bound form, before it assembles, bound to NEK7, the kinase that licenses activation (NEK7 not drawn). Its assembled form is on Inflammasome activation."
       },
       "papers": [
@@ -615,7 +615,7 @@
       "pdb": {
         "id": "8EJ4",
         "uniprot": "Q96P20,Q8TDX7",
-        "gene": "NLRP3",
+        "gene": "NLRP3,NEK7",
         "title": "Cryo-EM structure of the active NLRP3 inflammasome disk",
         "method": "cryo-EM",
         "resolution": 3.4,
@@ -644,7 +644,7 @@
         "title": "Full-length ASC-PYD filament",
         "method": "cryo-EM",
         "resolution": 3.21,
-        "chains": "filament of 14 full-length ASC molecules assembled through their pyrin domains",
+        "chains": "14 ASC copies joined through their pyrin domains; only residues 1 to 91 (the pyrin domain) are resolved, so the CARD is not drawn",
         "why": "Full-length human ASC in the filament form that builds the inflammasome speck, at 3.2 Å, with no partners."
       },
       "papers": [
@@ -668,7 +668,7 @@
         "title": "Crystal structure of wildtype human caspase-1 in complex with 3-[2-(2-benzyloxycarbonylamino-3-methyl-butyrylamino)-propionylamino]-4-oxo-pentanoic acid (z-VAD-FMK)",
         "method": "X-ray",
         "resolution": 1.8,
-        "chains": "active caspase-1 as two p20/p10 heterodimers; a peptide inhibitor sits in each active site",
+        "chains": "active caspase-1 as two p20/p10 heterodimers",
         "why": "Wild-type human active caspase-1 at 1.8 Å in its functional two-heterodimer form; only a small peptide inhibitor would be stripped."
       },
       "papers": [
@@ -823,7 +823,7 @@
         "title": "Organization of the SH3-SH2 Unit in Active and Inactive Forms of the c-Abl Tyrosine Kinase",
         "method": "X-ray",
         "resolution": 2.27,
-        "chains": "one c-Abl molecule, the SH3–SH2–kinase core of isoform 1b, with its myristoyl group",
+        "chains": "one c-Abl molecule, the SH3–SH2–kinase core of isoform 1b",
         "why": "Largest human c-Abl at good resolution (2.27 Å), with the regulatory domains; it carries a kinase-dead D382N substitution and an ATP-site inhibitor, and shows the autoinhibited form, not the active one drawn here."
       },
       "papers": [
@@ -992,8 +992,8 @@
         "title": "Crystal Structure of Apoptosis Inducing Factor (AIF)",
         "method": "X-ray",
         "resolution": 1.8,
-        "chains": "monomer of mature AIF (residues 121 to 613) with its FAD cofactor",
-        "why": "Wild-type human AIF at 1.8 Å, the mitochondrial form that is released in parthanatos, with no partners."
+        "chains": "monomer of AIF residues 121 to 613 (mature AIF runs from 102)",
+        "why": "Wild-type human AIF at 1.8 Å, a crystallisation construct of residues 121 to 613, with no partners."
       },
       "papers": [
         "33853653",
@@ -1091,7 +1091,7 @@
         "title": "Crystal structure of NRF1 homodimer in complex with DNA",
         "method": "X-ray",
         "resolution": 2.1,
-        "chains": "NRF-1 homodimer bound to DNA (the DNA is a partner)",
+        "chains": "the DNA-binding domain of NRF-1 (residues 54 to 284 of 503) as a homodimer bound to DNA (the DNA is a partner)",
         "why": "Human NRF-1 homodimer, its DNA-binding functional form, at 2.1 Å."
       },
       "papers": [

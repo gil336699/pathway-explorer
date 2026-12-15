@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chainsOf } from './chains'
+import { accessionsOf, chainsOf } from './chains'
 
 // two entities: MIF (P14174) on chains A, B, C and a partner on chain D
 const LOOPED = `data_TEST
@@ -41,5 +41,10 @@ describe('chainsOf', () => {
   })
   it('gives nothing for an accession the entry lacks', () => {
     expect(chainsOf(LOOPED, 'P00000')).toEqual([])
+  })
+  it('matches an isoform the entry cites to the protein (2FO0 cites P00519-2 for c-Abl)', () => {
+    const iso = SINGLE.replace('P37840', 'P00519-2')
+    expect(chainsOf(iso, 'P00519')).toEqual(['A'])
+    expect(accessionsOf(iso)).toEqual({ A: 'P00519' })
   })
 })

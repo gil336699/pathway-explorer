@@ -15,11 +15,12 @@ import { canvasMeasure } from './graph/measure'
 import { parse } from './graph/parse'
 import { fullPageUrl, isEmbedded, postHeight } from './lib/embed'
 import type { Findable } from './lib/search'
-import { isStateHash, readHash, writeHash, type Theme } from './lib/state'
+import { isStateHash, readHash, resolveBox, writeHash, type Theme } from './lib/state'
 import { DrawingView, type DirMode, type Rect } from './view/drawingView'
 import { flowFacts, regArrow } from './view/facts'
 
 const GRAPH = parse(M124)
+const boxFor = (raw: string) => resolveBox(GRAPH.nodes, raw)
 const EMBEDDED = isEmbedded()
 const THEME_KEY = 'pathway-explorer:theme'
 const SEEN_KEY = 'pathway-explorer:seen'
@@ -46,7 +47,7 @@ function store(key: string, v: string) {
 const WHERE: Record<string, string> = { glia: 'in glia', neuron: 'in neurons', cause: 'among causes', shared: '' }
 
 export default function App() {
-  const first = useMemo(() => readHash(location.hash, (id) => GRAPH.nodes.some((n) => n.id === id)), [])
+  const first = useMemo(() => readHash(location.hash, boxFor), [])
   const [theme, setTheme] = useState<Theme>(first.theme ?? storedTheme() ?? 'light')
   const [dirMode, setDirMode] = useState<DirMode>(first.flow)
   const [dir, setDir] = useState<'LR' | 'TB'>('LR')
@@ -59,6 +60,8 @@ export default function App() {
   const [help, setHelp] = useState(false)
   const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches)
   const [sheetOpen, setSheetOpen] = useState(false)
+  /** the box a search found by one of its papers, and that paper, so the sheet marks it */
+  const [found, setFound] = useState<{ id: string; paper: string } | null>(null)
   const [seen, setSeen] = useState(() => {
     try {
       return localStorage.getItem(SEEN_KEY) === '1'
@@ -87,6 +90,7 @@ export default function App() {
       return
     }
     const prev = selRef.current
+    if (by !== 'search') setFound(null)
     v.setSelection(id)
     selRef.current = id
     setSel(id)
@@ -161,9 +165,17 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
+  // choosing a box is a step the browser's Back button undoes; flow and theme only rewrite the current step. A step
+  // taken by Back or Forward already has its address, so nothing is written then.
+  const hashSel = useRef(first.sel)
   useEffect(() => {
     const h = writeHash({ sel, flow: dirMode, theme: theme === 'blueprint' ? theme : null })
-    if (h !== location.hash && !(h === '' && !location.hash)) history.replaceState(null, '', h || location.pathname + location.search)
+    const newBox = sel !== hashSel.current
+    hashSel.current = sel
+    if (h === location.hash || (h === '' && !location.hash)) return
+    const url = h || location.pathname + location.search
+    if (newBox) history.pushState(null, '', url)
+    else history.replaceState(null, '', url)
   }, [sel, dirMode, theme])
   useEffect(() => {
     const mq = window.matchMedia(PHONE)
@@ -176,6 +188,8 @@ export default function App() {
     phoneRef.current = phone
     const v = view.current
     if (v) v.inset = phone && sel ? (sheetOpen ? Math.round(v.room().height * 0.72) : 56) : 0
+    // More: the chosen box stays in sight above the sheet
+    if (v && phone && sel && sheetOpen) v.keepInView(sel)
   }, [phone, sel, sheetOpen])
   // in a very short window (a phone zoomed to 400%) the sheet's head can sit below the screen: bring it up
   useEffect(() => {
@@ -200,10 +214,14 @@ export default function App() {
   useEffect(() => {
     const on = () => {
       if (!isStateHash(location.hash)) return
-      const h = readHash(location.hash, (id) => GRAPH.nodes.some((n) => n.id === id))
+      const h = readHash(location.hash, boxFor)
       setDirMode(h.flow)
       if (h.theme) setTheme(h.theme)
+      // the address now says what it means (a box written by hand, or one that doesn't exist, is put right)
+      hashSel.current = h.sel
       if (h.sel !== selRef.current) choose(h.sel, 'link')
+      const tidy = writeHash({ sel: h.sel, flow: h.flow, theme: h.theme ?? (document.documentElement.dataset.theme === 'blueprint' ? 'blueprint' : null) })
+      if (tidy !== location.hash) history.replaceState(null, '', tidy || location.pathname + location.search)
     }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
@@ -213,6 +231,8 @@ export default function App() {
   useEffect(() => {
     let restore: (() => void) | null = null
     const before = () => {
+      // a second beforeprint without an afterprint: the drawing is laid out for paper already
+      if (restore) return
       restore = view.current?.preparePrint() ?? null
     }
     const after = () => {
@@ -258,8 +278,9 @@ export default function App() {
       const t = e.target as HTMLElement
       const typing = t.closest('input, textarea, select, [contenteditable="true"]')
       if (e.metaKey || e.ctrlKey || e.altKey) return
+      // the help dialog has the keys while it is open (it closes itself on Esc)
+      if (help) return
       if (e.key === 'Escape') {
-        if (help) return
         if (selRef.current) {
           choose(null, 'keyboard')
           e.preventDefault()
@@ -333,7 +354,14 @@ export default function App() {
       </a>
       <header className="bar" aria-label="Drawing controls">
         <h1 className="sr-only">Pathway Explorer: {SHEET.title}</h1>
-        <Search ref={search} items={items} onPick={(id) => choose(id, 'search')} />
+        <Search
+          ref={search}
+          items={items}
+          onPick={(id, paper) => {
+            setFound(paper ? { id, paper } : null)
+            choose(id, 'search')
+          }}
+        />
         <div className="grp" role="group" aria-label="Flow">
           <span className="lbl" aria-hidden="true">Flow</span>
           <div className="seg">
@@ -363,7 +391,7 @@ export default function App() {
           <span className="lbl" aria-hidden="true">Path</span>
           <div className="seg">
             {/* aria-disabled rather than disabled, so keyboard users can still reach them and hear why */}
-            <button type="button" className="btn" onClick={() => sel && view.current?.revealPath(true)} aria-disabled={!sel} aria-description={sel ? undefined : 'Choose a box first'} data-tip={sel ? 'Frame the chosen box’s path' : 'Choose a box first'}>Frame</button>
+            <button type="button" className="btn" onClick={() => sel && view.current?.revealPath(true, true)} aria-disabled={!sel} aria-description={sel ? undefined : 'Choose a box first'} data-tip={sel ? 'Frame the chosen box’s path' : 'Choose a box first'}>Frame</button>
             <button type="button" className="btn" onClick={() => sel && choose(null, 'pointer')} aria-disabled={!sel} aria-description={sel ? undefined : 'Nothing is chosen'} data-tip={sel ? 'Clear the path' : 'Nothing is chosen'} data-key="Esc">Clear</button>
           </div>
         </div>
@@ -436,15 +464,17 @@ export default function App() {
             onClose={() => choose(null, 'pointer')}
             phone={phone}
             touch={touch}
+            embedded={EMBEDDED}
             open={sheetOpen}
             onToggle={() => setSheetOpen((o) => !o)}
+            found={found && found.id === sel ? found.paper : null}
           />
         </div>
       </main>
 
       <TitleBlock selected={selectedText} />
       <div className="sr-only" aria-live="polite">{say}</div>
-      <Help open={help} touch={touch} onClose={() => setHelp(false)} />
+      <Help open={help} touch={touch} embedded={EMBEDDED} onClose={() => setHelp(false)} />
       <Tooltips />
     </div>
   )

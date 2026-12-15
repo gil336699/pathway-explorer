@@ -57,6 +57,16 @@ describe('the box content', () => {
       }
     }
   })
+  it('gives every structure what the sheet shows, and a name for each of its proteins', () => {
+    for (const [label, b] of Object.entries(CONTENT.boxes)) {
+      for (const p of structuresOf(b)) {
+        for (const f of ['id', 'uniprot', 'gene', 'title', 'method', 'chains'] as const) expect(typeof p[f] === 'string' && p[f].trim().length > 0, `${label} ${p.id} ${f}`).toBe(true)
+        if (p.resolution !== null && p.resolution !== undefined) expect(p.resolution, label).toBeGreaterThan(0)
+        // the colour key names a several-protein structure's proteins by these, in the same order
+        expect(p.gene.split(',').length, `${label} ${p.id} gene`).toBe(p.uniprot.split(',').length)
+      }
+    }
+  })
   it('names each structure on the switch when a box has several', () => {
     let several = 0
     for (const [label, b] of Object.entries(CONTENT.boxes)) {

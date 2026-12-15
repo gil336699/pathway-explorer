@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.0 2026-12-15
+
+From three QAs (user, developer, UI/UX) and a content expert's fact-check, with scientists, researchers, students and lab members in mind.
+
+- The browser's Back button goes back one box. Before, it left the explorer (and the lab's page) after any number of boxes. Forward works too.
+- Find a publication by its DOI (bare, `doi:` or a doi.org link) or by words from its title ("Iduna", "nitric oxide"). Author searches list the newest papers first and say the year. A box found by a publication opens with that paper marked Found and scrolled into view.
+- Large structures load on slow connections. mTORC1 (2.7 MB) used to fail at 20 s on a 1 Mbit/s link; it now loads in 22 s, because only a download that stops is given up. Leaving a box calls off its download, so the box you want isn't slowed by the ones you passed.
+- On a phone, a swipe up or down over the molecule scrolls the detail sheet; a sideways drag turns the molecule. The structure loads only once the sheet is opened, and More keeps the chosen box in sight above the sheet.
+- Frame always shows the chosen box's whole path. Before, it did nothing when the path was too big to read at full size.
+- Printing keeps the red "blocks" bars in the drawing; they were missing from every printout. The "Lab publications" heading stays with its first paper, the structure switch prints only the structure shown, and lab post links print their address.
+- Faded treatment tables meet 3:1 contrast (and more with the high-contrast setting). On the lab's page, the page keeps scrolling once the detail sheet reaches its end.
+- If the browser takes back the molecule's drawing surface, the sheet says so and Try again draws it afresh. Before, the mat went blank for good.
+- Structure notes corrected against the RCSB entries: IL-1α is now 5UC6 (every atom, 2.1 Å) in place of 2ILA, which holds only the backbone and drew as loose beads. ASC shows its pyrin domain only (residues 1 to 91), STING is residues 1 to 344, NRF-1 is its DNA-binding domain, AIF's construct is residues 121 to 613, Lag3 carries one point mutation (M171I), and NLRP3 is isoform 2. Captions no longer name ligands that aren't drawn (FAD, the myristoyl group, a caspase inhibitor, cGAMP). The α-Syn boxes say they show a PD-brain filament because free α-synuclein has no structure of its own.
+- The colour key names a several-protein structure's proteins as the caption does (NLRP3 and NEK7; C1QA, C1QB and C1QC), not the entry's long names.
+- Smaller: hand-written links like `#sel=nlrp3` open the box; keys don't move the drawing behind Help; a second Esc in the search box keeps the path; the title block keeps its key full size on tablets; tooltips stay inside the window; the lab-page quick start says two fingers move the drawing; Help lists the arrow keys that turn a molecule; the box name lines up with the close button.
+
 ## 0.6.1 2026-12-15
 
 - The credits read "Design Gilbert Chen" in place of "Drawing Gil Chen", and the printed source line says "After Gilbert Chen's updated diagram".

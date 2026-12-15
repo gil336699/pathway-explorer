@@ -1,7 +1,7 @@
 // The detail sheet beside the drawing (board A): what the chosen box is, where it sits in the flow, its structure
 // turning live, and the lab's papers about it, newest first.
 
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { LNode, Model, Trace } from '../graph/layout'
 import { boxContent, doiUrl, paperUrl, papersFor, pubmedUrl, rcsbUrl, structureKey, structuresOf, type Pdb } from '../data/content'
 import { flowFacts, regArrow } from '../view/facts'
@@ -22,8 +22,12 @@ interface Props {
   phone: boolean
   /** a touch screen: the empty sheet says tap rather than hover and click */
   touch: boolean
+  /** inside the lab's page, where one finger scrolls the page and two move the drawing */
+  embedded?: boolean
   open: boolean
   onToggle(): void
+  /** the publication a search found this box by (its PMID or id): shown and marked in the list */
+  found?: string | null
 }
 
 const STARTS = ['α-Syn aggregation', 'PARP-1', 'MIF', 'Cell death']
@@ -51,8 +55,12 @@ function Links({ items, red, onJump }: { items: LNode[]; red?: boolean; onJump(i
  * The box's structure turning live. A box that names several proteins (TNF-α, IL-1α, C1q) has a switch above the
  * mat, one structure at a time: the page keeps a single WebGL viewer, and three at once would crowd a phone.
  */
-function Structures({ list }: { list: Pdb[] }) {
+function Structures({ list, hold }: { list: Pdb[]; hold: boolean }) {
   const [at, setAt] = useState(0)
+  // a closed phone sheet shows only its head: the structure waits until the sheet first opens, so walking through
+  // boxes doesn't download and draw what no one sees
+  const [woke, setWoke] = useState(!hold)
+  if (!hold && !woke) setWoke(true)
   const p = list[Math.min(at, list.length - 1)]
   return (
     <div className="sec">
@@ -81,16 +89,25 @@ function Structures({ list }: { list: Pdb[] }) {
           </div>
         )}
       >
-        <Suspense fallback={<div className="turntable"><div className="mat"><span className="mat-msg">Loading the drawing engine…</span></div></div>}>
-          <Turntable key={structureKey(p)} pdb={p} />
-        </Suspense>
+        {woke ? (
+          <Suspense fallback={<div className="turntable"><div className="mat"><span className="mat-msg">Loading the drawing engine…</span></div></div>}>
+            <Turntable key={structureKey(p)} pdb={p} />
+          </Suspense>
+        ) : (
+          <div className="turntable"><div className="mat" /></div>
+        )}
       </ErrorBoundary>
       <p className="mol-cap">{p.chains.replace(/^./, (x) => x.toUpperCase())}. Protein only: no ligands{p.uniprot.includes(',') ? '' : ', partners'} or water.</p>
     </div>
   )
 }
 
-export default function DetailSheet({ model, node, trace, onJump, onClose, phone, touch, open, onToggle }: Props) {
+export default function DetailSheet({ model, node, trace, onJump, onClose, phone, touch, embedded, open, onToggle, found }: Props) {
+  // the publication a search found: brought into view once the sheet shows it
+  const foundEl = useRef<HTMLLIElement>(null)
+  useEffect(() => {
+    if (found && (!phone || open)) foundEl.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+  }, [found, node, phone, open])
   if (!model || !node || !trace) {
     const starts = STARTS.map((l) => model?.core.find((n) => n.label === l)).filter((n): n is LNode => !!n)
     return (
@@ -100,7 +117,7 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
           <ol className="qsteps" aria-label="Quick start">
             <li><b>Tap</b> a box, or find one above, to trace its path: the rest fades</li>
             <li><b>Read</b> here what it does, the lab’s publications and its structure</li>
-            <li><b>Pinch</b> to zoom, drag to move</li>
+            <li><b>Pinch</b> to zoom, {embedded ? 'two fingers to move' : 'drag to move'}</li>
           </ol>
         ) : (
           <ol className="qsteps" aria-label="Quick start">
@@ -128,7 +145,8 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
   const name = regArrow(node) + node.label + (node.sub ? ' ' + node.sub : '')
   const headId = 'det-title'
   return (
-    <section className={'sheet' + (phone ? ' phone' : '') + (phone && open ? ' open' : '')} aria-labelledby={headId}>
+    // on a phone the heading sits in the body, which a closed sheet takes out of reach: the region names itself
+    <section className={'sheet' + (phone ? ' phone' : '') + (phone && open ? ' open' : '')} aria-labelledby={phone ? undefined : headId} aria-label={phone ? name : undefined}>
       <div className="sheet-head">
         {phone ? (
           <button type="button" className="sheet-grab" aria-expanded={open} aria-controls="sheet-body" onClick={onToggle}>
@@ -193,7 +211,7 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
             </>
           )}
         </dl>
-        {structuresOf(c).length > 0 && <Structures key={node.id} list={structuresOf(c)} />}
+        {structuresOf(c).length > 0 && <Structures key={node.id} list={structuresOf(c)} hold={phone && !open} />}
         <div className="sec papers">
           <div className="sec-head">
             <h3>Lab publications{papers.length ? ` · ${papers.length}` : ''}</h3>
@@ -202,10 +220,11 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
           {papers.length ? (
             <ol className="pubs">
               {papers.map((p) => (
-                <li key={p.id}>
+                <li key={p.id} className={p.id === found ? 'found' : undefined} ref={p.id === found ? foundEl : undefined}>
                   <span className="y num">
                     {p.year}
                     {p.preprint && <span className="pre">Preprint</span>}
+                    {p.id === found && <span className="pre found-tag">Found</span>}
                   </span>
                   <span className="pt">
                     <a href={paperUrl(p)} target="_blank" rel="noreferrer" className="ti">{p.title}</a>
@@ -215,7 +234,7 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
                     <span className="links">
                       {p.pmid && <a href={pubmedUrl(p.pmid)} target="_blank" rel="noreferrer">PubMed {p.pmid}</a>}
                       {p.doi && <a href={doiUrl(p.doi)} target="_blank" rel="noreferrer">DOI<span className="print-only"> {p.doi}</span></a>}
-                      {p.labPost && <a href={p.labPost} target="_blank" rel="noreferrer">Lab post</a>}
+                      {p.labPost && <a href={p.labPost} target="_blank" rel="noreferrer">Lab post<span className="print-only"> {p.labPost.replace(/^https?:\/\/(www\.)?/, '')}</span></a>}
                     </span>
                   </span>
                 </li>

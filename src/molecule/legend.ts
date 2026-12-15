@@ -27,7 +27,10 @@ export function legendFor(l: Loaded, colours: Colours): LegendRow[] {
   // One row per protein name. The file may split one protein into molecules of the same name (4DQY's three PARP-1
   // fragments, 2HBQ's caspase-1 p20 and p10); a reader wants one row with a swatch per chain.
   const entities: MoleculeInfo['entities'] = []
-  for (const e of info.entities) {
+  for (const e0 of info.entities) {
+    // the caption's name for the protein, when the box names several ("NEK7", not "Serine/threonine-protein kinase Nek7")
+    const n = l.names?.[e0.chains[0]?.id ?? '']
+    const e = n ? { ...e0, name: n, base: n } : e0
     const same = entities.find((x) => x.base === e.base)
     if (same) same.chains = [...same.chains, ...e.chains].sort((a, b) => a.index - b.index)
     else entities.push({ ...e, chains: [...e.chains] })

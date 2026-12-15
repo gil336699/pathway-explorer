@@ -12,15 +12,30 @@ import { buildInWorker, stopRepresentation } from '../../vendor/molecule-studio/
 import { legendFor, type LegendRow } from './legend'
 import { appearanceFor, type Loaded } from './load'
 
-export { fetchCif, load, loadEntry, type Loaded } from './load'
+export { CALLED_OFF, fetchCif, isParsed, load, loadEntry, type Loaded } from './load'
 
 type Q = [number, number, number, number]
 
 /** atoms: every atom as a sphere (spacefill); surface: Molecule Studio's smooth (Gaussian) surface */
 export type Look = 'atoms' | 'surface'
 
-/** surfaces kept for the boxes seen last, so going back to one shows it at once */
+/**
+ * surfaces kept for the boxes seen last, so going back to one shows it at once: up to 4, and no more than this many
+ * bytes in all, since one surface of a large assembly is big (the inflammasome disc's is about 87 MB). The one shown
+ * is always kept.
+ */
 const KEEP = 4
+const KEEP_BYTES = 96e6
+
+/** the bytes a surface holds: the typed arrays in it, one level down (its mesh's buffers, its spheres' lists) */
+export function bytesOf(g: object): number {
+  let n = 0
+  for (const v of Object.values(g)) {
+    if (ArrayBuffer.isView(v)) n += v.byteLength
+    else if (v && typeof v === 'object') for (const w of Object.values(v)) if (ArrayBuffer.isView(w)) n += w.byteLength
+  }
+  return n
+}
 
 /**
  * Draws one molecule on a canvas, turning about the vertical. `start` and `stop` turn it; `drag` turns it by hand.
@@ -96,8 +111,15 @@ export class Turntable {
     if (!g) {
       g = await buildInWorker(this.serial, l.s, list, 'gaussian', { surfaceColor: 'residue' })
       this.surfaces.set(key, g)
-      // keep the last few: a surface of a large assembly holds a lot of triangles
-      for (const k of this.surfaces.keys()) if (this.surfaces.size > KEEP && k !== key) this.surfaces.delete(k)
+      // keep the last few, oldest out first, within the byte budget
+      let bytes = 0
+      for (const s of this.surfaces.values()) bytes += bytesOf(s)
+      for (const [k, s] of this.surfaces) {
+        if (this.surfaces.size <= KEEP && bytes <= KEEP_BYTES) break
+        if (k === key) continue
+        bytes -= bytesOf(s)
+        this.surfaces.delete(k)
+      }
     }
     // still this molecule and still asked for
     if (this.key !== key || this.look !== 'surface') return

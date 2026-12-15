@@ -1,4 +1,4 @@
-// "Find a box or publication": a combobox over the boxes, by name, full name, or a lab paper (PMID or author).
+// "Find a box or publication": a combobox over the boxes, by name, full name, or a lab paper (PMID, DOI, title or author).
 
 import { forwardRef, useId, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { CONTENT } from '../data/content'
@@ -6,7 +6,8 @@ import { search, type Findable } from '../lib/search'
 
 interface Props {
   items: Findable[]
-  onPick(id: string): void
+  /** a box, and the paper it was found by, if it was */
+  onPick(id: string, paper?: string): void
 }
 
 export interface SearchHandle { focus(): void }
@@ -25,7 +26,7 @@ const Search = forwardRef<SearchHandle, Props>(function Search({ items, onPick }
   const pick = (i: number) => {
     const h = hits[i]
     if (!h) return
-    onPick(h.id)
+    onPick(h.id, h.paper)
     setOpen(false)
     setQ('')
   }
@@ -45,7 +46,11 @@ const Search = forwardRef<SearchHandle, Props>(function Search({ items, onPick }
         e.stopPropagation()
         setQ('')
         setOpen(false)
-      } else input.current?.blur()
+      } else {
+        // the box is empty: Esc leaves it, and the traced path stays (a further Esc clears that)
+        e.stopPropagation()
+        input.current?.blur()
+      }
     }
   }
   const showList = open && q.trim().length > 0

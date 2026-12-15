@@ -7,15 +7,15 @@
 // contexts, and a disposed three.js renderer doesn't give its context back, so making one per box ran out.
 
 import { useEffect, useRef, useState } from 'react'
-import { structureKey, type Pdb } from '../data/content'
+import { rcsbUrl, structureKey, type Pdb } from '../data/content'
 import type { LegendRow } from '../molecule/legend'
-import { fetchCif, loadEntry, Turntable as Engine, type Look } from '../molecule/turntable'
+import { CALLED_OFF, fetchCif, isParsed, loadEntry, Turntable as Engine, type Look } from '../molecule/turntable'
 
 interface Props {
   pdb: Pdb
 }
 
-type Status = 'loading' | 'ready' | 'error' | 'nogl'
+type Status = 'loading' | 'ready' | 'error' | 'nogl' | 'lost'
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -48,22 +48,49 @@ function legendLabel(r: LegendRow): string {
   if (!m) return r.name
   const [, base, word, list] = m
   if (list.split(', ').length > 4 && r.short) return r.short
-  return `${base}, ${(word + list).replace(/ /g, '\u00a0')}`
+  // no-break spaces, and word joiners around a run's dash ("A–C"), so the list stays on one line
+  return `${base}, ${(word + list).replace(/ /g, '\u00a0').replace(/–/g, '\u2060–\u2060')}`
 }
 
 let shared: Engine | null = null
 let sharedError = ''
 let shownId = ''
+/** the browser took the drawing surface back (too many on the page, or memory pressure on a phone) */
+let lost = false
+const onLost = new Set<(lost: boolean) => void>()
 
 function engine(): Engine | null {
   if (shared || sharedError) return shared
   try {
-    shared = new Engine(document.createElement('canvas'))
+    const canvas = document.createElement('canvas')
+    shared = new Engine(canvas)
     shared.look = storedLook()
+    // asking for it back (preventDefault) lets the browser restore it; three.js then rebuilds what it holds
+    canvas.addEventListener('webglcontextlost', (ev) => {
+      ev.preventDefault()
+      lost = true
+      onLost.forEach((f) => f(true))
+    })
+    canvas.addEventListener('webglcontextrestored', () => {
+      lost = false
+      onLost.forEach((f) => f(false))
+    })
   } catch (err) {
     sharedError = err instanceof Error ? err.message : String(err)
   }
   return shared
+}
+
+/** a surface lost for good: a fresh engine on a fresh canvas, which draws the box's protein again */
+function freshEngine() {
+  try {
+    shared?.dispose()
+  } catch {
+    // a lost context may refuse to clean up; the new canvas doesn't need it to
+  }
+  shared = null
+  shownId = ''
+  lost = false
 }
 
 export default function Turntable({ pdb }: Props) {
@@ -72,6 +99,8 @@ export default function Turntable({ pdb }: Props) {
   const mine = structureKey(pdb)
   const isMine = () => shownId === mine
   const [attempt, setAttempt] = useState(0)
+  // a new engine (after a lost surface) is borrowed afresh
+  const [gen, setGen] = useState(0)
   // remounted for each structure (keyed by structureKey), so it always starts out loading
   const [status, setStatus] = useState<Status>(() => (engine() ? 'loading' : 'nogl'))
   const [msg, setMsg] = useState(() => sharedError)
@@ -134,7 +163,23 @@ export default function Turntable({ pdb }: Props) {
     const after = () => { if (playingRef.current && visible.current && isMine()) e.start() }
     window.addEventListener('beforeprint', before)
     window.addEventListener('afterprint', after)
+    // the surface going and coming back
+    const lose = (gone: boolean) => {
+      if (gone) {
+        if (e.running) e.stop()
+        setStatus((s) => (s === 'ready' || s === 'loading' ? 'lost' : s))
+        return
+      }
+      setStatus((s) => (s === 'lost' ? 'ready' : s))
+      if (isMine()) {
+        if (playingRef.current && visible.current) e.start()
+        else e.draw('final')
+      }
+    }
+    onLost.add(lose)
+    if (lost) lose(true)
     return () => {
+      onLost.delete(lose)
       ro.disconnect()
       io.disconnect()
       window.removeEventListener('beforeprint', before)
@@ -144,7 +189,7 @@ export default function Turntable({ pdb }: Props) {
     }
     // isMine reads a module variable and `mine`, which is this component's key (structureKey): nothing to re-run for
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [gen])
 
   // a new protein
   useEffect(() => {
@@ -153,11 +198,13 @@ export default function Turntable({ pdb }: Props) {
     let live = true
     const box = wrap.current
     if (e.running) e.stop()
-    fetchCif(pdb.id)
+    // shown already, or parsed and kept: no download
+    const req = shownId === mine || isParsed(pdb.id, pdb.uniprot) ? null : fetchCif(pdb.id)
+    ;(req ? req.text : Promise.resolve(''))
       .then((text) => {
         if (!live) return
         if (shownId !== mine) {
-          e.setMolecule(loadEntry(text, pdb.id, pdb.uniprot, pdb.colorBy), mine)
+          e.setMolecule(loadEntry(text, pdb.id, pdb.uniprot, pdb.colorBy, pdb.gene), mine)
           shownId = mine
         }
         setLegend(e.legend)
@@ -172,17 +219,25 @@ export default function Turntable({ pdb }: Props) {
       })
       .catch((err) => {
         if (!live) return
+        const m = err instanceof Error ? err.message : String(err)
+        if (m === CALLED_OFF) return
         setStatus('error')
-        setMsg(err instanceof Error ? err.message : String(err))
+        setMsg(m)
       })
     return () => {
       live = false
+      // another box now: its download goes first, and this one stops if no one else wants it
+      req?.release()
       box?.removeAttribute('data-ready')
     }
-  }, [pdb.id, pdb.uniprot, pdb.colorBy, mine, attempt])
+  }, [pdb.id, pdb.uniprot, pdb.colorBy, pdb.gene, mine, attempt, gen])
 
   const retry = () => {
     setStatus('loading')
+    if (lost) {
+      freshEngine()
+      setGen((n) => n + 1)
+    }
     setAttempt((n) => n + 1)
   }
 
@@ -247,9 +302,16 @@ export default function Turntable({ pdb }: Props) {
         onPointerCancel={up}
         onKeyDown={key}
       >
-        {status === 'loading' && <span className="mat-msg">Loading {pdb.id} from the RCSB PDB…</span>}
-        {status === 'error' && <span className="mat-msg">Couldn’t load {pdb.id}. {msg}</span>}
-        {status === 'nogl' && <span className="mat-msg">This browser can’t draw the molecule live. See it at rcsb.org.</span>}
+        <span className="mat-msg" role="status">
+          {status === 'loading' && `Loading ${pdb.id} from the RCSB PDB…`}
+          {status === 'error' && `Couldn’t load ${pdb.id}. ${msg}`}
+          {status === 'nogl' && (
+            <>
+              This browser can’t draw the molecule live. See it at <a href={rcsbUrl(pdb.id)} target="_blank" rel="noreferrer">rcsb.org</a>.
+            </>
+          )}
+          {status === 'lost' && 'The browser took back the molecule’s drawing surface. Try again to draw it.'}
+        </span>
       </div>
       {status === 'ready' && legend.length > 0 && (
         <table className="legend" aria-label="Colour key">
@@ -270,14 +332,14 @@ export default function Turntable({ pdb }: Props) {
         </table>
       )}
       <div className="mat-ctl">
-        {status === 'error' ? (
-          <button type="button" className="btn" onClick={retry} data-tip={`Ask the RCSB PDB for ${pdb.id} again`}>Try again</button>
-        ) : (
+        {status === 'error' || status === 'lost' ? (
+          <button type="button" className="btn" onClick={retry} data-tip={status === 'lost' ? 'Draw the molecule again' : `Ask the RCSB PDB for ${pdb.id} again`}>Try again</button>
+        ) : status !== 'nogl' && (
           <button type="button" className="btn" onClick={toggle} disabled={status !== 'ready'} data-tip={playing ? 'Stop the turning' : 'Turn the molecule slowly'}>
             {playing ? 'Pause' : 'Turn'}
           </button>
         )}
-        {status !== 'error' && status !== 'nogl' && (
+        {(status === 'ready' || status === 'loading') && (
           <span className="seg" role="group" aria-label="Draw it as">
             <button type="button" className="btn" aria-pressed={look === 'atoms'} disabled={status !== 'ready'} onClick={() => pick('atoms')} data-tip="Every atom as a ball (spacefill)">
               Atoms
@@ -287,7 +349,7 @@ export default function Turntable({ pdb }: Props) {
             </button>
           </span>
         )}
-        <span className="hint" aria-live="polite">{building ? 'Building the smooth surface…' : 'Drag to turn it by hand'}</span>
+        {status === 'ready' && <span className="hint" aria-live="polite">{building ? 'Building the smooth surface…' : 'Drag sideways to turn it'}</span>}
       </div>
       {surfaceMsg && <p className="mat-note" role="status">{surfaceMsg}</p>}
     </div>
