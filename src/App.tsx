@@ -301,7 +301,7 @@ export default function App() {
     if (!model || !node || !trace) return 'Nothing: choose a box to trace its path'
     const f = flowFacts(model, node, trace)
     if (node.kind === 'drug') return `${node.label}: acts on ${f.target.label}`
-    return `${regArrow(node)}${node.label}: ${f.up} ${f.up === 1 ? 'leads' : 'lead'} to it, ${f.down} ${f.down === 1 ? 'follows' : 'follow'}`
+    return `${regArrow(node)}${node.label}${node.sub ? ' ' + node.sub : ''}`
   }, [model, node, trace])
 
   const hoverNode = hover && model ? model.byId.get(hover.id) : null
@@ -412,14 +412,14 @@ export default function App() {
               {touch ? (
                 <ol className="qsteps">
                   <li><b>Tap</b> a box to trace its path</li>
-                  <li><b>Open</b> its detail sheet for papers and structure</li>
+                  <li><b>Open</b> its detail sheet for publications and structure</li>
                   <li><b>Pinch</b> to zoom, drag to move</li>
                 </ol>
               ) : (
                 <ol className="qsteps">
                   <li><b>Hover</b> a box for a note</li>
                   <li><b>Click</b> it to trace its path</li>
-                  <li><b>Read</b> its papers and structure on the detail sheet</li>
+                  <li><b>Read</b> its publications and structure on the detail sheet</li>
                 </ol>
               )}
               <button type="button" className="btn" onClick={dismissSeen}>Got it</button>

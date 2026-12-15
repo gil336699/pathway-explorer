@@ -10,7 +10,7 @@ interface Props {
 }
 
 const KEYS: [string, string][] = [
-  ['/', 'Find a protein, step or paper'],
+  ['/', 'Find a box or publication'],
   ['F', 'Fit the whole drawing'],
   ['+  −', 'Zoom in and out'],
   ['Arrow keys', 'Move between boxes: the arrow along the flow (→, or ↓ when it runs down) follows it, the opposite one goes back; dashed loop lines are skipped'],
@@ -37,14 +37,14 @@ export default function Help({ open, touch, onClose }: Props) {
         {touch ? (
           <ol className="steps">
             <li><b>Tap a box</b> to trace its path: what leads to it and what follows stay dark, the rest fades.</li>
-            <li><b>Open its detail sheet</b> (More, at the bottom): what it does, its structure turning live, and the lab’s papers.</li>
+            <li><b>Open its detail sheet</b> (More, at the bottom): what it does, its structure turning live, and the lab’s publications.</li>
             <li><b>Pinch</b> to zoom and drag to move the drawing.</li>
           </ol>
         ) : (
           <ol className="steps">
             <li><b>Hover a box</b> for a one-line note.</li>
             <li><b>Click it</b> to trace its path: what leads to it and what follows stay dark, the rest fades.</li>
-            <li><b>Read the detail sheet</b>: what it does, its structure turning live, and the lab’s papers.</li>
+            <li><b>Read the detail sheet</b>: what it does, its structure turning live, and the lab’s publications.</li>
           </ol>
         )}
         <p>Lines with an arrowhead lead to the next step. Dashed lines loop back to an earlier one. A red line ending in a bar blocks a step; the red tables list the treatments being studied for that step. ↑ and ↓ mark a level or activity that is raised or lowered in disease.</p>

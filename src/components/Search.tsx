@@ -1,4 +1,4 @@
-// "Find a protein, step or paper": a combobox over the boxes, by name, full name, or a lab paper (PMID or author).
+// "Find a box or publication": a combobox over the boxes, by name, full name, or a lab paper (PMID or author).
 
 import { forwardRef, useId, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { CONTENT } from '../data/content'
@@ -55,12 +55,12 @@ const Search = forwardRef<SearchHandle, Props>(function Search({ items, onPick }
         ref={input}
         type="search"
         role="combobox"
-        aria-label="Find a protein, step or paper"
+        aria-label="Find a box or publication"
         aria-expanded={showList}
         aria-controls={listId}
         aria-activedescendant={showList && hits[act] ? `${listId}-${act}` : undefined}
         aria-autocomplete="list"
-        placeholder="Find a protein, step or paper"
+        placeholder="Find a box or publication"
         value={q}
         onChange={(e) => {
           setQ(e.target.value)

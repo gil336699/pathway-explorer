@@ -1,9 +1,9 @@
 // The detail sheet beside the drawing (board A): what the chosen box is, where it sits in the flow, its structure
 // turning live, and the lab's papers about it, newest first.
 
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import type { LNode, Model, Trace } from '../graph/layout'
-import { boxContent, doiUrl, kindOf, paperUrl, papersFor, pubmedUrl, rcsbUrl, structureKey } from '../data/content'
+import { boxContent, doiUrl, kindOf, paperUrl, papersFor, pubmedUrl, rcsbUrl, structureKey, structuresOf, type Pdb } from '../data/content'
 import { flowFacts, regArrow } from '../view/facts'
 import ErrorBoundary from './ErrorBoundary'
 
@@ -47,6 +47,49 @@ function Links({ items, red, onJump }: { items: LNode[]; red?: boolean; onJump(i
   )
 }
 
+/**
+ * The box's structure turning live. A box that names several proteins (TNF-α, IL-1α, C1q) has a switch above the
+ * mat, one structure at a time: the page keeps a single WebGL viewer, and three at once would crowd a phone.
+ */
+function Structures({ list }: { list: Pdb[] }) {
+  const [at, setAt] = useState(0)
+  const p = list[Math.min(at, list.length - 1)]
+  return (
+    <div className="sec">
+      <div className="sec-head">
+        <h3>{list.length > 1 ? `Structures · ${list.length}` : 'Structure'}</h3>
+        <span className="num">
+          <a href={rcsbUrl(p.id)} target="_blank" rel="noreferrer" data-tip={`Open ${p.id} at rcsb.org`}>RCSB {p.id}</a>
+          {' · '}{p.method}{p.resolution ? ` ${p.resolution} Å` : ''}
+        </span>
+      </div>
+      {list.length > 1 && (
+        <div className="mol-pick seg" role="group" aria-label="Structure shown">
+          {list.map((q, i) => (
+            <button key={structureKey(q)} type="button" className="btn" aria-pressed={i === at} onClick={() => setAt(i)} data-tip={`${q.label ?? q.gene}: ${q.chains}, RCSB ${q.id}`}>
+              {q.label ?? q.gene}
+            </button>
+          ))}
+        </div>
+      )}
+      <ErrorBoundary
+        key={structureKey(p)}
+        fallback={() => (
+          <div className="turntable">
+            <div className="mat"><span className="mat-msg">Couldn’t start the molecule viewer. Check the connection, then reload.</span></div>
+            <div className="mat-ctl"><button type="button" className="btn" onClick={() => location.reload()} data-tip="Reload the page; the chosen box stays chosen">Reload</button></div>
+          </div>
+        )}
+      >
+        <Suspense fallback={<div className="turntable"><div className="mat"><span className="mat-msg">Loading the drawing engine…</span></div></div>}>
+          <Turntable key={structureKey(p)} pdb={p} />
+        </Suspense>
+      </ErrorBoundary>
+      <p className="mol-cap">{p.chains.replace(/^./, (x) => x.toUpperCase())}. Protein only: no ligands{p.uniprot.includes(',') ? '' : ', partners'} or water.</p>
+    </div>
+  )
+}
+
 export default function DetailSheet({ model, node, trace, onJump, onClose, phone, touch, open, onToggle }: Props) {
   if (!model || !node || !trace) {
     const starts = STARTS.map((l) => model?.core.find((n) => n.label === l)).filter((n): n is LNode => !!n)
@@ -59,14 +102,14 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
         {touch ? (
           <ol className="qsteps" aria-label="Quick start">
             <li><b>Tap</b> a box, or find one above, to trace its path: the rest fades</li>
-            <li><b>Read</b> here what it does, the lab’s papers and its structure</li>
+            <li><b>Read</b> here what it does, the lab’s publications and its structure</li>
             <li><b>Pinch</b> to zoom, drag to move</li>
           </ol>
         ) : (
           <ol className="qsteps" aria-label="Quick start">
             <li><b>Hover</b> a box for a note</li>
             <li><b>Click</b> it, or find one above, to trace its path: the rest fades</li>
-            <li><b>Read</b> here what it does, the lab’s papers and its structure</li>
+            <li><b>Read</b> here what it does, the lab’s publications and its structure</li>
           </ol>
         )}
         {starts.length > 0 && (
@@ -121,12 +164,6 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
             </div>
           ) : (
             <>
-              <div>
-                <dt>Path</dt>
-                <dd>
-                  {f.up} {f.up === 1 ? 'box leads' : 'boxes lead'} to it, {f.down} {f.down === 1 ? 'follows' : 'follow'}
-                </dd>
-              </div>
               {f.from.length > 0 && (
                 <div>
                   <dt>Comes from</dt>
@@ -162,34 +199,10 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
             </>
           )}
         </dl>
-        {c?.pdb && (
-          <div className="sec">
-            <div className="sec-head">
-              <h3>Structure</h3>
-              <span className="num">
-                <a href={rcsbUrl(c.pdb.id)} target="_blank" rel="noreferrer" data-tip={`Open ${c.pdb.id} at rcsb.org`}>RCSB {c.pdb.id}</a>
-                {' · '}{c.pdb.method}{c.pdb.resolution ? ` ${c.pdb.resolution} Å` : ''}
-              </span>
-            </div>
-            <ErrorBoundary
-              key={structureKey(c.pdb)}
-              fallback={() => (
-                <div className="turntable">
-                  <div className="mat"><span className="mat-msg">Couldn’t start the molecule viewer. Check the connection, then reload.</span></div>
-                  <div className="mat-ctl"><button type="button" className="btn" onClick={() => location.reload()} data-tip="Reload the page; the chosen box stays chosen">Reload</button></div>
-                </div>
-              )}
-            >
-              <Suspense fallback={<div className="turntable"><div className="mat"><span className="mat-msg">Loading the drawing engine…</span></div></div>}>
-                <Turntable key={structureKey(c.pdb)} pdb={c.pdb} />
-              </Suspense>
-            </ErrorBoundary>
-            <p className="mol-cap">{c.pdb.chains.replace(/^./, (x) => x.toUpperCase())}. Protein only: no ligands, partners or water.</p>
-          </div>
-        )}
+        {structuresOf(c).length > 0 && <Structures key={node.id} list={structuresOf(c)} />}
         <div className="sec papers">
           <div className="sec-head">
-            <h3>Lab papers{papers.length ? ` · ${papers.length}` : ''}</h3>
+            <h3>Lab publications{papers.length ? ` · ${papers.length}` : ''}</h3>
             {papers.length > 1 && <span className="num">newest first</span>}
           </div>
           {papers.length ? (
@@ -215,7 +228,7 @@ export default function DetailSheet({ model, node, trace, onJump, onClose, phone
               ))}
             </ol>
           ) : (
-            <p className="muted small">No lab paper is listed for this box yet.</p>
+            <p className="muted small">No lab publication is listed for this box yet.</p>
           )}
         </div>
       </div>

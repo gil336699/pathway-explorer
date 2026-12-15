@@ -13,6 +13,8 @@ export interface Loaded {
   only: Uint8Array
   chains: string[]
   assembly: string
+  /** each chain its own colour (the default), or each protein */
+  colorBy?: 'chain' | 'molecule'
 }
 
 const cache = new Map<string, Promise<string>>()
@@ -73,7 +75,7 @@ const KEEP_PARSED = 4
  * `load`, kept for the last few boxes: a large entry takes a few hundred ms to parse on the page's thread, so going
  * back to a box doesn't parse it again. Text that can't be parsed is dropped, so trying again downloads it afresh.
  */
-export function loadEntry(text: string, id: string, uniprot: string): Loaded {
+export function loadEntry(text: string, id: string, uniprot: string, colorBy: Loaded['colorBy'] = 'chain'): Loaded {
   const key = id.toUpperCase() + ':' + uniprot
   let l = parsed.get(key)
   if (l) {
@@ -88,14 +90,14 @@ export function loadEntry(text: string, id: string, uniprot: string): Loaded {
   }
   parsed.set(key, l)
   while (parsed.size > KEEP_PARSED) parsed.delete(parsed.keys().next().value!)
-  return l
+  return { ...l, colorBy }
 }
 
 /** Molecule Studio's settings for the protein alone, each chain in its own colour (Goodsell's roles palette) */
 export function appearanceFor(l: Loaded): Appearance {
   return {
     ...DEFAULT_APPEARANCE,
-    colorBy: 'chain',
+    colorBy: l.colorBy ?? 'chain',
     showLigands: false,
     showIons: false,
     showWater: false,

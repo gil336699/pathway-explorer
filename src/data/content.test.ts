@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { M124 } from './m124'
 import { parse } from '../graph/parse'
-import { boxContent, CONTENT, papersFor, sheetOffers, structureKey, type BoxContent, type Content } from './content'
+import { boxContent, CONTENT, papersFor, sheetOffers, structureKey, structuresOf, type BoxContent, type Content } from './content'
 
 const g = parse(M124)
 
@@ -51,10 +51,24 @@ describe('the box content', () => {
   })
   it('names real structures', () => {
     for (const [label, b] of Object.entries(CONTENT.boxes)) {
-      if (!b.pdb) continue
-      expect(b.pdb.id, label).toMatch(/^[1-9][A-Z0-9]{3}$/)
-      for (const a of b.pdb.uniprot.split(',')) expect(a.trim(), label).toMatch(/^[OPQ][0-9][A-Z0-9]{3}[0-9]$|^[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2}$/)
+      for (const p of structuresOf(b)) {
+        expect(p.id, label).toMatch(/^[1-9][A-Z0-9]{3}$/)
+        for (const a of p.uniprot.split(',')) expect(a.trim(), label).toMatch(/^[OPQ][0-9][A-Z0-9]{3}[0-9]$|^[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2}$/)
+      }
     }
+  })
+  it('names each structure on the switch when a box has several', () => {
+    let several = 0
+    for (const [label, b] of Object.entries(CONTENT.boxes)) {
+      const list = structuresOf(b)
+      if (list.length < 2) continue
+      several++
+      const names = list.map((p) => p.label)
+      expect(names.every((n) => !!n), label).toBe(true)
+      expect(new Set(names).size, label).toBe(names.length)
+    }
+    expect(several).toBeGreaterThan(0)
+    expect(structuresOf(CONTENT.boxes['TNF-α, IL-1α, C1q']).map((p) => p.label)).toEqual(['TNF-α', 'IL-1α', 'C1q'])
   })
   it('sorts a box’s papers newest first', () => {
     for (const n of g.nodes) {
@@ -84,8 +98,8 @@ describe('looking a box up', () => {
   it('says in the hover note only what the sheet really holds', () => {
     const pdb = { id: '1ABC', uniprot: 'P1', gene: 'X', title: '', method: '', resolution: null, chains: '', why: '' }
     const d: Content = { boxes: { A: box('', { papers: [1], pdb }), B: box('', { papers: [1] }), C: box('', { pdb }), D: box('') }, papers: {} } as unknown as Content
-    expect(sheetOffers({ id: 'A', label: 'A' }, d)).toBe('its papers and structure')
-    expect(sheetOffers({ id: 'B', label: 'B' }, d)).toBe('its lab papers')
+    expect(sheetOffers({ id: 'A', label: 'A' }, d)).toBe('its publications and structure')
+    expect(sheetOffers({ id: 'B', label: 'B' }, d)).toBe('its lab publications')
     expect(sheetOffers({ id: 'C', label: 'C' }, d)).toBe('its structure')
     expect(sheetOffers({ id: 'D', label: 'D' }, d)).toBe('what it does')
   })

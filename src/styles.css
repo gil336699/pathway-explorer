@@ -331,6 +331,8 @@ svg.drawing:focus { outline: none; }
 .mat-msg { position: absolute; left: 8px; right: 8px; top: 50%; transform: translateY(-50%); text-align: center; font: var(--step-note) var(--mono); color: #5c5c5c; pointer-events: none; }
 .mat-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
 .mol-cap { margin: 6px 0 0; font-size: var(--step--1); color: var(--ink-2); line-height: 1.4; }
+/* a box with several structures: one switch button each, above the mat */
+.mol-pick { margin: 0 0 8px; }
 .mat-ctl .hint { font: var(--step--1) var(--mono); color: var(--ink-2); }
 .mat-note { margin: 6px 0 0; font: var(--step--1) var(--mono); color: var(--ink-2); line-height: 1.4; }
 /* the colour key, ruled in ink on the mat's white as on a Molecule Studio sheet: a swatch per chain, one row per molecule */

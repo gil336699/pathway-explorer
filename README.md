@@ -1,6 +1,6 @@
 # Pathway Explorer
 
-An interactive drawing of the pathways of neurodegeneration in Parkinson's disease and their therapeutics, after Gil Chen's updated diagram (December 2026) of Fig. 4 in Park, Kam, Dawson and Dawson, *Nat Rev Neurol* 2025 ([doi:10.1038/s41582-024-01043-w](https://doi.org/10.1038/s41582-024-01043-w)). Hover a box for a one-line note. Click it to trace its path: what leads to it and what follows stay dark, and the rest fades. The detail sheet beside the drawing says what the box does, turns its protein live in the style of David Goodsell's illustrations, and lists The Dawson Lab's papers about it, newest first. The sheet prints on US Letter or A4.
+An interactive drawing of the pathways of neurodegeneration in Parkinson's disease and their therapeutics, after Gil Chen's updated diagram (December 2026) of Fig. 4 in Park, Kam, Dawson and Dawson, *Nat Rev Neurol* 2025 ([doi:10.1038/s41582-024-01043-w](https://doi.org/10.1038/s41582-024-01043-w)). Hover a box for a one-line note. Click it to trace its path: what leads to it and what follows stay dark, and the rest fades. The detail sheet beside the drawing says what the box does, turns its protein live in the style of David Goodsell's illustrations, and lists The Dawson Lab's publications about it, newest first. The sheet prints on US Letter or A4.
 
 Made for [The BRAIN Lab](https://www.thedawsonlab.org) at Johns Hopkins. Research The BRAIN Lab · Drawing Gil Chen · Code Claude.
 
@@ -63,7 +63,7 @@ Checked live on an unlisted test page, logged out, 12 Dec 2026: the frame was 78
 | --- | --- |
 | Toolbar | Find, Flow (Auto, Right, Down), View (Fit, −, +), Path (Frame, Clear), Dark, Print or save PDF, Help |
 | Drawing | The pathway, with an overview map while part of it is off screen. It opens whole if it reads at that size; otherwise at a readable size, starting where the flow starts, with its side edges between boxes. The map takes the corner that hides least |
-| Detail sheet | The chosen box: name, full name, description, its place in the flow, structure, lab papers |
+| Detail sheet | The chosen box: name, full name, description, what it comes from and leads to, structure, lab publications |
 | Title block | Title, key, what is selected and credits; printed copies add the sheet number and a row with the source and version |
 
 On a phone the detail sheet becomes a bottom sheet: its head shows the chosen box, and More opens it.
@@ -92,8 +92,8 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 | Flow | Auto picks right or down, whichever draws larger in the window, and keeps the current flow unless the other is clearly better. On a landscape window it starts with the figure's own left-to-right reading unless down draws at least 20 % larger. A flip re-frames the drawing |
 | Opening view | The whole drawing if its lettering reads; otherwise readable size, starting where the flow starts |
 | Overview map | Shows while part of the drawing is off screen; press or drag on it to move there |
-| Structure | The box's own protein only, from the entry's first biological assembly: no ligands, ions, water or partner proteins. If the RCSB PDB can't be reached or doesn't answer within 20 s, the sheet says so and offers Try again |
-| Lab papers | Up to 10, newest first, each with PubMed and DOI links, and a link to the lab's own post where there is one; preprints carry a Preprint tag, say "not yet peer reviewed" and link to PubMed only if PubMed lists them; only papers with Ted M. or Valina L. Dawson as an author |
+| Structure | The box's own protein only, from the entry's first biological assembly: no ligands, ions, water or partner proteins. A box for an assembly draws all of its proteins, one colour each (Inflammasome activation: ten NLRP3 and ten NEK7). A box that names several proteins has a switch above the molecule to show one at a time (TNF-α, IL-1α, C1q). If the RCSB PDB can't be reached or doesn't answer within 20 s, the sheet says so and offers Try again |
+| Lab publications | Up to 10, newest first, each with PubMed and DOI links, and a link to the lab's own post where there is one; preprints carry a Preprint tag, say "not yet peer reviewed" and link to PubMed only if PubMed lists them; only papers with Ted M. or Valina L. Dawson as an author |
 | Address | The chosen box, flow and theme live in the address (`#sel=MIF&flow=TB`), so a link opens the same view; editing the address in an open tab moves the view too |
 | Look | The lab site's look (thedawsonlab.org, look A): Lato, Heritage Blue lines and buttons, white and pale-blue bands; molecules sit on the pale band, processes on white; red only for treatments and the bars that block. Lato ships with the app (OFL); α and β come from the next sans, as on the site |
 | Dark | White lines on Heritage Blue, like the site's footer; the molecule keeps its white mat |
@@ -103,7 +103,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 
 | Control | Does |
 | --- | --- |
-| Find a protein, step or paper | Finds boxes by name (α, alpha or a all work; accents optional), full name, PMID or author |
+| Find a box or publication | Finds boxes by name (α, alpha or a all work; accents optional), full name, PMID or author |
 | Auto · Right · Down | The direction of the flow |
 | Fit · − · + | The whole drawing; zoom out; zoom in |
 | Frame | Frames the chosen box's path at a readable size |
@@ -116,7 +116,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 
 | Key | Does |
 | --- | --- |
-| `/` | Find a protein, step or paper |
+| `/` | Find a box or publication |
 | `F` | Fit the whole drawing |
 | `+` `−` | Zoom in and out |
 | Arrow keys | Move between boxes: right follows the flow, left goes back, up and down move across (in a downward flow, down follows); dashed loop lines are skipped |
@@ -131,7 +131,7 @@ Tab reaches the drawing once, on the chosen box or the first box of the flow.
 - **Text in, drawing out.** The pathway is a short text (`src/data/m124.ts`): one line per box or arrow, `A -> B` leads to, `A -| B` blocks, `[loop]` for an arrow that runs back. `src/graph/parse.ts` reads it.
 - **Layout** (`src/graph/layout.ts`) is a port of the Flow Graph applet's engine: layers along the flow, fewer crossings by reordering, then lines routed as smooth curves around the boxes. Treatments that block one step fold into a red table on that step. The engine takes a text-measuring function, so tests run without a browser and give the same layout every time.
 - **The drawing** (`src/view/drawingView.ts`) is plain TypeScript writing SVG; React draws only the panels around it.
-- **Molecules** come straight from the RCSB PDB as mmCIF when a box is chosen, and are drawn by Molecule Studio's engine (WebGL 2) in its Molecule of the Month style: Illustrate's graded black outlines, flat Goodsell colours and soft crevice shadows. **Atoms** draws every atom as a ball; **Smooth surface** draws Molecule Studio's smooth (Gaussian) surface, built in a worker the first time (0.1 to 5 s for these 22 structures; the slowest are the NLRP3 decamer and mTORC1) while the atoms stay on screen. The choice is kept from box to box. A structure in more than one colour gets a colour key under it, made by Molecule Studio's legend code: one row per protein, a swatch per chain. One drawing surface serves every box.
+- **Molecules** come straight from the RCSB PDB as mmCIF when a box is chosen, and are drawn by Molecule Studio's engine (WebGL 2) in its Molecule of the Month style: Illustrate's graded black outlines, flat Goodsell colours and soft crevice shadows. **Atoms** draws every atom as a ball; **Smooth surface** draws Molecule Studio's smooth (Gaussian) surface, built in a worker the first time (0.1 to 6 s for these 25 structures; the slowest are the NLRP3 inflammasome disc and mTORC1) while the atoms stay on screen. The choice is kept from box to box. A structure in more than one colour gets a colour key under it, made by Molecule Studio's legend code: one row per protein, a swatch per chain. One drawing surface serves every box.
 - **Honest limits.** The drawing follows the figure as drawn, including arrows a reader might question (see Known limits). Loop arrows are left out of a traced path so a path doesn't spread round a cycle; the detail sheet names where they go instead.
 
 ## Known limits
@@ -146,7 +146,7 @@ Measured on an M1 Max in Chrome, 12 Dec 2026.
 | Turning | 60 frames per second |
 | Drawing surfaces after 13 proteins | 1 |
 | Download | 128 KB (gzip) for the explorer, box texts and paper lists included; 149 KB more for the molecule engine, loaded when a box has a structure, and 11 KB for the surface builder, loaded the first time a smooth surface is asked for |
-| Smooth surface, first time for a protein | 0.1–4.8 s across the 22 structures (NLRP3's decamer and mTORC1 take longest); the atoms stay on screen meanwhile, and the last 4 surfaces are kept |
+| Smooth surface, first time for a protein | 0.1–5.9 s across the 25 structures (the NLRP3 inflammasome disc and mTORC1 take longest); the atoms stay on screen meanwhile, and the last 4 surfaces are kept |
 | Print | 1 page (sheet), plus 1–2 pages of detail with a chosen box (MIF 2, PARP-1 3 in all), on Letter and A4 |
 
 - The molecule needs WebGL 2 with float render targets; without it the sheet says so and links to rcsb.org.

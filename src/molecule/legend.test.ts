@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { partColor } from '../../vendor/molecule-studio/src/app/model'
 import { buildDrawList } from '../../vendor/molecule-studio/src/molecule/appearance'
 import { legendFor } from './legend'
-import { appearanceFor, load, type Loaded } from './load'
+import { appearanceFor, load, loadEntry, type Loaded } from './load'
 
 // real entries from Molecule Studio's test files
 const fixture = (f: string) => {
@@ -55,5 +55,12 @@ describe('legendFor', () => {
   it('has no key for a picture in one colour', () => {
     // crambin: one chain
     expect(drawn('1CRN.cif', '1CRN', 'P01542').rows).toEqual([])
+  })
+  // an assembly of two proteins (8EJ4: ten NLRP3 and ten NEK7) reads best as two colours, not twenty
+  it('colours by protein when the structure asks, and by chain otherwise', () => {
+    const text = fixture('4HHB.cif.gz')
+    const swatches = (l: Loaded) => legendFor(l, buildDrawList(l.s, appearanceFor(l), l.only).colours).map((r) => new Set(r.colors).size)
+    expect(swatches(loadEntry(text, '4HHB', 'P69905,P68871', 'molecule'))).toEqual([1, 1])
+    expect(swatches(loadEntry(text, '4HHB', 'P69905,P68871'))).toEqual([2, 2])
   })
 })

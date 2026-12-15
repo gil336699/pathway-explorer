@@ -29,6 +29,10 @@ export interface Pdb {
   /** what the biological assembly holds for this protein, e.g. "homotrimer" */
   chains: string
   why: string
+  /** the switch's name for it when a box shows several structures ("IL-1α") */
+  label?: string
+  /** colour each chain (the default), or each protein: an assembly of ten NLRP3 and ten NEK7 reads as two colours */
+  colorBy?: 'chain' | 'molecule'
 }
 
 /**
@@ -44,7 +48,8 @@ export interface BoxContent {
   note: string
   description: string
   sources: (string | number)[]
-  pdb: Pdb | null
+  /** one structure, or several for a box that names several proteins (TNF-α, IL-1α, C1q), each with a label */
+  pdb: Pdb | Pdb[] | null
   papers: (string | number)[]
 }
 
@@ -54,6 +59,12 @@ export interface Content {
 }
 
 export const CONTENT = raw as unknown as Content
+
+/** a box's structures as a list: none, one, or several to switch between */
+export function structuresOf(b: Pick<BoxContent, 'pdb'> | null | undefined): Pdb[] {
+  const p = b?.pdb
+  return !p ? [] : Array.isArray(p) ? p : [p]
+}
 
 /** a box's text: by its own id first (the phosphorylated copies, α-Syn~p and Parkin~p, have their own), then by label */
 export function boxContent(n: { id: string; label: string }, c: Content = CONTENT): BoxContent | undefined {
@@ -74,11 +85,11 @@ export function kindOf(n: { id: string; label: string; kind: string }, c: Conten
   return k === 'drug' ? 'treatment' : k
 }
 
-/** what a box's detail sheet holds beyond its text, for the hover note: "its papers and structure" */
+/** what a box's detail sheet holds beyond its text, for the hover note: "its publications and structure" */
 export function sheetOffers(n: { id: string; label: string }, c: Content = CONTENT): string {
   const b = boxContent(n, c)
-  const papers = !!b && b.papers.length > 0, structure = !!b?.pdb
-  return papers && structure ? 'its papers and structure' : papers ? 'its lab papers' : structure ? 'its structure' : 'what it does'
+  const papers = !!b && b.papers.length > 0, structure = structuresOf(b).length > 0
+  return papers && structure ? 'its publications and structure' : papers ? 'its lab publications' : structure ? 'its structure' : 'what it does'
 }
 
 /** a paper's key and its PubMed id: null for a preprint, which is keyed by its DOI */

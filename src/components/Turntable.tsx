@@ -157,7 +157,7 @@ export default function Turntable({ pdb }: Props) {
       .then((text) => {
         if (!live) return
         if (shownId !== mine) {
-          e.setMolecule(loadEntry(text, pdb.id, pdb.uniprot), mine)
+          e.setMolecule(loadEntry(text, pdb.id, pdb.uniprot, pdb.colorBy), mine)
           shownId = mine
         }
         setLegend(e.legend)
@@ -179,7 +179,7 @@ export default function Turntable({ pdb }: Props) {
       live = false
       box?.removeAttribute('data-ready')
     }
-  }, [pdb.id, pdb.uniprot, mine, attempt])
+  }, [pdb.id, pdb.uniprot, pdb.colorBy, mine, attempt])
 
   const retry = () => {
     setStatus('loading')

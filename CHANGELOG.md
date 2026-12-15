@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 2026-12-15
+
+- NLRP3 now shows a single NLRP3 (RCSB 6NPY, cryo-EM 3.8 Å): the inactive, ADP-bound sensor before it assembles. Before, it showed the assembled disc.
+- Inflammasome activation now shows the assembled, active NLRP3 inflammasome disc (RCSB 8EJ4, cryo-EM 3.4 Å): ten NLRP3 and ten NEK7, one colour for each protein. Before, this box had no structure.
+- TNF-α, IL-1α, C1q shows all three signals, with a switch above the molecule to pick one: TNF-α (1TNF), IL-1α (2ILA) and the globular head of C1q (1PK6). Before, it showed TNF-α only.
+- The "Path" row ("14 boxes lead to it, 4 follow") is gone from the detail sheet, and the title block's Selected line shows only the box's name. The toolbar's Path buttons (Frame, Clear) stay.
+- "Lab papers" is now "Lab publications", here and in the hover note and the help. The search box now says "Find a box or publication": the longer "Find a protein, step or publication" didn't fit it.
+
 ## 0.5.0 2026-12-15
 
 Gil reviewed every box text, and the texts are now approved.

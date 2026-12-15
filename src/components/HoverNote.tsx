@@ -7,7 +7,7 @@ interface Props {
   title: string
   note: string
   by: 'pointer' | 'keyboard' | null
-  /** what its detail sheet holds: "its papers and structure", "its lab papers"… */
+  /** what its detail sheet holds: "its publications and structure", "its lab publications"… */
   offers: string
   room: { width: number; height: number }
 }

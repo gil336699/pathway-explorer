@@ -413,16 +413,41 @@
         "29892066",
         "doi:10.1101/2024.02.19.580982"
       ],
-      "pdb": {
-        "id": "1TNF",
-        "uniprot": "P01375",
-        "gene": "TNF",
-        "title": "THE STRUCTURE OF TUMOR NECROSIS FACTOR-ALPHA AT 2.6 ANGSTROMS RESOLUTION. IMPLICATIONS FOR RECEPTOR BINDING",
-        "method": "X-ray",
-        "resolution": 2.6,
-        "chains": "TNF-α homotrimer",
-        "why": "Representative of the three signals: wild-type human TNF-α trimer, ligand-free, the first named. IL-1α and C1q are not shown."
-      },
+      "pdb": [
+        {
+          "id": "1TNF",
+          "uniprot": "P01375",
+          "gene": "TNF",
+          "label": "TNF-α",
+          "title": "THE STRUCTURE OF TUMOR NECROSIS FACTOR-ALPHA AT 2.6 ANGSTROMS RESOLUTION. IMPLICATIONS FOR RECEPTOR BINDING",
+          "method": "X-ray",
+          "resolution": 2.6,
+          "chains": "TNF-α homotrimer",
+          "why": "Wild-type human TNF-α, ligand-free; the soluble cytokine is a trimer."
+        },
+        {
+          "id": "2ILA",
+          "uniprot": "P01583",
+          "gene": "IL1A",
+          "label": "IL-1α",
+          "title": "STRUCTURE OF INTERLEUKIN 1ALPHA AT 2.7-ANGSTROMS RESOLUTION",
+          "method": "X-ray",
+          "resolution": 2.3,
+          "chains": "mature IL-1α monomer, residues 5 to 152",
+          "why": "Ligand-free mature human IL-1α, the only crystal structure of it alone; like IL-1β it acts as a monomer. The entry gives 2.3 Å; its 1990 paper reported 2.7 Å."
+        },
+        {
+          "id": "1PK6",
+          "uniprot": "P02745,P02746,P02747",
+          "gene": "C1QA, C1QB, C1QC",
+          "label": "C1q",
+          "title": "Globular Head of the Complement System Protein C1q",
+          "method": "X-ray",
+          "resolution": 1.85,
+          "chains": "the globular head: one A, one B and one C chain",
+          "why": "The globular head of human C1q, the part that binds its targets. Whole C1q is six such heads on collagen-like stalks, which aren't shown."
+        }
+      ],
       "papers": [
         "33902708",
         "31136698",
@@ -564,14 +589,14 @@
         "30381407"
       ],
       "pdb": {
-        "id": "8EJ4",
+        "id": "6NPY",
         "uniprot": "Q96P20",
         "gene": "NLRP3",
-        "title": "Cryo-EM structure of the active NLRP3 inflammasome disk",
+        "title": "Cryo-EM structure of NLRP3 bound to NEK7",
         "method": "cryo-EM",
-        "resolution": 3.4,
-        "chains": "NLRP3 decamer disc (residues 133 to 1034, pyrin domain not included); ten NEK7 kinases are partners",
-        "why": "Active human NLRP3 inflammasome disc, the assembled state this box shows rising, at 3.4 Å; NLRP3 dominates the entry."
+        "resolution": 3.8,
+        "chains": "one NLRP3, residues 136 to 1035 (the pyrin domain is not resolved)",
+        "why": "A single human NLRP3 in its inactive, ADP-bound form, before it assembles, bound to NEK7, the kinase that licenses activation (NEK7 not drawn). Its assembled form is on Inflammasome activation."
       },
       "papers": [
         "35654037",
@@ -587,7 +612,17 @@
         "35654037",
         "31036561"
       ],
-      "pdb": null,
+      "pdb": {
+        "id": "8EJ4",
+        "uniprot": "Q96P20,Q8TDX7",
+        "gene": "NLRP3",
+        "title": "Cryo-EM structure of the active NLRP3 inflammasome disk",
+        "method": "cryo-EM",
+        "resolution": 3.4,
+        "chains": "the active disc: ten NLRP3 (pyrin domain not resolved) and ten NEK7, one colour each",
+        "why": "The active human NLRP3 inflammasome disc at 3.4 Å, with NEK7 bound to every NLRP3: the core that recruits ASC. ASC and caspase-1 are not in this entry.",
+        "colorBy": "molecule"
+      },
       "papers": [
         "35654037",
         "31036561"
