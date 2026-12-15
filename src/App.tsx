@@ -478,7 +478,7 @@ export default function App() {
                 <ol className="qsteps">
                   <li><b>Tap</b> a box to trace its path</li>
                   <li><b>Open</b> its detail sheet for publications and structure</li>
-                  <li><b>Pinch</b> to zoom, {EMBEDDED ? 'tap Explore to move' : 'drag to move'}</li>
+                  <li><b>Pinch</b> to zoom, {EMBEDDED && !full ? 'tap Explore to move' : 'drag to move'}</li>
                 </ol>
               ) : (
                 <ol className="qsteps">

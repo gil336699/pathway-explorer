@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1 2026-12-15
+
+- Exploring on a phone gives the drawing more room: the title block keeps its title and key, and drops the Selected and Credits rows (the chosen box is on the bottom sheet; the credits stay on the page). The drawing gets about 580 of 844 px, up from 465.
+- While exploring, the quick start says "drag to move", not "tap Explore to move".
+
 ## 0.8.0 2026-12-15
 
 - Scroll to zoom, with no key held. The mouse wheel or a two-finger trackpad swipe zooms toward the pointer, like a map; drag still moves the drawing and a pinch still zooms. Before, a plain scroll moved the drawing and zooming needed ⌘ or Ctrl.

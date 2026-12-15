@@ -123,6 +123,8 @@ a:hover { text-decoration-thickness: 2px; }
 /* Explore: the page around the embed fills the screen with it, and the explorer fills the frame */
 .app.embedded.full { height: 100dvh; grid-template-rows: auto minmax(0, 1fr) auto; }
 .app.embedded.full .work, .app.embedded.full.is-phone .work { height: auto; }
+/* exploring on a phone, the drawing gets the room: the selection is on the bottom sheet and the credits stay on the page */
+.app.embedded.full.is-phone .tblock .tb-sel, .app.embedded.full.is-phone .tblock .tb-credit { display: none; }
 body:has(.app.embedded) { background: transparent; }
 
 /* ---------- controls: square, Heritage Blue, Lato bold, as the site's buttons; the hover fill sweeps in from the left ---------- */
