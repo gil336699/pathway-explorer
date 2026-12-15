@@ -271,7 +271,7 @@
       "kind": "process",
       "fullName": null,
       "note": "Damage from reactive oxygen and nitrogen species",
-      "description": "Excess reactive oxygen species and nitric oxide-derived peroxynitrite damage proteins, lipids and DNA. Driven here by aggregates and failing mitochondria, it modifies α-synuclein, speeds its aggregation, and activates c-Abl.",
+      "description": "Excess reactive oxygen species and nitric oxide-derived peroxynitrite damage proteins, lipids and DNA. Driven here by aggregates and failing mitochondria, it modifies α-synuclein, speeds its aggregation, activates c-Abl, and damages DNA enough to overactivate PARP-1.",
       "sources": [
         "29413528",
         "27348587",
@@ -482,7 +482,7 @@
     },
     "Asic1 activation": {
       "kind": "process",
-      "fullName": "Acid-sensing ion channel 1a activation",
+      "fullName": "Acid-sensing ion channel 1 activation",
       "note": "Falling pH opens a channel that lets calcium into neurons",
       "description": "Asic1 is a proton-gated, calcium-permeable channel on neurons. Acid outside opens it and calcium floods in; in brain ischemia this kills neurons, and blocking or deleting Asic1 protected the brain. The lab’s 2026 preprint puts the same step after astrocyte-driven acidosis in α-synucleinopathy.",
       "sources": [
@@ -892,7 +892,7 @@
       "kind": "protein",
       "fullName": "Poly(ADP-ribose) polymerase 1",
       "note": "DNA-damage enzyme whose overactivation makes toxic PAR",
-      "description": "A nuclear enzyme that marks DNA damage with poly(ADP-ribose) (PAR). Here the parkin substrate AIMP2 overactivates it; pathologic α-synuclein does the same in PD models, and PARP inhibitors or PARP-1 deletion prevented α-synuclein toxicity.",
+      "description": "A nuclear enzyme that marks DNA damage with poly(ADP-ribose) (PAR). Here nitrative DNA damage and the parkin substrate AIMP2 overactivate it; pathologic α-synuclein does the same in PD models, and PARP inhibitors or PARP-1 deletion prevented α-synuclein toxicity.",
       "sources": [
         "30385548",
         "23974709"
@@ -1217,7 +1217,7 @@
       "kind": "drug",
       "fullName": null,
       "note": "Amiloride and the spider peptide PcTx1 close the acid-gated channel",
-      "description": "The diuretic amiloride blocks acid-sensing channels and the tarantula peptide PcTx1 blocks Asic1 selectively. Amiloride protected dopamine neurons in an acute MPTP model, although Asic1-null mice were not protected in a subacute one; in the lab’s 2026 preprint, blocking Asic1 with a drug protected α-synucleinopathy mice.",
+      "description": "The diuretic amiloride blocks acid-sensing channels and the tarantula peptide PcTx1 selectively blocks the 1a form of Asic1. Amiloride protected dopamine neurons in an acute MPTP model, although Asic1-null mice were not protected in a subacute one; in the lab’s 2026 preprint, blocking Asic1 with a drug protected α-synucleinopathy mice.",
       "sources": [
         "18606547",
         "10829030",
