@@ -1,7 +1,7 @@
 {
   "name": "pathway-explorer",
   "private": true,
-  "version": "0.8.2",
+  "version": "0.8.3",
   "license": "MIT",
   "type": "module",
   "description": "An interactive pathway drawing for The Dawson Lab: trace a step, read what it does, see its protein turn and find the lab papers.",

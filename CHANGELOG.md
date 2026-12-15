@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.3 2026-12-15
+
+- The Print or save PDF button is now called Save as PDF (just PDF on a phone), and so is the button in the tab it opens from the lab's page. It still opens the browser's print dialog, where you choose Save as PDF, or a printer.
+- Two-part button labels (Save as PDF, Open full page) have a normal word space; before, the space between their parts was about twice as wide.
+
 ## 0.8.2 2026-12-15
 
 - Print works from the lab's page in Safari. Safari opens a print dialog only straight after a click, so the tab that Print opens now shows "Ready to print" with a Print or save PDF button whenever the browser didn't start printing by itself. Chrome and Firefox still print straight away. Before, in Safari that tab just showed the drawing, with no print dialog.

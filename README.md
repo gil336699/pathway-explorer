@@ -104,7 +104,7 @@ Checked live on an unlisted test page, logged out, 12 Dec 2026: the frame was 78
 
 | Part | What it holds |
 | --- | --- |
-| Toolbar | Find, Flow (Auto, Right, Down), View (Fit, −, +), Path (Frame, Clear), Dark, Print or save PDF, Help |
+| Toolbar | Find, Flow (Auto, Right, Down), View (Fit, −, +), Path (Frame, Clear), Dark, Save as PDF, Help |
 | Drawing | The pathway, with an overview map while part of it is off screen. It opens whole if it reads at that size; otherwise at a readable size, starting where the flow starts, with its side edges between boxes. The map takes the corner that hides least |
 | Detail sheet | The chosen box: name, full name, description, what it comes from and leads to, structure, lab publications |
 | Title block | Title, key, what is selected and credits; printed copies add the sheet number and a row with the source and version |
@@ -124,7 +124,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 2. Click it, or find it by name, full name, or a lab paper's PMID ("PMID 30385548" works too), DOI, title words or author.
 3. Read the detail sheet. Drag the molecule to turn it; Pause stops it.
 4. Follow the links in the sheet ("Leads to", "Treated by", "Loops back to") to walk the pathway.
-5. Print or save a PDF: page 1 is the sheet with its title block, the pages after it the detail of the chosen box.
+5. Save as PDF (or print): page 1 is the sheet with its title block, the pages after it the detail of the chosen box.
 
 ## Feature reference
 
@@ -153,7 +153,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 | Frame | Frames the chosen box's whole path, smaller than readable size if that's what it takes |
 | Clear | Clears the path |
 | Dark | Switches between blue lines on white and white lines on Heritage Blue |
-| Print or save PDF | Prints; inside the lab's page it opens the explorer in its own tab to print, and where the browser needs a click first (Safari), that tab offers a Print or save PDF button |
+| Save as PDF | Opens the browser's print dialog, where you choose Save as PDF (or a printer); inside the lab's page it opens the explorer in its own tab first, and where the browser needs a click (Safari), that tab offers a Save as PDF button |
 | Open full page | Inside the lab's page only: the explorer in its own tab |
 
 ## Keyboard shortcuts

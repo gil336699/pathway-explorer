@@ -272,7 +272,7 @@ export default function App() {
       if (ready || tries > 24) {
         window.clearInterval(t)
         // the address effect has already dropped print=1, so a reload won't print again. Safari ignores a print
-        // that isn't from a click, so if printing didn't start, the tab offers a Print button instead
+        // that isn't from a click, so if printing didn't start, the tab offers a Save as PDF button instead
         window.setTimeout(() => {
           if (!tryPrint()) setPrintAsk(true)
         }, 300)
@@ -444,12 +444,13 @@ export default function App() {
         >
           Dark
         </button>
-        <button type="button" className="btn" onClick={print} data-tip={EMBEDDED ? 'Opens the explorer in its own tab to print' : 'Print the sheet, and the detail if a box is chosen, on Letter or A4'}>
-          Print<span className="long"> or save PDF</span>
+        <button type="button" className="btn" onClick={print} data-tip={EMBEDDED ? 'Opens the explorer in its own tab to save a PDF' : 'Opens your browser\u2019s print dialog: choose Save as PDF there. The sheet, and the detail if a box is chosen, fit Letter or A4'}>
+          {/* one inline run: the button is a flex box, whose gap would widen the space between flex items */}
+          <span><span className="long">Save as </span>PDF</span>
         </button>
         {EMBEDDED && (
           <a className="btn" href={fullPageUrl(writeHash({ sel, flow: dirMode }))} target="_blank" rel="noreferrer" data-tip="Open the explorer in its own tab">
-            Open<span className="long"> full page</span>
+            <span>Open<span className="long"> full page</span></span>
           </a>
         )}
         <button type="button" className="btn" onClick={() => setHelp(true)} aria-label="Help and shortcuts" data-tip="Help and shortcuts" data-key="?">?</button>
@@ -471,11 +472,11 @@ export default function App() {
           )}
           {hint && <div className="hint-toast" role="status">{hint}</div>}
           {printAsk && (
-            <div className="quick print-ask" role="dialog" aria-label="Print">
-              <span>Ready to print. Your browser needs one click to open its print dialog.</span>
-              {/* focus goes to Print: it is the one thing this tab was opened for */}
+            <div className="quick print-ask" role="dialog" aria-label="Save as PDF">
+              <span>Ready to save. Your browser needs one click to open its print dialog, where you choose Save as PDF.</span>
+              {/* focus goes to Save as PDF: it is the one thing this tab was opened for */}
               <button type="button" className="btn primary" autoFocus onClick={() => { setPrintAsk(false); window.print() }}>
-                Print<span className="long"> or save PDF</span>
+                Save as PDF
               </button>
               <button type="button" className="btn" onClick={() => setPrintAsk(false)}>Not now</button>
             </div>
