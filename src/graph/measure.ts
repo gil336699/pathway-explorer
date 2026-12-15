@@ -3,8 +3,11 @@
 
 export type Measure = (text: string, font: string) => number
 
-export const SANS = '-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif'
-export const MONO = 'ui-monospace,"SF Mono",Menlo,Consolas,monospace'
+// The lab site's typeface. Lato has no Greek, so α and β come from the next sans, as on the site (the canvas
+// measures each glyph in the face that draws it). main.tsx waits for Lato before the first layout.
+export const SANS = 'Lato,"Helvetica Neue",Arial,sans-serif'
+/** sub-labels used a monospace face in the drawing-set look; in the site look they share the sans */
+export const MONO = SANS
 
 /** Canvas metrics, cached per font and text. */
 export function canvasMeasure(): Measure {
@@ -15,7 +18,8 @@ export function canvasMeasure(): Measure {
     let w = cache.get(key)
     if (w === undefined) {
       if (ctx) {
-        ctx.font = font
+        // past the 3 s wait the page stays on the fallback face (main.tsx), so measure in it too
+        ctx.font = document.documentElement.dataset.fonts === 'fallback' ? font.replace('Lato,', '') : font
         w = ctx.measureText(text).width
       } else w = estimateMeasure(text, font)
       cache.set(key, w)

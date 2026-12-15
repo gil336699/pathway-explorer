@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0 2026-12-14
+
+The explorer now wears the lab site's look, so it sits on thedawsonlab.org as part of the site rather than as a drawing pinned to it.
+
+- Lato, the site's typeface, everywhere, in place of the system font and the typewriter face. It ships with the explorer, so nothing loads from another server, and the drawing waits for it before laying out the boxes (up to 3 s, then it keeps the fallback face so the text still fits).
+- The drawing's lines and box outlines are Heritage Blue, with near-black text. A traced path stays dark blue and heavier; the rest fades to blue-grey. The chosen box fills Heritage Blue with white text, like the site's buttons.
+- Molecules sit on the site's pale blue, processes on white, so the kind of box shows without a second typeface.
+- Red is kept only for what blocks a step: the treatment tables and their bars.
+- Buttons are the site's: square, Heritage Blue, Lato bold; the hover fill slides in from the left. The selected button fills blue.
+- The frame, toolbar and lists use the site's light hairlines instead of black rules; the title block is a pale-blue band; labels are in sentence case, not capitals; the sheet number is left to the printed sheet.
+- "Blueprint" is now "Dark": white lines on Heritage Blue, like the site's footer.
+- The source row under the drawing is gone from the screen. The source, the version and the review note ("The texts are being reviewed with the lab") are now under "About this drawing" in the ? help. Printed copies still carry the row, so a paper copy still credits the figure it is adapted from.
+
 ## 0.3.1 2026-12-14
 
 The opening view, tried on the lab's staged Research page.

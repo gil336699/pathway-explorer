@@ -1,10 +1,10 @@
 # Pathway Explorer
 
-An interactive drawing of the pathways of neurodegeneration in Parkinson's disease and their therapeutics, after Gil Chen's updated diagram (December 2026) of Fig. 4 in Park, Kam, Dawson and Dawson, *Nat Rev Neurol* 2025 ([doi:10.1038/s41582-024-01043-w](https://doi.org/10.1038/s41582-024-01043-w)). Hover a box for a one-line note. Click it to trace its path: what leads to it and what follows stay in ink, and the rest fades. The detail sheet beside the drawing says what the box does, turns its protein live in the style of David Goodsell's illustrations, and lists The Dawson Lab's papers about it, newest first. The sheet prints on US Letter or A4.
+An interactive drawing of the pathways of neurodegeneration in Parkinson's disease and their therapeutics, after Gil Chen's updated diagram (December 2026) of Fig. 4 in Park, Kam, Dawson and Dawson, *Nat Rev Neurol* 2025 ([doi:10.1038/s41582-024-01043-w](https://doi.org/10.1038/s41582-024-01043-w)). Hover a box for a one-line note. Click it to trace its path: what leads to it and what follows stay dark, and the rest fades. The detail sheet beside the drawing says what the box does, turns its protein live in the style of David Goodsell's illustrations, and lists The Dawson Lab's papers about it, newest first. The sheet prints on US Letter or A4.
 
 Made for [The Dawson Lab](https://www.thedawsonlab.org) at Johns Hopkins. Research The Dawson Lab · Drawing Gil Chen · Code Claude.
 
-**Live:** [gil336699.github.io/pathway-explorer](https://gil336699.github.io/pathway-explorer/), for review. The box texts are a draft under the lab's name, marked on the sheet, until the lab approves them; the explorer goes on the lab's site after that.
+**Live:** [gil336699.github.io/pathway-explorer](https://gil336699.github.io/pathway-explorer/), for review. The box texts are a draft under the lab's name, marked in the ? help and on printed copies, until the lab approves them; the explorer goes on the lab's site after that.
 
 ## Run
 
@@ -61,10 +61,10 @@ Checked live on an unlisted test page, logged out, 12 Dec 2026: the frame was 78
 
 | Part | What it holds |
 | --- | --- |
-| Toolbar | Find, Flow (Auto, Right, Down), View (Fit, −, +), Path (Frame, Clear), Blueprint, Print or save PDF, Help |
+| Toolbar | Find, Flow (Auto, Right, Down), View (Fit, −, +), Path (Frame, Clear), Dark, Print or save PDF, Help |
 | Drawing | The pathway, with an overview map while part of it is off screen. It opens whole if it reads at that size; otherwise at a readable size, starting where the flow starts, with its side edges between boxes. The map takes the corner that hides least |
 | Detail sheet | The chosen box: name, full name, description, its place in the flow, structure, lab papers |
-| Title block | Title, sheet number, key, what is selected, credits, source, version, draft flag |
+| Title block | Title, key, what is selected and credits; printed copies add the sheet number and a row with the source, version and review note, which on screen are in the ? help |
 
 On a phone the detail sheet becomes a bottom sheet: its head shows the chosen box, and More opens it.
 
@@ -87,7 +87,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 
 | Feature | Notes |
 | --- | --- |
-| Tracing | What leads to the chosen box and what follows it stay in ink and are drawn heavier; the rest fades to fixed grey that still reads (4.5:1) |
+| Tracing | What leads to the chosen box and what follows it stay dark and are drawn heavier; the rest fades to fixed grey that still reads (4.5:1) |
 | Treatments | Each red table sits on the step its treatments block; choosing a treatment traces its target |
 | Flow | Auto picks right or down, whichever draws larger in the window, and keeps the current flow unless the other is clearly better. On a landscape window it starts with the figure's own left-to-right reading unless down draws at least 20 % larger. A flip re-frames the drawing |
 | Opening view | The whole drawing if its lettering reads; otherwise readable size, starting where the flow starts |
@@ -95,8 +95,9 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 | Structure | The box's own protein only, from the entry's first biological assembly: no ligands, ions, water or partner proteins. If the RCSB PDB can't be reached or doesn't answer within 20 s, the sheet says so and offers Try again |
 | Lab papers | Up to 8, newest first, each with PubMed and DOI links, and a link to the lab's own post where there is one; preprints carry a Preprint tag, say "not yet peer reviewed" and link to PubMed only if PubMed lists them; only papers with Ted M. or Valina L. Dawson as an author |
 | Address | The chosen box, flow and theme live in the address (`#sel=MIF&flow=TB`), so a link opens the same view; editing the address in an open tab moves the view too |
-| Blueprint | White lines on blueprint blue; the molecule keeps its white mat |
-| Print | Landscape, 10 mm margins, sized to fit both US Letter and A4; a traced path prints as on screen, in ink with the rest in grey |
+| Look | The lab site's look (thedawsonlab.org, look A): Lato, Heritage Blue lines and buttons, white and pale-blue bands; molecules sit on the pale band, processes on white; red only for treatments and the bars that block. Lato ships with the app (OFL); α and β come from the next sans, as on the site |
+| Dark | White lines on Heritage Blue, like the site's footer; the molecule keeps its white mat |
+| Print | Landscape, 10 mm margins, sized to fit both US Letter and A4; a traced path prints as on screen, in blue with the rest in grey |
 
 ## Controls
 
@@ -107,7 +108,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 | Fit · − · + | The whole drawing; zoom out; zoom in |
 | Frame | Frames the chosen box's path at a readable size |
 | Clear | Clears the path |
-| Blueprint | Switches between ink on paper and the blueprint |
+| Dark | Switches between blue lines on white and white lines on Heritage Blue |
 | Print or save PDF | Prints; inside the lab's page it opens the explorer in its own tab to print |
 | Open full page | Inside the lab's page only: the explorer in its own tab |
 
@@ -177,4 +178,4 @@ npm run preview    # serve dist/
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Box texts and paper lists: The Dawson Lab. Molecular structures: RCSB PDB entries as named on each sheet.
+MIT. See [LICENSE](LICENSE). Box texts and paper lists: The Dawson Lab. Molecular structures: RCSB PDB entries as named on each sheet. The Lato font (by Łukasz Dziedzic) is under the SIL Open Font License 1.1, in [public/fonts/OFL.txt](public/fonts/OFL.txt).

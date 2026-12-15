@@ -377,9 +377,9 @@ export default function App() {
             setTheme(t)
             store(THEME_KEY, t)
           }}
-          data-tip={theme === 'blueprint' ? 'Back to ink on white paper' : 'White lines on blueprint blue'}
+          data-tip={theme === 'blueprint' ? 'Back to blue lines on white' : 'White lines on Heritage Blue, like the site\u2019s footer'}
         >
-          Blueprint
+          Dark
         </button>
         <button type="button" className="btn" onClick={print} data-tip={EMBEDDED ? 'Opens the explorer in its own tab to print' : 'Print the sheet, and the detail if a box is chosen, on Letter or A4'}>
           Print<span className="long"> or save PDF</span>

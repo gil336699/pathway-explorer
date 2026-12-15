@@ -1,6 +1,8 @@
 // The ? dialog: how to read and use the drawing, and the shortcuts. A native modal dialog, so focus stays inside.
 
 import { useEffect, useRef } from 'react'
+import { SHEET } from '../data/m124'
+import { DRAFT } from '../data/content'
 
 interface Props {
   open: boolean
@@ -36,14 +38,14 @@ export default function Help({ open, touch, onClose }: Props) {
         <h2 id="help-title" className="sheet-title">Reading the drawing</h2>
         {touch ? (
           <ol className="steps">
-            <li><b>Tap a box</b> to trace its path: what leads to it and what follows stay in ink, the rest fades.</li>
+            <li><b>Tap a box</b> to trace its path: what leads to it and what follows stay dark, the rest fades.</li>
             <li><b>Open its detail sheet</b> (More, at the bottom): what it does, its structure turning live, and the lab’s papers.</li>
             <li><b>Pinch</b> to zoom and drag to move the drawing.</li>
           </ol>
         ) : (
           <ol className="steps">
             <li><b>Hover a box</b> for a one-line note.</li>
-            <li><b>Click it</b> to trace its path: what leads to it and what follows stay in ink, the rest fades.</li>
+            <li><b>Click it</b> to trace its path: what leads to it and what follows stay dark, the rest fades.</li>
             <li><b>Read the detail sheet</b>: what it does, its structure turning live, and the lab’s papers.</li>
           </ol>
         )}
@@ -62,6 +64,14 @@ export default function Help({ open, touch, onClose }: Props) {
             </table>
           </>
         )}
+        {/* the source, version and review note, which the printed title block carries on paper */}
+        <h3>About this drawing</h3>
+        <p className="about">
+          Source:{' '}
+          {SHEET.sourceUrl ? <a href={SHEET.sourceUrl} target="_blank" rel="noreferrer">{SHEET.source}</a> : SHEET.source}.
+          {' '}Pathway Explorer {__APP_VERSION__}, MIT license.
+          {DRAFT && ' The texts are being reviewed with the lab.'}
+        </p>
       </div>
     </dialog>
   )

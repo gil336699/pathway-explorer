@@ -178,7 +178,7 @@ export function layout(graph: Graph, opts: LayoutOptions): Model {
   const makeNode = (src: SourceNode): LNode => {
     const mono = src.kind === 'mol'
     const px = src.kind === 'drug' ? S.drug : mono ? S.mono : S.name
-    const font = (src.kind === 'hub' ? '600 ' : '400 ') + px + 'px ' + (mono ? MONO : SANS)
+    const font = (src.kind === 'hub' ? '700 ' : '400 ') + px + 'px ' + (mono ? MONO : SANS)
     const maxW = src.kind === 'drug' ? S.wrapDrug : src.kind === 'text' ? S.wrapText : S.wrapBox
     const pre = src.reg === 'up' ? '↑ ' : src.reg === 'down' ? '↓ ' : ''
     const lines = wrap(pre + src.label, font, maxW)
