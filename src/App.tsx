@@ -64,10 +64,13 @@ export default function App() {
   const [canExpand, setCanExpand] = useState(false)
   // a tab opened to print, in a browser that prints only from a click (Safari): it asks for that click
   const [printAsk, setPrintAsk] = useState(false)
+  // while that tab waits for the molecule, it says so
+  const [printWait, setPrintWait] = useState(first.print)
   const [say, setSay] = useState('')
   const [help, setHelp] = useState(false)
   const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches)
-  const [sheetOpen, setSheetOpen] = useState(false)
+  // a tab opened to print opens the phone sheet, so its structure loads (a closed sheet holds it back)
+  const [sheetOpen, setSheetOpen] = useState(() => first.print && !!first.sel)
   /** the box a search found by one of its papers, and that paper, so the sheet marks it */
   const [found, setFound] = useState<{ id: string; paper: string } | null>(null)
   const [seen, setSeen] = useState(() => {
@@ -155,6 +158,8 @@ export default function App() {
     view.current = v
     v.kindOf = kindOf
     if (EMBEDDED && touch) v.touchHint = 'Tap Explore, then move the drawing with one finger'
+    // the Explore or Done button sits at the top right: the opening view starts just below it
+    if ((EMBEDDED || BACK) && touch) v.top = 34
     v.setGraph(GRAPH, first.flow)
     if (first.sel) {
       v.setSelection(first.sel)
@@ -198,10 +203,17 @@ export default function App() {
   // keep the drawing's room under a phone's sheet in step with the sheet opening and closing
   useEffect(() => {
     phoneRef.current = phone
-    const v = view.current
-    if (v) v.inset = phone && sel ? (sheetOpen ? Math.round(v.room().height * 0.72) : 56) : 0
+    const sync = () => {
+      const v = view.current
+      if (v) v.inset = phone && sel ? (sheetOpen ? Math.round(v.room().height * 0.72) : 56) : 0
+    }
+    sync()
     // More: the chosen box stays in sight above the sheet
+    const v = view.current
     if (v && phone && sel && sheetOpen) v.keepInView(sel)
+    // Explore and a turned phone change the room after this runs: the frame's resize brings the inset up to date
+    window.addEventListener('resize', sync)
+    return () => window.removeEventListener('resize', sync)
   }, [phone, sel, sheetOpen])
   // in a very short window (a phone zoomed to 400%) the sheet's head can sit below the screen: bring it up
   useEffect(() => {
@@ -271,6 +283,7 @@ export default function App() {
       const ready = !needsMol || document.querySelector('.turntable .mat[data-ready]')
       if (ready || tries > 24) {
         window.clearInterval(t)
+        setPrintWait(false)
         // the address effect has already dropped print=1, so a reload won't print again. Safari ignores a print
         // that isn't from a click, so if printing didn't start, the tab offers a Save as PDF button instead
         window.setTimeout(() => {
@@ -290,14 +303,49 @@ export default function App() {
     window.print()
   }
 
+  // a tab Explore opened knows it from back=1, read once at start; the address drops it, so a link copied from this
+  // tab doesn't show a Done button that can't close a tab nobody's script opened
+  useEffect(() => {
+    if (!BACK) return
+    const u = new URL(location.href)
+    u.searchParams.delete('back')
+    history.replaceState(history.state, '', u.pathname + u.search + u.hash)
+  }, [])
+
   // ---- keys ----
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
       const typing = t.closest('input, textarea, select, [contenteditable="true"]')
       if (e.metaKey || e.ctrlKey || e.altKey) return
+      // the Save as PDF banner closes first, and the chosen box stays for when the reader prints
+      if (e.key === 'Escape' && printAsk) {
+        setPrintAsk(false)
+        e.preventDefault()
+        return
+      }
       // the help dialog has the keys while it is open (it closes itself on Esc)
       if (help) return
+      // Explore fills the screen like a dialog: Tab goes round inside it, and Esc goes back to the page
+      if (full && e.key === 'Tab' && appEl.current) {
+        const all = [...appEl.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])')]
+          .filter((x) => x.getClientRects().length > 0)
+        const i = all.indexOf(document.activeElement as HTMLElement)
+        if (all.length && e.shiftKey && i <= 0) {
+          e.preventDefault()
+          all[all.length - 1].focus()
+        } else if (all.length && !e.shiftKey && (i === -1 || i === all.length - 1)) {
+          e.preventDefault()
+          all[0].focus()
+        }
+        return
+      }
+      if (full && e.key === 'Escape') {
+        askExpand(false)
+        setFull(false)
+        e.preventDefault()
+        return
+      }
       if (e.key === 'Escape') {
         if (selRef.current) {
           choose(null, 'keyboard')
@@ -318,7 +366,7 @@ export default function App() {
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [help, choose])
+  }, [help, choose, full, printAsk])
 
   // ---- derived ----
   const node: LNode | null = (sel && model?.byId.get(sel)) || null
@@ -375,7 +423,7 @@ export default function App() {
   ]
 
   return (
-    <div ref={appEl} className={'app' + (EMBEDDED ? ' embedded' : '') + (full ? ' full' : '') + (phone ? ' is-phone' : '') + (sel ? ' has-sel' : '')}>
+    <div ref={appEl} className={'app' + (EMBEDDED ? ' embedded' : '') + (full ? ' exploring' : '') + (phone ? ' is-phone' : '') + (sel ? ' has-sel' : '')}>
       <a
         className="skip"
         href="#sheet"
@@ -449,7 +497,7 @@ export default function App() {
           <span><span className="long">Save as </span>PDF</span>
         </button>
         {EMBEDDED && (
-          <a className="btn" href={fullPageUrl(writeHash({ sel, flow: dirMode }))} target="_blank" rel="noreferrer" data-tip="Open the explorer in its own tab">
+          <a className="btn" href={fullPageUrl(writeHash({ sel, flow: dirMode }))} target="_blank" rel="noreferrer" aria-label="Open full page in a new tab" data-tip="Open the explorer in its own tab">
             <span>Open<span className="long"> full page</span></span>
           </a>
         )}
@@ -471,6 +519,9 @@ export default function App() {
             />
           )}
           {hint && <div className="hint-toast" role="status">{hint}</div>}
+          {printWait && !printAsk && (
+            <div className="quick print-ask" role="status">Preparing the PDF…</div>
+          )}
           {printAsk && (
             <div className="quick print-ask" role="dialog" aria-label="Save as PDF">
               <span>Ready to save. Your browser needs one click to open its print dialog, where you choose Save as PDF.</span>
@@ -518,7 +569,7 @@ export default function App() {
             onClose={() => choose(null, 'pointer')}
             phone={phone}
             touch={touch}
-            embedded={EMBEDDED}
+            embedded={EMBEDDED && !full}
             open={sheetOpen}
             onToggle={() => setSheetOpen((o) => !o)}
             found={found && found.id === sel ? found.paper : null}
@@ -526,9 +577,9 @@ export default function App() {
         </div>
       </main>
 
-      <TitleBlock selected={selectedText} />
+      <TitleBlock selected={selectedText} labLink={!EMBEDDED} />
       <div className="sr-only" aria-live="polite">{say}</div>
-      <Help open={help} touch={touch} embedded={EMBEDDED} onClose={() => setHelp(false)} />
+      <Help open={help} touch={touch} embedded={EMBEDDED && !full} onClose={() => setHelp(false)} />
       <Tooltips />
     </div>
   )

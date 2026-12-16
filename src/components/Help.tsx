@@ -51,7 +51,7 @@ export default function Help({ open, touch, embedded, onClose }: Props) {
           </ol>
         )}
         <p>Lines with an arrowhead lead to the next step. Dashed lines loop back to an earlier one. A red line ending in a bar blocks a step; the red tables list the treatments being studied for that step. ↑ and ↓ mark a level or activity that is raised or lowered in disease.</p>
-        <p>{touch ? 'Drag to move the drawing and pinch to zoom.' : embedded ? 'Drag to move the drawing. Click it, then scroll to zoom; until you do, scrolling moves the page. Pinch on a trackpad zooms any time.' : 'Drag to move the drawing. Scroll, or pinch on a trackpad, to zoom.'}{touch && embedded ? ' On a page that holds the drawing, one finger scrolls the page: tap Explore to fill the screen with the drawing, and Done to go back.' : ''}</p>
+        <p>{touch ? (embedded ? 'Here one finger scrolls the page and two fingers move the drawing. Tap Explore to fill the screen with the drawing: there one finger moves it, a pinch zooms, and Done goes back.' : 'Drag to move the drawing and pinch to zoom.') : embedded ? 'Drag to move the drawing. Click it, then scroll to zoom; until you do, scrolling moves the page. Pinch on a trackpad zooms any time.' : 'Drag to move the drawing. Scroll, or pinch on a trackpad, to zoom.'}</p>
         {/* a touch screen has no keyboard to speak of */}
         {!touch && (
           <>

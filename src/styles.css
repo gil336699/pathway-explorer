@@ -75,10 +75,11 @@
   --ghost-red: #b58fa3;
 }
 
-@media (pointer: coarse) {
+@media screen and (pointer: coarse) {
   :root { --target: 44px; }
   /* box names in the facts and the PubMed and DOI links: a finger's width to tap */
   .facts .btn.link { display: inline-block; padding: 12px 0; }
+  .facts dt { padding-top: 13px; }
   .pubs .links a { min-width: 44px; }
 }
 @media (prefers-contrast: more) {
@@ -121,10 +122,16 @@ a:hover { text-decoration-thickness: 2px; }
 .app.embedded .work { height: clamp(420px, 50vw, 620px); }
 .app.embedded.is-phone .work { height: clamp(460px, 135vw, 680px); }
 /* Explore: the page around the embed fills the screen with it, and the explorer fills the frame */
-.app.embedded.full { height: 100dvh; grid-template-rows: auto minmax(0, 1fr) auto; }
-.app.embedded.full .work, .app.embedded.full.is-phone .work { height: auto; }
+.app.embedded.exploring { height: 100dvh; grid-template-rows: auto minmax(0, 1fr) auto; }
+.app.embedded.exploring .work, .app.embedded.exploring.is-phone .work { height: auto; }
 /* exploring on a phone, the drawing gets the room: the selection is on the bottom sheet and the credits stay on the page */
-.app.embedded.full.is-phone .tblock .tb-sel, .app.embedded.full.is-phone .tblock .tb-credit { display: none; }
+.app.embedded.exploring.is-phone .tblock .tb-sel, .app.embedded.exploring.is-phone .tblock .tb-credit { display: none; }
+/* exploring, the drawing gets the room: the quick start has done its job, and on a short screen (a small phone,
+   or one on its side) the title block steps aside; it still prints */
+.app.embedded.exploring .quick:not(.print-ask) { display: none; }
+@media screen and (max-height: 700px) {
+  .app.embedded.exploring .tblock { display: none; }
+}
 body:has(.app.embedded) { background: transparent; }
 
 /* ---------- controls: square, Heritage Blue, Lato bold, as the site's buttons; the hover fill sweeps in from the left ---------- */
@@ -298,6 +305,7 @@ svg.drawing:focus { outline: none; }
 .note .h { display: block; margin-top: 6px; font-size: var(--step-note); color: var(--ink-2); }
 /* Explore / Done on a touch screen: top right of the drawing, with the overview map stepping below it */
 .btn.explore { position: absolute; right: 10px; top: 10px; z-index: 6; }
+.tb-credit a { color: inherit; }
 /* the one main action in a place: filled, in the site's primary button colour */
 .btn.explore, .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); }
 .btn.explore:hover, .btn.explore:active, .btn.primary:hover, .btn.primary:active { background: color-mix(in srgb, var(--accent) 82%, var(--paper)); }
@@ -442,7 +450,8 @@ dialog.help::backdrop { background: color-mix(in srgb, var(--page) 70%, transpar
   /* one row still: the sheet number gives up its column (it is in the title) */
   .tblock { grid-template-columns: 2fr 2fr 1.5fr 1.3fr; }
 }
-@media (pointer: coarse) {
+/* touch targets on screen only: on paper they would stretch every row (a PDF saved on a phone ran to an extra page) */
+@media screen and (pointer: coarse) {
   .pubs .links a, .facts a, .sec-head .num a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 1240px) {
@@ -488,7 +497,9 @@ dialog.help::backdrop { background: color-mix(in srgb, var(--page) 70%, transpar
   .grab-act { font: var(--step--1) var(--mono); text-decoration: underline; }
   .quick { top: auto; bottom: 10px; left: 10px; right: 10px; max-width: none; gap: 8px; padding: 6px 8px; }
   .quick .qsteps { flex-direction: column; gap: 4px; }
-  .has-sel .quick { display: none; }
+  .has-sel .quick:not(.print-ask) { display: none; }
+  /* the PDF banner sits at the top, clear of the detail sheet below */
+  .quick.print-ask { top: 10px; bottom: auto; }
   .tblock { grid-template-columns: 1fr 1fr; }
   .tb-sel, .tb-credit { border-top: var(--rule) solid var(--hair); }
   .tb-title { grid-column: 1 / -1; }

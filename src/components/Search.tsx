@@ -81,7 +81,7 @@ const Search = forwardRef<SearchHandle, Props>(function Search({ items, onPick }
           {hits.length ? (
             hits.map((h, i) => (
               <li
-                key={h.id}
+                key={h.key ?? h.id}
                 id={`${listId}-${i}`}
                 role="option"
                 aria-selected={i === act}
@@ -101,7 +101,7 @@ const Search = forwardRef<SearchHandle, Props>(function Search({ items, onPick }
               more > 0
                 ? [
                     <li key="more" className="none" role="option" aria-selected={false} aria-disabled="true">
-                      {more} more: type more to narrow the list
+                      {more} more: add a word of a name or title to narrow the list
                     </li>,
                   ]
                 : [],

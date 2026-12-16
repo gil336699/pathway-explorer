@@ -30,7 +30,7 @@ interface Props {
   found?: string | null
 }
 
-const STARTS = ['α-Syn aggregation', 'PARP-1', 'MIF', 'Cell death']
+const STARTS = ['PARP-1', 'MIF', 'NLRP3', 'Parkin']
 
 /** boxes as links, comma after each but the last, kept on the item's line; a copy says which it is ("α-Syn p-Y39") */
 function Links({ items, red, onJump }: { items: LNode[]; red?: boolean; onJump(id: string): void }) {

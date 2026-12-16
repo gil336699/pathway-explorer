@@ -26,6 +26,8 @@ export interface Hit {
   paper?: string
   /** that paper's year: papers found by author or title list newest first */
   year?: number
+  /** a list key: a paper found by author or title is one row, whichever boxes list it */
+  key?: string
 }
 
 const GREEK: Record<string, [string, string]> = { α: ['alpha', 'a'], β: ['beta', 'b'], γ: ['gamma', 'g'], κ: ['kappa', 'k'] }
@@ -56,6 +58,8 @@ export function search(query: string, items: Findable[], content: Content): Hit[
     const better = !h || rank < h.rank || (rank === h.rank && paper && h.year !== undefined && paper.year > h.year)
     if (better) hits.set(it.id, { id: it.id, label: it.label, sub: it.sub ?? null, kind: it.kind, where: it.where, why, rank, paper: paper?.id, year: paper?.year })
   }
+  // a paper found by author or title is listed once, with its title and how many boxes list it
+  const byPaper = new Map<string, { it: Findable; n: number; who: string | null; year: number; title: string }>()
   const pmid = /^\d{6,9}$/.test(q) ? q : null
   const doi = /^10\.\d{4,9}\//.test(q) ? keys(q)[0] : null
   /** a paper title cut to a few words for the list */
@@ -86,11 +90,22 @@ export function search(query: string, items: Findable[], content: Content): Hit[
         if (p.doi && keys(p.doi)[0] === doi) add(it, 2, `DOI ${p.doi}`, ref)
       } else if (q.length >= 3) {
         const au = p.authors.split(/,\s*|\s+…\s+|\s*…\s*/).find((a) => keys(a)[0].startsWith(qa))
-        if (au) add(it, 6, `${au.trim()}, ${p.year}`, ref)
         // words from the title, as a phrase: "iduna", "poly(ADP-ribose) drives", "nitric oxide"
-        else if (qa.length >= 5 && keys(p.title)[0].includes(qa)) add(it, 6, `“${short(p.title)}” ${p.year}`, ref)
+        if (au || (qa.length >= 5 && keys(p.title)[0].includes(qa))) {
+          const g = byPaper.get(ref.id)
+          if (g) g.n++
+          else byPaper.set(ref.id, { it, n: 1, who: au ? au.trim() : null, year: p.year, title: p.title })
+        }
       }
     }
+  }
+  // one row a paper: its title, and its author and year; choosing it opens the first box that lists it
+  for (const [id, g] of byPaper) {
+    const where = g.n === 1 ? g.it.label : `${g.n} boxes`
+    hits.set('paper:' + id, {
+      id: g.it.id, key: 'paper:' + id, label: short(g.title), sub: null, kind: 'paper', where: null,
+      why: `${g.who ? g.who + ', ' : ''}${g.year} · ${where}`, rank: 6, paper: id, year: g.year,
+    })
   }
   // ties: papers newest first, then the plain box before its marked copy (α-Syn before α-Syn p-Y39), steps before
   // treatments, short before long

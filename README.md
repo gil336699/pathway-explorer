@@ -134,7 +134,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 | Treatments | Each red table sits on the step its treatments block; choosing a treatment traces its target |
 | Flow | Auto picks right or down, whichever draws larger in the window, and keeps the current flow unless the other is clearly better. On a landscape window it starts with the figure's own left-to-right reading unless down draws at least 20 % larger. A flip re-frames the drawing |
 | Opening view | The whole drawing if its lettering reads; otherwise readable size, starting where the flow starts |
-| Moving and zooming | Drag to move; scroll, or pinch on a trackpad, to zoom toward the pointer (a mouse notch is about 1.35 times). On the lab's page, scrolling over the drawing moves the page until you click or drag in the drawing, then zooms until the pointer leaves the explorer; a pinch zooms any time. On a phone the lab's page scrolls with one finger as usual: Explore fills the screen with the drawing, where one finger moves it and a pinch zooms, and Done puts it back |
+| Moving and zooming | Drag to move; scroll, or pinch on a trackpad, to zoom toward the pointer (a mouse notch is about 1.35 times). On the lab's page, scrolling over the drawing moves the page until you click or drag in the drawing, then zooms until the pointer leaves the explorer; a pinch zooms any time. On a phone the lab's page scrolls with one finger as usual: Explore fills the screen with the drawing, where one finger moves it and a pinch zooms, and Done (or Esc) puts it back; while it fills the screen, Tab goes round inside the explorer |
 | Overview map | Shows while part of the drawing is off screen; press or drag on it to move there |
 | Structure | The box's own protein only, from the entry's first biological assembly: no ligands, ions, water or partner proteins. A box for an assembly draws all of its proteins, one colour each (Inflammasome activation: ten NLRP3 and ten NEK7). A box that names several proteins has a switch above the molecule to show one at a time (TNF-α, IL-1α, C1q). A large entry on a slow link keeps loading as long as it keeps arriving (mTORC1, 2.7 MB, loads in 22 s at 1 Mbit/s); if rcsb.org doesn't start answering within 20 s, or a download stops for 15 s, the sheet says so and offers Try again. Leaving a box calls off its download. On a phone the structure loads when the sheet is opened. The colour key of a several-protein structure names its proteins as the caption does (NLRP3, NEK7) |
 | Lab publications | Up to 10, newest first, each with PubMed and DOI links, and a link to the lab's own post where there is one; preprints carry a Preprint tag, say "not yet peer reviewed" and link to PubMed only if PubMed lists them; only papers with Ted M. or Valina L. Dawson as an author |
@@ -147,7 +147,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 
 | Control | Does |
 | --- | --- |
-| Find a box or publication | Finds boxes by name (α, alpha or a all work; accents optional), full name, or a lab publication by PMID, DOI, words from its title, or author (newest first). A box found by a publication opens with that publication marked Found and in view |
+| Find a box or publication | Finds boxes by name (α, alpha or a all work; accents optional), full name, or a lab publication by PMID, DOI, words from its title, or author. A paper found by author or title is listed once, newest first, with its title and how many boxes list it; choosing it opens the first of them. A box found by a publication opens with that publication marked Found and in view |
 | Auto · Right · Down | The direction of the flow |
 | Fit · − · + | The whole drawing; zoom out; zoom in |
 | Frame | Frames the chosen box's whole path, smaller than readable size if that's what it takes |
@@ -165,7 +165,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 | `+` `−` | Zoom in and out |
 | Arrow keys | Move between boxes: right follows the flow, left goes back, up and down move across (in a downward flow, down follows); dashed loop lines are skipped |
 | `Enter` | Choose the focused box |
-| `Esc` | Clear the path |
+| `Esc` | Clear the path (first it closes the Save as PDF banner, or leaves Explore) |
 | `?` | Help |
 
 Tab reaches the drawing once, on the chosen box or the first box of the flow.

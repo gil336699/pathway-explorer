@@ -4,9 +4,11 @@ import { SHEET } from '../data/m124'
 
 interface Props {
   selected: string
+  /** outside the lab's page, the credit links back to the lab's site */
+  labLink?: boolean
 }
 
-export default function TitleBlock({ selected }: Props) {
+export default function TitleBlock({ selected, labLink }: Props) {
   return (
     <footer className="tblock" aria-label="Title block">
       <div className="tb-title">
@@ -47,7 +49,7 @@ export default function TitleBlock({ selected }: Props) {
       <div className="tb-credit">
         <span className="k">Credits</span>
         {/* no-break spaces: a narrow column or an A4 print breaks the line between roles, never inside a name */}
-        <span>Research The{'\u00a0'}BRAIN{'\u00a0'}Lab</span>
+        <span>Research {labLink ? <a href="https://www.thedawsonlab.org/">The{'\u00a0'}BRAIN{'\u00a0'}Lab</a> : <>The{'\u00a0'}BRAIN{'\u00a0'}Lab</>}</span>
         {/* the two roles wrap as wholes, so no dot is left at the end of a line */}
         <span className="roles">
           <span>Design{'\u00a0'}Gilbert{'\u00a0'}Chen</span>

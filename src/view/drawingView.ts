@@ -51,6 +51,8 @@ export class DrawingView {
   kindOf: (n: KindSource) => string = kindName
   /** px at the bottom of the drawing covered by a phone's detail sheet: framing a path keeps out from under it */
   inset = 0
+  /** room kept clear at the top of the drawing (the Explore button on a touch screen in the lab's page) */
+  top = 0
   private world: SVGGElement
   private content: SVGGElement
   private gE: SVGGElement
@@ -419,7 +421,7 @@ export class DrawingView {
       const hub = m.core.filter((n) => n.kind === 'hub').sort((x, y) => y.up.length + y.dn.length - (x.up.length + x.dn.length))[0]
       const geo = hub ? m.geometry().nodes.find((q) => q.n === hub) : null
       if (m.TB) {
-        this.ty = PAD - b.y * this.k
+        this.ty = PAD + this.top - b.y * this.k
         this.tx = R.width / 2 - (geo ? geo.x : b.x + b.w / 2) * this.k
       } else {
         this.tx = PAD - b.x * this.k
@@ -443,7 +445,7 @@ export class DrawingView {
     const R = this.room(), b = this.bounds, k = this.k
     return {
       minTx: R.width - PAD - (b.x + b.w) * k, maxTx: PAD - b.x * k,
-      minTy: R.height - this.inset - PAD - (b.y + b.h) * k, maxTy: PAD - b.y * k,
+      minTy: R.height - this.inset - PAD - (b.y + b.h) * k, maxTy: PAD + this.top - b.y * k,
     }
   }
 

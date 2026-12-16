@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.9.0 2026-12-16
+
+From the 3-QA round of 15 December (user, developer, UI/UX and content reviews).
+
+- Save as PDF from a phone prints the molecule. The tab it opens now opens the detail sheet, says "Preparing the PDF…" while the structure loads, and prints after about 1 s with it drawn, on 2 pages as on a computer. Before, it waited about 7 s and printed an empty frame saying "Loading the drawing engine…", and the publications ran onto a third page.
+- On a phone in Safari, the Save as PDF banner shows with a box chosen, at the top of the drawing. Before, it was hidden, so printing from the lab's page did nothing.
+- Esc on the Save as PDF banner closes it and keeps the chosen box. Before, it cleared the box and left the banner open.
+- Explore keeps the explorer's text as it was. Before, almost all of it turned grey and smaller while exploring.
+- While Explore fills the screen, Tab goes round inside the explorer and Esc goes back to the page. Before, Tab moved to links hidden behind it and scrolled the page underneath.
+- Explore gives the drawing more room: the quick start steps aside, and on a short screen so does the title block (it still prints). On a phone turned on its side the drawing gets 327 px of 390, up from 181; on a small phone (320 × 568), 405 px, up from 262.
+- The detail sheet's room in Explore follows the screen, so Frame keeps the chosen box above the sheet.
+- On a touch screen in the lab's page, the opening view starts just below the Explore button, so it no longer covers a box.
+- The help and quick start say what one finger does where you are: on the lab's page it scrolls the page, and in Explore it moves the drawing.
+- Searching an author or title words lists each paper once, with its title, year and how many boxes list it ("Kam TI" gives 11 papers). Before, it gave one row per box with no titles: 12 rows and "24 more".
+- Start with suggests PARP-1, MIF, NLRP3 and Parkin, which each trace a clear path. α-Syn aggregation, the first suggestion before, connects to every box, so nothing faded.
+- Outside the lab's page, "The BRAIN Lab" in the credits links to the lab's site.
+- On touch screens, the detail sheet's labels (Comes from, Leads to, Treated by) line up with their values again.
+- A link copied from a tab that Explore opened no longer carries back=1, so it doesn't show a Done button that can't close the tab.
+- Structure notes: STING's says residues 1 to 344 of 379, and ASC's says only its pyrin domains are drawn. Both said "Full-length" before.
+
 ## 0.8.3 2026-12-15
 
 - The Print or save PDF button is now called Save as PDF (just PDF on a phone), and so is the button in the tab it opens from the lab's page. It still opens the browser's print dialog, where you choose Save as PDF, or a printer.

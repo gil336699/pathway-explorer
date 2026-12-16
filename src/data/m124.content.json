@@ -559,7 +559,7 @@
         "method": "cryo-EM",
         "resolution": 3.45,
         "chains": "STING residues 1 to 344 as a tetramer (two dimers side by side); the C-terminal tail that recruits TBK1 is not in the construct",
-        "why": "Full-length human STING in its activated, oligomerized cGAMP-bound state; a small-molecule agonist (C53) in the transmembrane domain helps hold the oligomer."
+        "why": "Human STING (residues 1 to 344 of 379) in its activated, oligomerized cGAMP-bound state; a small-molecule agonist (C53) in the transmembrane domain helps hold the oligomer."
       },
       "papers": [
         "35394877"
@@ -645,7 +645,7 @@
         "method": "cryo-EM",
         "resolution": 3.21,
         "chains": "14 ASC copies joined through their pyrin domains; only residues 1 to 91 (the pyrin domain) are resolved, so the CARD is not drawn",
-        "why": "Full-length human ASC in the filament form that builds the inflammasome speck, at 3.2 Å, with no partners."
+        "why": "Human ASC, imaged full length, in the pyrin-domain filament that builds the inflammasome speck, at 3.2 Å, with no partners."
       },
       "papers": [
         "35654037",

@@ -64,9 +64,29 @@ describe('search', () => {
   it('finds words from what a box does', () => {
     expect(ids('parthanatos')).toContain('MIF')
   })
-  it('returns every match, not just the first few', () => {
-    const kam = search('Kam', items, CONTENT).filter((h) => h.why?.startsWith('Kam'))
-    expect(kam.length).toBeGreaterThan(12)
+  it('lists a paper found by author once, with its title and how many boxes list it', () => {
+    const rows = search('Kam', items, CONTENT).filter((h) => h.why?.startsWith('Kam'))
+    // every paper with a Kam author on any box, once each
+    const want = new Set<string>()
+    const boxesOf = new Map<string, number>()
+    for (const it of items) {
+      const c = CONTENT.boxes[it.id] ?? CONTENT.boxes[it.label]
+      for (const id of c?.papers ?? []) {
+        const p = CONTENT.papers[String(id)]
+        if (!p || !p.authors.split(/,\s*|\s*…\s*/).some((a) => /^kam/i.test(a.trim()))) continue
+        want.add(String(id))
+        boxesOf.set(String(id), (boxesOf.get(String(id)) ?? 0) + 1)
+      }
+    }
+    expect(rows.map((h) => h.paper).sort()).toEqual([...want].sort())
+    expect(new Set(rows.map((h) => h.key)).size).toBe(rows.length)
+    for (const h of rows) {
+      const n = boxesOf.get(h.paper!)!
+      expect(h.why).toMatch(n === 1 ? / · [^\d]/ : new RegExp(` · ${n} boxes$`))
+      expect(CONTENT.papers[h.paper!].title.startsWith(h.label.replace(/…$/, ''))).toBe(true)
+    }
+    // more than one paper, so the list really groups rather than finding a single one
+    expect(rows.length).toBeGreaterThan(1)
   })
   it('gives nothing for an empty or symbol-only query', () => {
     expect(search('', items, CONTENT)).toEqual([])
