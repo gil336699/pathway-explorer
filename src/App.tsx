@@ -217,27 +217,32 @@ export default function App() {
     const same = h === location.hash || (h === '' && !location.hash)
     const url = h || location.pathname + location.search
     // a spent step is used again only if the page around the frame hasn't taken one of its own since
-    if (!history.state) history.replaceState(entryOf(null), '')
-    const len = (history.state as { len?: number } | null)?.len
-    const cur = entryOf(history.state)
-    const ops = planLayers({ ...cur, spent: cur.spent && len === history.length }, want, newBox && !same, EMBEDDED)
-    if (!same && !newBox) history.replaceState(history.state, '', url)
-    for (const { op, entry } of ops) {
-      if (op === 'push') {
-        history.pushState(entry, '', url)
-        if (EMBEDDED && entry.own) history.replaceState({ ...entry, len: history.length }, '', url)
-      } else if (op === 'replace') history.replaceState({ ...entry, len }, '', url)
-      else {
-        stepping.current = true
-        history.back()
-        // if the step never lands, carry on without it
-        window.clearTimeout(stepTimer.current)
-        stepTimer.current = window.setTimeout(() => {
-          if (!stepping.current) return
-          stepping.current = false
-          setStepped((n) => n + 1)
-        }, 1000)
+    // Safari throws when a page writes its history too often (100 times in 10 s): the drawing goes on without that step
+    try {
+      if (!history.state) history.replaceState(entryOf(null), '')
+      const len = (history.state as { len?: number } | null)?.len
+      const cur = entryOf(history.state)
+      const ops = planLayers({ ...cur, spent: cur.spent && len === history.length }, want, newBox && !same, EMBEDDED)
+      if (!same && !newBox) history.replaceState(history.state, '', url)
+      for (const { op, entry } of ops) {
+        if (op === 'push') {
+          history.pushState(entry, '', url)
+          if (EMBEDDED && entry.own) history.replaceState({ ...entry, len: history.length }, '', url)
+        } else if (op === 'replace') history.replaceState({ ...entry, len }, '', url)
+        else {
+          stepping.current = true
+          history.back()
+          // if the step never lands, carry on without it
+          window.clearTimeout(stepTimer.current)
+          stepTimer.current = window.setTimeout(() => {
+            if (!stepping.current) return
+            stepping.current = false
+            setStepped((n) => n + 1)
+          }, 1000)
+        }
       }
+    } catch {
+      // the next change writes the address again
     }
     here.current = entryOf(history.state)
   }, [sel, dirMode, theme, full, sheetUp, hold, help, stepped])
@@ -310,7 +315,11 @@ export default function App() {
     hashSel.current = h.sel
     if (h.sel !== selRef.current) choose(h.sel, 'address')
     const tidy = writeHash({ sel: h.sel, flow: h.flow, theme: h.theme ?? (document.documentElement.dataset.theme === 'blueprint' ? 'blueprint' : null) })
-    if (tidy !== location.hash) history.replaceState(history.state, '', tidy || location.pathname + location.search)
+    try {
+      if (tidy !== location.hash) history.replaceState(history.state, '', tidy || location.pathname + location.search)
+    } catch {
+      // written too often, as above
+    }
   }, [choose])
   useEffect(() => {
     window.addEventListener('hashchange', readAddress)
