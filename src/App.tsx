@@ -14,6 +14,7 @@ import type { LNode, Model, Trace } from './graph/layout'
 import { canvasMeasure } from './graph/measure'
 import { parse } from './graph/parse'
 import { askCanExpand, askExpand, fullPageUrl, isEmbedded, onAway, openedByExplore, postHeight, tellEngaged } from './lib/embed'
+import { layersOf, planLayers, type Layer } from './lib/layers'
 import type { Findable } from './lib/search'
 import { tryPrint } from './lib/print'
 import { isStateHash, readHash, resolveBox, writeHash, type Theme } from './lib/state'
@@ -90,11 +91,11 @@ export default function App() {
   const phoneRef = useRef(false)
 
   // ---- the drawing ----
-  const choose = useCallback((id: string | null, by: 'pointer' | 'keyboard' | 'search' | 'link') => {
+  const choose = useCallback((id: string | null, by: 'pointer' | 'keyboard' | 'search' | 'link' | 'address') => {
     const v = view.current
     if (!v) return
     if (id === selRef.current && id !== null) {
-      if (by === 'search' || by === 'link') {
+      if (by !== 'pointer' && by !== 'keyboard') {
         v.revealPath()
         v.focusBox(id)
       }
@@ -108,7 +109,7 @@ export default function App() {
     setTrace(v.trace)
     // a phone's sheet covers the bottom of the drawing: its head (56 px), or most of it when a link opens it
     if (phoneRef.current) v.inset = !id ? 0 : by === 'link' ? Math.round(v.room().height * 0.72) : 56
-    if (id && (by === 'search' || by === 'link')) {
+    if (id && by !== 'pointer' && by !== 'keyboard') {
       v.revealPath()
       v.focusBox(id)
     }
@@ -183,17 +184,53 @@ export default function App() {
     document.documentElement.dataset.theme = theme
   }, [theme])
   // choosing a box is a step the browser's Back button undoes; flow and theme only rewrite the current step. A step
-  // taken by Back or Forward already has its address, so nothing is written then.
+  // taken by Back or Forward already has its address, so nothing is written then. What is open over the drawing is a
+  // step too (lib/layers), so Back closes it first.
   const hashSel = useRef(first.sel)
+  const sheetUp = phone && !!sel && sheetOpen
+  const stepping = useRef(false)
+  const [stepped, setStepped] = useState(0)
   useEffect(() => {
+    // a step back is on its way: what follows is written once it has landed
+    if (stepping.current) return
+    const want: Layer[] = []
+    if (full) want.push('full')
+    if (sheetUp) want.push('sheet')
+    if (help) want.push('help')
     const h = writeHash({ sel, flow: dirMode, theme: theme === 'blueprint' ? theme : null })
     const newBox = sel !== hashSel.current
     hashSel.current = sel
-    if (h === location.hash || (h === '' && !location.hash)) return
+    const same = h === location.hash || (h === '' && !location.hash)
     const url = h || location.pathname + location.search
-    if (newBox) history.pushState(null, '', url)
-    else history.replaceState(null, '', url)
-  }, [sel, dirMode, theme])
+    const plan = planLayers(layersOf(history.state), want, newBox && !same)
+    if (plan.box) history[plan.box.how === 'push' ? 'pushState' : 'replaceState']({ layers: plan.box.layers }, '', url)
+    else if (!same) history.replaceState(history.state, '', url)
+    for (const layers of plan.push) history.pushState({ layers }, '', url)
+    if (plan.back) {
+      stepping.current = true
+      history.go(-plan.back)
+    }
+  }, [sel, dirMode, theme, full, sheetUp, help, stepped])
+  useEffect(() => {
+    const on = () => {
+      if (stepping.current) {
+        stepping.current = false
+        setStepped((n) => n + 1)
+        return
+      }
+      const open = layersOf(history.state)
+      if (!open.includes('help')) setHelp(false)
+      if (!open.includes('sheet')) setSheetOpen(false)
+      if (!open.includes('full')) {
+        setFull((f) => {
+          if (f) askExpand(false)
+          return false
+        })
+      }
+    }
+    window.addEventListener('popstate', on)
+    return () => window.removeEventListener('popstate', on)
+  }, [])
   useEffect(() => {
     const mq = window.matchMedia(PHONE)
     const on = () => setPhone(mq.matches)
@@ -246,9 +283,9 @@ export default function App() {
       if (h.theme) setTheme(h.theme)
       // the address now says what it means (a box written by hand, or one that doesn't exist, is put right)
       hashSel.current = h.sel
-      if (h.sel !== selRef.current) choose(h.sel, 'link')
+      if (h.sel !== selRef.current) choose(h.sel, 'address')
       const tidy = writeHash({ sel: h.sel, flow: h.flow, theme: h.theme ?? (document.documentElement.dataset.theme === 'blueprint' ? 'blueprint' : null) })
-      if (tidy !== location.hash) history.replaceState(null, '', tidy || location.pathname + location.search)
+      if (tidy !== location.hash) history.replaceState(history.state, '', tidy || location.pathname + location.search)
     }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)

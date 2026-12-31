@@ -50,7 +50,10 @@ export function search(query: string, items: Findable[], content: Content): Hit[
   // "PMID 30385548" or "pmid:30385548" is the number; "doi:10.…" or a doi.org link is the DOI
   const q = query.trim().replace(/^pmid[\s:]*(?=\d)/i, '').replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i, '')
   if (!q) return []
-  const [qa, qb] = keys(q)
+  // a Greek letter typed as one means that letter: only its word is looked for, since as a Latin letter "β" would find
+  // every name with a b in it
+  const [qa, ql] = keys(q)
+  const qb = /[αβγκ]/i.test(q) ? qa : ql
   if (!qa && !qb) return []
   const hits = new Map<string, Hit>()
   const add = (it: Findable, rank: number, why: string | null, paper?: { id: string; year: number }) => {

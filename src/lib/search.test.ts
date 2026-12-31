@@ -104,6 +104,14 @@ describe('forgiving search', () => {
     expect(ids('pmid:30385548')).toEqual(ids('30385548'))
     expect(ids('30385548').length).toBeGreaterThan(0)
   })
+  it('a Greek letter typed as one finds only names with that letter', () => {
+    const all = [...new Set(Object.keys(CONTENT.boxes))].map((l) => ({ id: l, label: l.split('~')[0], where: null, kind: 'mol' }))
+    for (const [letter, word] of [['α', 'alpha'], ['β', 'beta'], ['κ', 'kappa']]) {
+      const text = (id: string) => (id + ' ' + (CONTENT.boxes[id].fullName ?? '') + ' ' + CONTENT.boxes[id].note + ' ' + CONTENT.boxes[id].description).toLowerCase()
+      const found = search(letter, all, CONTENT).filter((h) => h.kind !== 'paper')
+      for (const h of found) expect(text(h.id).includes(letter) || text(h.id).includes(word), `${letter} found ${h.id}`).toBe(true)
+    }
+  })
   it('doesn’t list every name with a b in it for "β"', () => {
     const withB = g.nodes.filter((n) => /b/i.test(n.label) && !/^b/i.test(n.label)).length
     expect(withB).toBeGreaterThan(0)
