@@ -9,6 +9,8 @@ interface Props {
   /** inside the lab's page, where one finger scrolls the page and two move the drawing */
   embedded: boolean
   onClose(): void
+  /** opens the experiment; missing inside the lab's page, which doesn't offer it */
+  onHold?(): void
 }
 
 const KEYS: [string, string][] = [
@@ -22,7 +24,7 @@ const KEYS: [string, string][] = [
   ['?', 'This help'],
 ]
 
-export default function Help({ open, touch, embedded, onClose }: Props) {
+export default function Help({ open, touch, embedded, onClose, onHold }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current!
@@ -64,6 +66,13 @@ export default function Help({ open, touch, embedded, onClose }: Props) {
               </tbody>
             </table>
           </>
+        )}
+        {onHold && (
+          <div className="trial">
+            <h3>An experiment</h3>
+            <p><b>Hold it back.</b> The arrows run by themselves, and your fingers are the treatments: each closes its step only while you hold it.</p>
+            <button type="button" className="btn" onClick={onHold}>Try it</button>
+          </div>
         )}
       </div>
     </dialog>

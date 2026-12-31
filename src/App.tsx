@@ -1,8 +1,10 @@
 // Pathway Explorer: the drawing (board A), a detail sheet beside it, and the sheet's title block.
 // The drawing itself is plain TypeScript (view/drawingView); React draws the panels around it.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import DetailSheet from './components/DetailSheet'
+import ErrorBoundary from './components/ErrorBoundary'
 import Help from './components/Help'
 import HoverNote from './components/HoverNote'
 import Search, { type SearchHandle } from './components/Search'
@@ -20,6 +22,9 @@ import { tryPrint } from './lib/print'
 import { isStateHash, readHash, resolveBox, writeHash, type Theme } from './lib/state'
 import { DrawingView, type DirMode, type Rect } from './view/drawingView'
 import { flowFacts, regArrow } from './view/facts'
+
+// an experiment, loaded only when it is opened from the help
+const HoldSheet = lazy(() => import('./components/HoldSheet'))
 
 const GRAPH = parse(M124)
 const boxFor = (raw: string) => resolveBox(GRAPH.nodes, raw)
@@ -57,6 +62,7 @@ export default function App() {
   const [dir, setDir] = useState<'LR' | 'TB'>('LR')
   const [sel, setSel] = useState<string | null>(first.sel)
   const [model, setModel] = useState<Model | null>(null)
+  const [drawing, setDrawing] = useState<DrawingView | null>(null)
   const [trace, setTrace] = useState<Trace | null>(null)
   const [hover, setHover] = useState<{ id: string; rect: Rect; by: 'pointer' | 'keyboard' | null } | null>(null)
   const [hint, setHint] = useState('')
@@ -69,6 +75,8 @@ export default function App() {
   const [printWait, setPrintWait] = useState(first.print)
   const [say, setSay] = useState('')
   const [help, setHelp] = useState(false)
+  // "Hold it back": the arrows run, and the detail sheet gives its place to the treatments to hold
+  const [hold, setHold] = useState(false)
   const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches)
   // a tab opened to print opens the phone sheet, so its structure loads (a closed sheet holds it back)
   const [sheetOpen, setSheetOpen] = useState(() => first.print && !!first.sel)
@@ -94,6 +102,7 @@ export default function App() {
   const choose = useCallback((id: string | null, by: 'pointer' | 'keyboard' | 'search' | 'link' | 'address') => {
     const v = view.current
     if (!v) return
+    setHold(false)
     if (id === selRef.current && id !== null) {
       if (by !== 'pointer' && by !== 'keyboard') {
         v.revealPath()
@@ -166,6 +175,7 @@ export default function App() {
       v.setSelection(first.sel)
       v.home()
     }
+    setDrawing(v)
     setModel(v.model)
     setTrace(v.trace)
     setDir(v.dir)
@@ -196,6 +206,7 @@ export default function App() {
     const want: Layer[] = []
     if (full) want.push('full')
     if (sheetUp) want.push('sheet')
+    if (hold) want.push('hold')
     if (help) want.push('help')
     const h = writeHash({ sel, flow: dirMode, theme: theme === 'blueprint' ? theme : null })
     const newBox = sel !== hashSel.current
@@ -210,7 +221,7 @@ export default function App() {
       stepping.current = true
       history.go(-plan.back)
     }
-  }, [sel, dirMode, theme, full, sheetUp, help, stepped])
+  }, [sel, dirMode, theme, full, sheetUp, hold, help, stepped])
   useEffect(() => {
     const on = () => {
       if (stepping.current) {
@@ -220,6 +231,7 @@ export default function App() {
       }
       const open = layersOf(history.state)
       if (!open.includes('help')) setHelp(false)
+      if (!open.includes('hold')) setHold(false)
       if (!open.includes('sheet')) setSheetOpen(false)
       if (!open.includes('full')) {
         setFull((f) => {
@@ -240,6 +252,8 @@ export default function App() {
   // keep the drawing's room under a phone's sheet in step with the sheet opening and closing
   useEffect(() => {
     phoneRef.current = phone
+    // the treatments' sheet keeps the drawing above itself
+    if (hold) return
     const sync = () => {
       const v = view.current
       if (v) v.inset = phone && sel ? (sheetOpen ? Math.round(v.room().height * 0.72) : 56) : 0
@@ -251,7 +265,7 @@ export default function App() {
     // Explore and a turned phone change the room after this runs: the frame's resize brings the inset up to date
     window.addEventListener('resize', sync)
     return () => window.removeEventListener('resize', sync)
-  }, [phone, sel, sheetOpen])
+  }, [phone, sel, sheetOpen, hold])
   // in a very short window (a phone zoomed to 400%) the sheet's head can sit below the screen: bring it up
   useEffect(() => {
     if (!phone || !sel) return
@@ -297,6 +311,8 @@ export default function App() {
     const before = () => {
       // a second beforeprint without an afterprint: the drawing is laid out for paper already
       if (restore) return
+      // paper gets the drawing and the chosen box, not the running arrows
+      flushSync(() => setHold(false))
       restore = view.current?.preparePrint() ?? null
     }
     const after = () => {
@@ -363,6 +379,11 @@ export default function App() {
       }
       // the help dialog has the keys while it is open (it closes itself on Esc)
       if (help) return
+      if (hold && e.key === 'Escape') {
+        setHold(false)
+        e.preventDefault()
+        return
+      }
       // Explore fills the screen like a dialog: Tab goes round inside it, and Esc goes back to the page
       if (full && e.key === 'Tab' && appEl.current) {
         const all = [...appEl.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])')]
@@ -403,7 +424,7 @@ export default function App() {
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [help, choose, full, printAsk])
+  }, [help, choose, full, printAsk, hold])
 
   // ---- derived ----
   const node: LNode | null = (sel && model?.byId.get(sel)) || null
@@ -422,11 +443,12 @@ export default function App() {
     }))
   }, [model])
   const selectedText = useMemo(() => {
+    if (hold) return 'Hold it back: the arrows after α-Syn aggregation'
     if (!model || !node || !trace) return 'Nothing: choose a box to trace its path'
     const f = flowFacts(model, node, trace)
     if (node.kind === 'drug') return `${node.label}: acts on ${f.target.label}`
     return `${regArrow(node)}${node.label}${node.sub ? ' ' + node.sub : ''}`
-  }, [model, node, trace])
+  }, [model, node, trace, hold])
 
   const hoverNode = hover && model ? model.byId.get(hover.id) : null
   const hoverC = hoverNode ? boxContent(hoverNode) : null
@@ -460,7 +482,7 @@ export default function App() {
   ]
 
   return (
-    <div ref={appEl} className={'app' + (EMBEDDED ? ' embedded' : '') + (full ? ' exploring' : '') + (phone ? ' is-phone' : '') + (sel ? ' has-sel' : '')}>
+    <div ref={appEl} className={'app' + (EMBEDDED ? ' embedded' : '') + (full ? ' exploring' : '') + (phone ? ' is-phone' : '') + (sel ? ' has-sel' : '') + (hold ? ' holding' : '')}>
       <a
         className="skip"
         href="#sheet"
@@ -511,8 +533,8 @@ export default function App() {
           <span className="lbl" aria-hidden="true">Path</span>
           <div className="seg">
             {/* aria-disabled rather than disabled, so keyboard users can still reach them and hear why */}
-            <button type="button" className="btn" onClick={() => sel && view.current?.revealPath(true, true)} aria-disabled={!sel} aria-description={sel ? undefined : 'Choose a box first'} data-tip={sel ? 'Frame the chosen box’s path' : 'Choose a box first'}>Frame</button>
-            <button type="button" className="btn" onClick={() => sel && choose(null, 'pointer')} aria-disabled={!sel} aria-description={sel ? undefined : 'Nothing is chosen'} data-tip={sel ? 'Clear the path' : 'Nothing is chosen'} data-key="Esc">Clear</button>
+            <button type="button" className="btn" onClick={() => sel && !hold && view.current?.revealPath(true, true)} aria-disabled={!sel || hold} aria-description={sel ? undefined : 'Choose a box first'} data-tip={hold ? 'Press Done first' : sel ? 'Frame the chosen box’s path' : 'Choose a box first'}>Frame</button>
+            <button type="button" className="btn" onClick={() => sel && !hold && choose(null, 'pointer')} aria-disabled={!sel || hold} aria-description={sel ? undefined : 'Nothing is chosen'} data-tip={hold ? 'Press Done first' : sel ? 'Clear the path' : 'Nothing is chosen'} data-key="Esc">Clear</button>
           </div>
         </div>
         <div className="grp end">
@@ -577,7 +599,7 @@ export default function App() {
           {BACK && touch && (
             <button type="button" className="btn explore" onClick={closeTab}>Done</button>
           )}
-          {phone && !seen && !sel && !printAsk && (
+          {phone && !seen && !sel && !printAsk && !hold && (
             <div className="quick" role="note" aria-label="Quick start">
               {touch ? (
                 <ol className="qsteps">
@@ -598,25 +620,40 @@ export default function App() {
         </div>
         <div className="rule-v" aria-hidden="true" />
         <div id="sheet" tabIndex={-1} className={'side' + (phone ? ' phone' : '') + (phone && sheetOpen && sel ? ' open' : '')}>
-          <DetailSheet
-            model={model}
-            node={node}
-            trace={trace}
-            onJump={(id) => choose(id, 'link')}
-            onClose={() => choose(null, 'pointer')}
-            phone={phone}
-            touch={touch}
-            embedded={EMBEDDED && !full}
-            open={sheetOpen}
-            onToggle={() => setSheetOpen((o) => !o)}
-            found={found && found.id === sel ? found.paper : null}
-          />
+          {hold && drawing ? (
+            <ErrorBoundary fallback={() => (
+              <section className="sheet">
+                <h2 className="sheet-title">This didn’t load</h2>
+                <p className="desc">Check the connection, then reload the page.</p>
+                <button type="button" className="btn" onClick={() => setHold(false)}>Back to the drawing</button>
+              </section>
+            )}
+            >
+              <Suspense fallback={null}>
+                <HoldSheet graph={GRAPH} view={drawing} phone={phone} touch={touch} onClose={() => setHold(false)} />
+              </Suspense>
+            </ErrorBoundary>
+          ) : (
+            <DetailSheet
+              model={model}
+              node={node}
+              trace={trace}
+              onJump={(id) => choose(id, 'link')}
+              onClose={() => choose(null, 'pointer')}
+              phone={phone}
+              touch={touch}
+              embedded={EMBEDDED && !full}
+              open={sheetOpen}
+              onToggle={() => setSheetOpen((o) => !o)}
+              found={found && found.id === sel ? found.paper : null}
+            />
+          )}
         </div>
       </main>
 
       <TitleBlock selected={selectedText} labLink={!EMBEDDED} />
       <div className="sr-only" aria-live="polite">{say}</div>
-      <Help open={help} touch={touch} embedded={EMBEDDED && !full} onClose={() => setHelp(false)} />
+      <Help open={help} touch={touch} embedded={EMBEDDED && !full} onClose={() => setHelp(false)} onHold={EMBEDDED ? undefined : () => { setHelp(false); setHold(true) }} />
       <Tooltips />
     </div>
   )

@@ -43,6 +43,23 @@ export const kindName = (n: { kind: string }) =>
 
 export interface KindSource { id: string; label: string; kind: string }
 
+/** the drawing with its arrows running ("Hold it back"): what is reached, what runs, and what a finger may hold */
+export interface Live {
+  /** a step reached so far */
+  on(id: string): boolean
+  /** an arrow something runs along now */
+  runs(s: string, t: string): boolean
+  /** an arrow a held treatment closes */
+  shut(s: string, t: string): boolean
+  /** a treatment's row that can be held, and whether it is */
+  canHold(row: string): boolean
+  isHeld(row: string): boolean
+  /** a finger or the mouse button goes down on a row (its pointer), or up again */
+  onPress(row: string | null, pointer: number): void
+  /** Enter on a row: hold it, or let it go */
+  onToggle(row: string): void
+}
+
 interface EdgeDom { e: Model['E'][number]; g: SVGGElement; halo: SVGPathElement; ln: SVGPathElement; mk: SVGPolygonElement; red: boolean }
 
 export class DrawingView {
@@ -99,6 +116,12 @@ export class DrawingView {
   /** what a one-finger drag on the drawing says when it scrolled the page instead */
   touchHint = 'Use two fingers to move the drawing'
   private hoverId: string | null = null
+  private live: Live | null = null
+  /** the view and flow to come back to when the running stops */
+  private before: { k: number; tx: number; ty: number; auto: boolean; dir: Dir; w: number; h: number; sel: string | null } | null = null
+  private gD: SVGGElement
+  private dots: { c: SVGCircleElement; pts: { x: number; y: number }[]; d: EdgeDom }[] = []
+  private dotRaf = 0
   private roving: string | null = null
 
   constructor(host: HTMLElement, cb: ViewCallbacks, measure: Measure, embedded: boolean) {
@@ -112,6 +135,7 @@ export class DrawingView {
     this.world = el('g', { class: 'world' }, this.svg)
     this.content = el('g', { id }, this.world)
     this.gE = el('g', { class: 'edges' }, this.content)
+    this.gD = el('g', { class: 'dots' }, this.content)
     this.gS = el('g', { class: 'scheds' }, this.content)
     this.gN = el('g', { class: 'nodes' }, this.content)
     host.appendChild(this.svg)
@@ -130,6 +154,7 @@ export class DrawingView {
     this.ro.disconnect()
     this.offDoc?.()
     cancelAnimationFrame(this.raf)
+    cancelAnimationFrame(this.dotRaf)
     this.svg.remove()
     this.mini.remove()
   }
@@ -176,7 +201,7 @@ export class DrawingView {
 
   private fitScale(m: Model) {
     const b = m.geometry().bounds, R = this.room()
-    return Math.min((R.width - 2 * PAD) / b.w, (R.height - 2 * PAD) / b.h)
+    return Math.min((R.width - 2 * PAD) / b.w, (R.height - (this.live ? this.inset : 0) - 2 * PAD) / b.h)
   }
 
   // spare room across the flow becomes wider gaps between nodes and lines (two rounds, at most 2.4 times)
@@ -229,7 +254,8 @@ export class DrawingView {
     this.makeDom()
     this.render()
     this.applyTrace()
-    if (fresh || this.autoView || flipped) this.home()
+    if (this.live) this.fit()
+    else if (fresh || this.autoView || flipped) this.home()
     else this.setView()
     if (focusId) this.focusBox(focusId)
     this.cb.onChange?.()
@@ -242,6 +268,7 @@ export class DrawingView {
       if (!R.real) return
       const changed = Math.abs(R.width - this.lastSize.w) > 40 || Math.abs(R.height - this.lastSize.h) > 40
       if (changed && this.graph) this.build()
+      else if (this.live) this.fit()
       else if (this.autoView) this.home()
       else this.setView()
     })
@@ -396,11 +423,20 @@ export class DrawingView {
   /** the whole drawing, however small */
   fit() {
     const b = this.bounds, R = this.room()
-    this.k = this.fitK()
+    // with the arrows running, a phone's sheet of treatments stays up: fit the drawing above it
+    const H = this.live ? Math.max(80, R.height - this.inset) : R.height
+    const pad = this.live && R.width < 720 ? 8 : PAD
+    this.k = this.live ? Math.min((R.width - 2 * pad) / b.w, (H - 2 * pad) / b.h, 1.6) : this.fitK()
     this.tx = R.width / 2 - (b.x + b.w / 2) * this.k
-    this.ty = R.height / 2 - (b.y + b.h / 2) * this.k
+    this.ty = H / 2 - (b.y + b.h / 2) * this.k
     this.autoView = false
     this.setView()
+  }
+
+  /** fits the drawing above something that covers its bottom `px` */
+  fitAbove(px: number) {
+    this.inset = px
+    this.fit()
   }
 
   /** the opening view: the whole drawing if it reads; otherwise readable, starting where the flow starts, or on
@@ -516,9 +552,105 @@ export class DrawingView {
     if (id && this.elementFor(id)) this.setRoving(id)
   }
 
+  /** runs the drawing's arrows, or (null) goes back to the view, the flow and the traced path there were before */
+  setLive(live: Live | null) {
+    if (live) {
+      const R = this.room()
+      this.hover(null, 'pointer')
+      this.before = { k: this.k, tx: this.tx, ty: this.ty, auto: this.autoView, dir: this.dir, w: R.width, h: R.height, sel: this.sel }
+      this.live = live
+      this.build()
+      return
+    }
+    if (!this.live) return
+    this.live = null
+    this.inset = 0
+    cancelAnimationFrame(this.dotRaf)
+    this.dots = []
+    this.gD.textContent = ''
+    this.svg.classList.remove('live')
+    for (const g of this.svg.querySelectorAll('.held, .shut, .fixed')) g.classList.remove('held', 'shut', 'fixed')
+    const b = this.before
+    this.before = null
+    this.build(true)
+    const R = this.room()
+    if (b && b.sel === this.sel && b.dir === this.dir && b.w === R.width && b.h === R.height) {
+      this.k = b.k
+      this.tx = b.tx
+      this.ty = b.ty
+      this.autoView = b.auto
+      this.setView()
+    }
+  }
+
+  /** draws what is reached and held now; the running calls it at every step */
+  applyLive() {
+    const m = this.model, l = this.live
+    if (!m || !l) return
+    this.svg.classList.add('live', 'tracing')
+    for (const [id, g] of this.nodeDom) {
+      g.classList.toggle('dim', !l.on(id))
+      g.classList.remove('sel')
+      g.setAttribute('aria-pressed', 'false')
+    }
+    for (const [id, g] of this.rowDom) {
+      const can = l.canHold(id), held = can && l.isHeld(id)
+      g.classList.toggle('dim', !can)
+      g.classList.toggle('sel', held)
+      g.setAttribute('aria-pressed', String(held))
+    }
+    for (const sg of this.gS.querySelectorAll<SVGGElement>('.sc')) {
+      const rows = [...sg.querySelectorAll<SVGGElement>('.row')].map((x) => x.dataset.id!)
+      sg.classList.toggle('dim', !rows.some((x) => l.canHold(x)))
+      sg.classList.toggle('held', rows.some((x) => l.canHold(x) && l.isHeld(x)))
+    }
+    for (const d of this.edgeDom) {
+      const on = l.runs(d.e.s, d.e.t), was = d.g.classList.contains('lit')
+      d.g.classList.toggle('dim', !on)
+      d.g.classList.toggle('lit', on)
+      d.g.classList.toggle('shut', !on && l.on(d.e.s) && l.shut(d.e.s, d.e.t))
+      // a line that starts to run comes forward, so its halo cuts the faded ones
+      if (on && !was) this.gE.appendChild(d.g)
+    }
+    this.refreshMini()
+  }
+
+  /** a dot on every arrow, seen only while something runs along it: the running never rests. None under reduced motion */
+  private makeDots() {
+    cancelAnimationFrame(this.dotRaf)
+    this.gD.textContent = ''
+    this.dots = []
+    if (!this.live || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    for (const d of this.edgeDom) {
+      if (d.red) continue
+      const len = d.ln.getTotalLength(), n = Math.max(2, Math.ceil(len / 6))
+      const pts = Array.from({ length: n + 1 }, (_, i) => d.ln.getPointAtLength((len * i) / n))
+      this.dots.push({ c: el('circle', { class: 'dot', r: 1, visibility: 'hidden' }, this.gD), pts: pts.map((p) => ({ x: p.x, y: p.y })), d })
+    }
+    const tick = (t: number) => {
+      const r = (Math.max(1.4, Math.min(2.6, 5 * this.k)) / this.k).toFixed(2)
+      for (const [i, q] of this.dots.entries()) {
+        const on = q.d.g.classList.contains('lit')
+        q.c.setAttribute('visibility', on ? 'visible' : 'hidden')
+        if (!on) continue
+        const f = ((t / 1700 + i * 0.37) % 1) * (q.pts.length - 1), a = q.pts[Math.floor(f)], b = q.pts[Math.min(q.pts.length - 1, Math.floor(f) + 1)], w = f % 1
+        q.c.setAttribute('cx', (a.x + (b.x - a.x) * w).toFixed(1))
+        q.c.setAttribute('cy', (a.y + (b.y - a.y) * w).toFixed(1))
+        q.c.setAttribute('r', r)
+      }
+      this.dotRaf = requestAnimationFrame(tick)
+    }
+    this.dotRaf = requestAnimationFrame(tick)
+  }
+
   private applyTrace() {
     const m = this.model
     if (!m) return
+    if (this.live) {
+      this.makeDots()
+      this.applyLive()
+      return
+    }
     const tr = this.sel ? m.trace(this.sel) : null
     this.trace = tr
     const inSet = (n: LNode) => !tr || n === tr.node || tr.up.has(n) || tr.down.has(n)
@@ -585,6 +717,8 @@ export class DrawingView {
   }
 
   private hover(id: string | null, by: 'pointer' | 'keyboard') {
+    // while the arrows run, a note would cover them
+    if (this.live) id = null
     if (id === this.hoverId) return
     this.hoverId = id
     if (id) this.emitHover(id, by)
@@ -663,7 +797,8 @@ export class DrawingView {
       if (!id) return
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
-        this.cb.onSelect(id, 'keyboard')
+        if (!this.live) this.cb.onSelect(id, 'keyboard')
+        else if (!e.repeat && this.live.canHold(id)) this.live.onToggle(id)
         return
       }
       if (e.key.startsWith('Arrow')) {
@@ -685,6 +820,13 @@ export class DrawingView {
     svg.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return
       if (e.pointerType !== 'touch') this.engage()
+      // a treatment held down: the finger stays on it, and neither moves the drawing nor chooses
+      const row = this.live ? this.idAt(e.target) : null
+      if (row && this.live?.canHold(row)) {
+        svg.setPointerCapture(e.pointerId)
+        this.live.onPress(row, e.pointerId)
+        return
+      }
       const p = this.local(e)
       this.ptrs.set(e.pointerId, p)
       if (this.ptrs.size === 2) {
@@ -728,13 +870,15 @@ export class DrawingView {
       }
     })
     const end = (e: PointerEvent) => {
+      this.live?.onPress(null, e.pointerId)
+      if (!this.ptrs.has(e.pointerId)) return
       const g = this.gest
       this.ptrs.delete(e.pointerId)
       svg.classList.remove('panning')
       if (!g) return
       if (e.type === 'pointercancel') {
         if (g.type === 'tap' && !this.ptrs.size) this.cb.onHint(this.touchHint)
-      } else if ((g.type === 'pan' || g.type === 'tap') && !g.moved) this.cb.onSelect(g.id ?? null, 'pointer')
+      } else if ((g.type === 'pan' || g.type === 'tap') && !g.moved && !this.live) this.cb.onSelect(g.id ?? null, 'pointer')
       this.gest = this.ptrs.size ? { type: 'none' } : null
     }
     svg.addEventListener('pointerup', end)
