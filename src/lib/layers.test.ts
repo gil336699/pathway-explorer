@@ -1,27 +1,40 @@
 import { describe, expect, it } from 'vitest'
-import { layersOf, planLayers } from './layers'
+import { entryOf, planLayers, type Entry, type Layer } from './layers'
+
+const box = (...layers: Layer[]): Entry => ({ layers, own: false, spent: false })
+const made = (...layers: Layer[]): Entry => ({ layers, own: true, spent: false })
+const spent = (...layers: Layer[]): Entry => ({ layers, own: false, spent: true })
+const plan = (cur: Entry, want: Layer[], newBox = false, framed = false) => planLayers(cur, want, newBox, framed)
 
 describe('layers the Back button closes', () => {
   it('adds a step for what opens, and takes it back when it is closed by hand', () => {
-    expect(planLayers([], ['help'], false)).toEqual({ box: null, push: [['help']], back: 0 })
-    expect(planLayers(['help'], [], false)).toEqual({ box: null, push: [], back: 1 })
-    expect(planLayers(['sheet'], ['sheet', 'help'], false).push).toEqual([['sheet', 'help']])
-    expect(planLayers(['help'], ['help'], false)).toEqual({ box: null, push: [], back: 0 })
+    expect(plan(box(), ['help'])).toEqual([{ op: 'push', entry: made('help') }])
+    expect(plan(made('help'), []).map((o) => o.op)).toEqual(['back'])
+    expect(plan(made('sheet'), ['sheet', 'help'])).toEqual([{ op: 'push', entry: made('sheet', 'help') }])
+    expect(plan(made('help'), ['help'])).toEqual([])
   })
-  it('a box chosen on its own is a new step', () => {
-    expect(planLayers([], [], true)).toEqual({ box: { how: 'push', layers: [] }, push: [], back: 0 })
-    expect(planLayers(['full'], ['full'], true)).toEqual({ box: { how: 'push', layers: ['full'] }, push: [], back: 0 })
+  it('a box chosen on its own is a new step, also in Explore', () => {
+    expect(plan(box(), [], true)).toEqual([{ op: 'push', entry: box() }])
+    expect(plan(made('full'), ['full'], true)).toEqual([{ op: 'push', entry: box('full') }])
   })
-  it('a box chosen from the open sheet takes the sheet\u2019s step, and the sheet gets a new one', () => {
-    expect(planLayers(['sheet'], ['sheet'], true)).toEqual({ box: { how: 'replace', layers: [] }, push: [['sheet']], back: 0 })
-    expect(planLayers(['full', 'sheet'], ['full', 'sheet'], true)).toEqual({ box: { how: 'replace', layers: ['full'] }, push: [['full', 'sheet']], back: 0 })
+  it('a box chosen from the open sheet takes the sheet’s step, and the sheet gets a new one', () => {
+    expect(plan(made('sheet'), ['sheet'], true)).toEqual([{ op: 'replace', entry: box() }, { op: 'push', entry: made('sheet') }])
+    expect(plan(made('full', 'sheet'), ['full', 'sheet'], true)).toEqual([{ op: 'replace', entry: box('full') }, { op: 'push', entry: made('full', 'sheet') }])
   })
   it('clearing the box closes its sheet in the same step', () => {
-    expect(planLayers(['sheet'], [], true)).toEqual({ box: { how: 'replace', layers: [] }, push: [], back: 0 })
+    expect(plan(made('sheet'), [], true)).toEqual([{ op: 'replace', entry: box() }])
+  })
+  it('leaving Explore after choosing boxes in it never steps back over them', () => {
+    expect(plan(box('full'), [])).toEqual([{ op: 'replace', entry: box() }])
+  })
+  it('inside another page it never steps back, and uses a spent step again', () => {
+    expect(plan(made('sheet'), [], false, true)).toEqual([{ op: 'replace', entry: spent() }])
+    expect(plan(spent(), ['sheet'], false, true)).toEqual([{ op: 'replace', entry: made('sheet') }])
+    expect(plan(spent(), [], true, true)).toEqual([{ op: 'replace', entry: box() }])
   })
   it('reads any history state', () => {
-    expect(layersOf(null)).toEqual([])
-    expect(layersOf({ layers: 'x' })).toEqual([])
-    expect(layersOf({ layers: ['help'] })).toEqual(['help'])
+    expect(entryOf(null)).toEqual(box())
+    expect(entryOf({ layers: 'x' })).toEqual(box())
+    expect(entryOf(made('help'))).toEqual(made('help'))
   })
 })

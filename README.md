@@ -138,10 +138,20 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 | Overview map | Shows while part of the drawing is off screen; press or drag on it to move there |
 | Structure | The box's own protein only, from the entry's first biological assembly: no ligands, ions, water or partner proteins. A box for an assembly draws all of its proteins, one colour each (Inflammasome activation: ten NLRP3 and ten NEK7). A box that names several proteins has a switch above the molecule to show one at a time (TNF-α, IL-1α, C1q). A large entry on a slow link keeps loading as long as it keeps arriving (mTORC1, 2.7 MB, loads in 22 s at 1 Mbit/s); if rcsb.org doesn't start answering within 20 s, or a download stops for 15 s, the sheet says so and offers Try again. Leaving a box calls off its download. On a phone the structure loads when the sheet is opened. The colour key of a several-protein structure names its proteins as the caption does (NLRP3, NEK7) |
 | Lab publications | Up to 10, newest first, each with PubMed and DOI links, and a link to the lab's own post where there is one; preprints carry a Preprint tag, say "not yet peer reviewed" and link to PubMed only if PubMed lists them; only papers with Ted M. or Valina L. Dawson as an author |
-| Address | The chosen box, flow and theme live in the address (`#sel=MIF&flow=TB`), so a link opens the same view; editing the address in an open tab moves the view too. Each box chosen is a step the browser's Back and Forward buttons move through. A link may name a box loosely (`#sel=nlrp3` opens the first NLRP3) |
+| Address | The chosen box, flow and theme live in the address (`#sel=MIF&flow=TB`), so a link opens the same view; editing the address in an open tab moves the view too. Each box chosen is a step the browser's Back and Forward buttons move through; Back first closes what is open over the drawing (the help, a phone's detail sheet, Explore), one thing at a time. A link may name a box loosely (`#sel=nlrp3` opens the first NLRP3) |
 | Look | The lab site's look (thedawsonlab.org, look A): Lato, Heritage Blue lines and buttons, white and pale-blue bands; molecules sit on the pale band, processes on white; red only for treatments and the bars that block. Lato ships with the app (OFL); α and β come from the next sans, as on the site |
 | Dark | White lines on Heritage Blue, like the site's footer; the molecule keeps its white mat |
 | Print | Landscape, 10 mm margins, sized to fit both US Letter and A4; a traced path prints as on screen, in blue with the rest in grey |
+
+## An experiment: Hold it back
+
+Open the help (**?**) and press **Try it**. α-Syn has already aggregated, and the drawing's arrows run to Cell death by themselves. Press and hold a treatment and its step closes for as long as you hold it; let go, and it opens again. Hold the pads or the red tables with the mouse, the letters shown on the pads (several at once), or several fingers. With Tab, Enter keeps one held until you press Enter again. Done, Esc or Back puts the drawing back as it was.
+
+- It follows the arrows of this one drawing (`src/lib/tide.ts`) and nothing else. It doesn't model the disease or say how well a treatment works, and it says so on screen.
+- It starts after α-Syn aggregation, so the three treatments that act before or on that step are left out.
+- NLRP3 inhibitors, drawn in glia and in neurons, are one treatment. While they are held, the arrow from mitochondrial dysfunction to the neuronal inflammasome closes too, because that inflammasome is built from NLRP3 ([Panicker et al. 2022](https://pubmed.ncbi.nlm.nih.gov/35654037/)).
+- It is offered only on the explorer's own page, never inside another page's frame. Its code (about 4 KB) loads when it is opened.
+- Close earlier work: [Kinesthetic Pathways](https://dl.acm.org/doi/abs/10.1145/2069618.2069624) (2011), a tabletop where a molecule's level stays changed only while you hold its dial.
 
 ## Controls
 
@@ -165,7 +175,7 @@ On a phone the detail sheet becomes a bottom sheet: its head shows the chosen bo
 | `+` `−` | Zoom in and out |
 | Arrow keys | Move between boxes: right follows the flow, left goes back, up and down move across (in a downward flow, down follows); dashed loop lines are skipped |
 | `Enter` | Choose the focused box |
-| `Esc` | Clear the path (first it closes the Save as PDF banner, or leaves Explore) |
+| `Esc` | Clear the path (first it closes the Save as PDF banner, or leaves Explore or Hold it back) |
 | `?` | Help |
 
 Tab reaches the drawing once, on the chosen box or the first box of the flow.
@@ -189,13 +199,13 @@ Measured on an M1 Max in Chrome, 12 Dec 2026.
 | Molecule ready after choosing a box | 0.2–1.9 s (first load of an entry; 5 ms when already loaded) |
 | Turning | 60 frames per second |
 | Drawing surfaces after 13 proteins | 1 |
-| Download | 125 KB (gzip) for the explorer, box texts and paper lists included; 150 KB more for the molecule engine, loaded when a box has a structure, and 11 KB for the surface builder, loaded the first time a smooth surface is asked for |
+| Download | 129 KB (gzip) for the explorer, box texts and paper lists included; 150 KB more for the molecule engine, loaded when a box has a structure, and 11 KB for the surface builder, loaded the first time a smooth surface is asked for |
 | Smooth surface, first time for a protein | 0.1–5.9 s across the 25 structures (the NLRP3 inflammasome disc and mTORC1 take longest); the atoms stay on screen meanwhile, and the last 4 surfaces are kept, up to 96 MB in all |
 | Print | 1 page (sheet), plus 1–2 pages of detail with a chosen box (MIF 2, PARP-1 3 in all), on Letter and A4 |
 
 - The molecule needs WebGL 2 with float render targets; without it the sheet says so and links to rcsb.org.
 - Printing a live molecule is checked in Chrome only. Safari fires `beforeprint` only in the outer page, so print from inside the lab's page opens a new tab. Safari also ignores `print()` that isn't straight after a click, so that tab asks for one click; Safari's own print dialog opening from that click is not tested by automation (Safari's automation window blocks printing).
-- Not yet checked on real phones and tablets, in Safari or in Firefox.
+- Checked in Safari on a simulated iPhone; not yet on real phones and tablets, or in Firefox.
 - Arrows a content reviewer flagged as questionable, kept because the figure draws them: mitochondrial dysfunction → AIMP2, and the immune system activation box has no outgoing arrow.
 - If the molecule engine's file fails to load (a dropped connection, or a tab left open across an update), the sheet asks for a reload; the rest of the explorer keeps working.
 
@@ -215,8 +225,8 @@ npm run preview    # serve dist/
 | `src/view/` | The SVG drawing and its pointer and keyboard handling; flow facts |
 | `src/molecule/` | The turntable controller, the chain lookup, what of an entry to draw (`load.ts`) and the colour key (`legend.ts`), over Molecule Studio's engine |
 | `src/data/` | Sheet M-124 and its box content (`m124.content.json`) |
-| `src/lib/` | Search, address state, embedding |
-| `src/components/` | Toolbar search, hover note, detail sheet, turntable, title block, help, tooltips |
+| `src/lib/` | Search, address state, the Back button's steps, embedding, and the running arrows of Hold it back |
+| `src/components/` | Toolbar search, hover note, detail sheet, turntable, title block, help, tooltips, Hold it back |
 | `vendor/molecule-studio/` | Molecule Studio, as a git submodule |
 | `local/` | Scratch scripts and QA notes, not in git |
 

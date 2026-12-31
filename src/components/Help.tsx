@@ -70,8 +70,15 @@ export default function Help({ open, touch, embedded, onClose, onHold }: Props) 
         {onHold && (
           <div className="trial">
             <h3>An experiment</h3>
-            <p><b>Hold it back.</b> The arrows run by themselves, and your fingers are the treatments: each closes its step only while you hold it.</p>
-            <button type="button" className="btn" onClick={onHold}>Try it</button>
+            <p><b>Hold it back.</b> The arrows run by themselves. Hold a treatment to close its step; let go, and it opens again.</p>
+            <button type="button" className="btn" onClick={() => {
+              // closed first: a closing dialog hands focus back, which would take it from what opens
+              ref.current?.close()
+              onHold()
+            }}
+            >
+              Try it
+            </button>
           </div>
         )}
       </div>

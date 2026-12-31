@@ -118,7 +118,7 @@ export class DrawingView {
   private hoverId: string | null = null
   private live: Live | null = null
   /** the view and flow to come back to when the running stops */
-  private before: { k: number; tx: number; ty: number; auto: boolean; dir: Dir; w: number; h: number; sel: string | null } | null = null
+  private before: { k: number; tx: number; ty: number; auto: boolean; dir: Dir; mode: DirMode; w: number; h: number; sel: string | null } | null = null
   private gD: SVGGElement
   private dots: { c: SVGCircleElement; pts: { x: number; y: number }[]; d: EdgeDom }[] = []
   private dotRaf = 0
@@ -228,10 +228,11 @@ export class DrawingView {
   /** lays the graph out; Auto picks the flow that fits the drawing area at the larger scale, keeping the current
    * flow unless the other is clearly better, so a window near the balance point doesn't flip back and forth. On a
    * landscape area it starts from the figure's own left-to-right reading unless Down is clearly (20 %) bigger. */
-  build(fresh = false) {
+  build(fresh = false, prefer?: Dir) {
     if (!this.graph) return
     let m: Model
-    if (this.dirMode === 'auto') {
+    if (this.dirMode === 'auto' && prefer) m = this.make(prefer)
+    else if (this.dirMode === 'auto') {
       const a = this.make('LR'), b = this.make('TB')
       const sa = this.fitScale(a), sb = this.fitScale(b)
       const cur = fresh || !this.model ? null : this.dir
@@ -552,35 +553,45 @@ export class DrawingView {
     if (id && this.elementFor(id)) this.setRoving(id)
   }
 
-  /** runs the drawing's arrows, or (null) goes back to the view, the flow and the traced path there were before */
+  /** keeps the view and the flow as they are now, for comeBack */
+  remember() {
+    const R = this.room()
+    this.before = { k: this.k, tx: this.tx, ty: this.ty, auto: this.autoView, dir: this.dir, mode: this.dirMode, w: R.width, h: R.height, sel: this.sel }
+  }
+
+  /** runs the drawing's arrows, or (null) stops them; comeBack then puts the drawing back */
   setLive(live: Live | null) {
+    this.live = live
     if (live) {
-      const R = this.room()
       this.hover(null, 'pointer')
-      this.before = { k: this.k, tx: this.tx, ty: this.ty, auto: this.autoView, dir: this.dir, w: R.width, h: R.height, sel: this.sel }
-      this.live = live
       this.build()
       return
     }
-    if (!this.live) return
-    this.live = null
-    this.inset = 0
     cancelAnimationFrame(this.dotRaf)
     this.dots = []
     this.gD.textContent = ''
     this.svg.classList.remove('live')
-    for (const g of this.svg.querySelectorAll('.held, .shut, .fixed')) g.classList.remove('held', 'shut', 'fixed')
-    const b = this.before
+  }
+
+  /** the view, the flow and the traced path from before the arrows ran; a box chosen meanwhile is brought into view */
+  comeBack() {
+    const b = this.before, R = this.room()
     this.before = null
-    this.build(true)
-    const R = this.room()
-    if (b && b.sel === this.sel && b.dir === this.dir && b.w === R.width && b.h === R.height) {
-      this.k = b.k
-      this.tx = b.tx
-      this.ty = b.ty
-      this.autoView = b.auto
-      this.setView()
+    if (!b || b.mode !== this.dirMode || b.w !== R.width || b.h !== R.height) {
+      this.build(true)
+      if (this.sel !== b?.sel) this.revealPath()
+      return
     }
+    this.build(true, b.dir)
+    if (this.sel !== b.sel) {
+      this.revealPath()
+      return
+    }
+    this.k = b.k
+    this.tx = b.tx
+    this.ty = b.ty
+    this.autoView = b.auto
+    this.setView()
   }
 
   /** draws what is reached and held now; the running calls it at every step */
@@ -646,13 +657,13 @@ export class DrawingView {
   private applyTrace() {
     const m = this.model
     if (!m) return
+    const tr = this.sel ? m.trace(this.sel) : null
+    this.trace = tr
     if (this.live) {
       this.makeDots()
       this.applyLive()
       return
     }
-    const tr = this.sel ? m.trace(this.sel) : null
-    this.trace = tr
     const inSet = (n: LNode) => !tr || n === tr.node || tr.up.has(n) || tr.down.has(n)
     const upOr = (n: LNode) => !!tr && (n === tr.node || tr.up.has(n))
     const downOr = (n: LNode) => !!tr && (n === tr.node || tr.down.has(n))

@@ -90,7 +90,8 @@ const Search = forwardRef<SearchHandle, Props>(function Search({ items, onPick }
                 // click can't land on the toolbar button that was under the list
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={() => pick(i)}
-                onPointerEnter={() => setAct(i)}
+                // only a pointer that moves picks a row: one resting where the list opens would take Enter's first match
+                onPointerMove={(e) => { if (e.movementX || e.movementY) setAct(i) }}
               >
                 <span className="hl">{h.label}</span>
                 {h.sub && <span className="hs"> {h.sub}</span>}

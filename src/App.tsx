@@ -1,7 +1,7 @@
 // Pathway Explorer: the drawing (board A), a detail sheet beside it, and the sheet's title block.
 // The drawing itself is plain TypeScript (view/drawingView); React draws the panels around it.
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import DetailSheet from './components/DetailSheet'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -16,7 +16,7 @@ import type { LNode, Model, Trace } from './graph/layout'
 import { canvasMeasure } from './graph/measure'
 import { parse } from './graph/parse'
 import { askCanExpand, askExpand, fullPageUrl, isEmbedded, onAway, openedByExplore, postHeight, tellEngaged } from './lib/embed'
-import { layersOf, planLayers, type Layer } from './lib/layers'
+import { entryOf, planLayers, type Layer } from './lib/layers'
 import type { Findable } from './lib/search'
 import { tryPrint } from './lib/print'
 import { isStateHash, readHash, resolveBox, writeHash, type Theme } from './lib/state'
@@ -213,36 +213,28 @@ export default function App() {
     hashSel.current = sel
     const same = h === location.hash || (h === '' && !location.hash)
     const url = h || location.pathname + location.search
-    const plan = planLayers(layersOf(history.state), want, newBox && !same)
-    if (plan.box) history[plan.box.how === 'push' ? 'pushState' : 'replaceState']({ layers: plan.box.layers }, '', url)
-    else if (!same) history.replaceState(history.state, '', url)
-    for (const layers of plan.push) history.pushState({ layers }, '', url)
-    if (plan.back) {
-      stepping.current = true
-      history.go(-plan.back)
+    // a spent step is used again only if the page around the frame hasn't taken one of its own since
+    const len = (history.state as { len?: number } | null)?.len
+    const cur = entryOf(history.state)
+    const ops = planLayers({ ...cur, spent: cur.spent && len === history.length }, want, newBox && !same, EMBEDDED)
+    if (!same && !newBox) history.replaceState(history.state, '', url)
+    for (const { op, entry } of ops) {
+      if (op === 'push') {
+        history.pushState(entry, '', url)
+        if (EMBEDDED && entry.own) history.replaceState({ ...entry, len: history.length }, '', url)
+      } else if (op === 'replace') history.replaceState({ ...entry, len }, '', url)
+      else {
+        stepping.current = true
+        history.back()
+        // if the step never lands, carry on without it
+        window.setTimeout(() => {
+          if (!stepping.current) return
+          stepping.current = false
+          setStepped((n) => n + 1)
+        }, 1000)
+      }
     }
   }, [sel, dirMode, theme, full, sheetUp, hold, help, stepped])
-  useEffect(() => {
-    const on = () => {
-      if (stepping.current) {
-        stepping.current = false
-        setStepped((n) => n + 1)
-        return
-      }
-      const open = layersOf(history.state)
-      if (!open.includes('help')) setHelp(false)
-      if (!open.includes('hold')) setHold(false)
-      if (!open.includes('sheet')) setSheetOpen(false)
-      if (!open.includes('full')) {
-        setFull((f) => {
-          if (f) askExpand(false)
-          return false
-        })
-      }
-    }
-    window.addEventListener('popstate', on)
-    return () => window.removeEventListener('popstate', on)
-  }, [])
   useEffect(() => {
     const mq = window.matchMedia(PHONE)
     const on = () => setPhone(mq.matches)
@@ -266,6 +258,20 @@ export default function App() {
     window.addEventListener('resize', sync)
     return () => window.removeEventListener('resize', sync)
   }, [phone, sel, sheetOpen, hold])
+  // "Hold it back" closed: the drawing goes back to the view it had, once the page around it is back to size
+  const wasHold = useRef(false)
+  useLayoutEffect(() => {
+    const v = view.current, was = wasHold.current
+    wasHold.current = hold
+    if (!v || hold || !was) return
+    const bar = appEl.current!.querySelector('.bar') as HTMLElement
+    appEl.current!.style.setProperty('--bar-h', bar.offsetHeight + 'px')
+    v.inset = phone && selRef.current ? (sheetOpen ? Math.round(v.room().height * 0.72) : 56) : 0
+    v.comeBack()
+    if (document.activeElement && document.activeElement !== document.body) return
+    if (selRef.current) v.focusBox(selRef.current)
+    else (bar.querySelector('[aria-label^="Help"]') as HTMLElement | null)?.focus()
+  }, [hold, phone, sheetOpen])
   // in a very short window (a phone zoomed to 400%) the sheet's head can sit below the screen: bring it up
   useEffect(() => {
     if (!phone || !sel) return
@@ -288,22 +294,45 @@ export default function App() {
     ro.observe(bar)
     return () => ro.disconnect()
   }, [])
-  // a link pasted into the address bar of an open tab
+  // the address changed under the page: Back or Forward, or a link pasted into the address bar of an open tab
+  const readAddress = useCallback(() => {
+    if (!isStateHash(location.hash)) return
+    const h = readHash(location.hash, boxFor)
+    setDirMode(h.flow)
+    if (h.theme) setTheme(h.theme)
+    // the address now says what it means (a box written by hand, or one that doesn't exist, is put right)
+    hashSel.current = h.sel
+    if (h.sel !== selRef.current) choose(h.sel, 'address')
+    const tidy = writeHash({ sel: h.sel, flow: h.flow, theme: h.theme ?? (document.documentElement.dataset.theme === 'blueprint' ? 'blueprint' : null) })
+    if (tidy !== location.hash) history.replaceState(history.state, '', tidy || location.pathname + location.search)
+  }, [choose])
+  useEffect(() => {
+    window.addEventListener('hashchange', readAddress)
+    return () => window.removeEventListener('hashchange', readAddress)
+  }, [readAddress])
   useEffect(() => {
     const on = () => {
-      if (!isStateHash(location.hash)) return
-      const h = readHash(location.hash, boxFor)
-      setDirMode(h.flow)
-      if (h.theme) setTheme(h.theme)
-      // the address now says what it means (a box written by hand, or one that doesn't exist, is put right)
-      hashSel.current = h.sel
-      if (h.sel !== selRef.current) choose(h.sel, 'address')
-      const tidy = writeHash({ sel: h.sel, flow: h.flow, theme: h.theme ?? (document.documentElement.dataset.theme === 'blueprint' ? 'blueprint' : null) })
-      if (tidy !== location.hash) history.replaceState(history.state, '', tidy || location.pathname + location.search)
+      if (stepping.current) {
+        stepping.current = false
+        setStepped((n) => n + 1)
+        return
+      }
+      const open = entryOf(history.state).layers
+      if (!open.includes('help')) setHelp(false)
+      if (!open.includes('hold')) setHold(false)
+      if (!open.includes('sheet')) setSheetOpen(false)
+      if (!open.includes('full')) {
+        setFull((f) => {
+          if (f) askExpand(false)
+          return false
+        })
+      }
+      // with the layers, before anything is written: the address effect would put the old box back over the new address
+      readAddress()
     }
-    window.addEventListener('hashchange', on)
-    return () => window.removeEventListener('hashchange', on)
-  }, [choose])
+    window.addEventListener('popstate', on)
+    return () => window.removeEventListener('popstate', on)
+  }, [readAddress])
 
   // ---- printing: the drawing sized to its paper, then put back ----
   useEffect(() => {
@@ -653,7 +682,12 @@ export default function App() {
 
       <TitleBlock selected={selectedText} labLink={!EMBEDDED} />
       <div className="sr-only" aria-live="polite">{say}</div>
-      <Help open={help} touch={touch} embedded={EMBEDDED && !full} onClose={() => setHelp(false)} onHold={EMBEDDED ? undefined : () => { setHelp(false); setHold(true) }} />
+      <Help open={help} touch={touch} embedded={EMBEDDED && !full} onClose={() => setHelp(false)} onHold={EMBEDDED ? undefined : () => {
+        // before the page makes room for the treatments
+        view.current?.remember()
+        setHelp(false)
+        setHold(true)
+      }} />
       <Tooltips />
     </div>
   )

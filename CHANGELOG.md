@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.10.0 2026-12-30
+
+An experiment, and fixes from a round of user, developer, UI/UX and content reviews.
+
+An experiment, only on the explorer's own page (the lab's page doesn't offer it):
+
+- Hold it back. In the help (?), press Try it. α-Syn has already aggregated, and the arrows run to Cell death by themselves. Press and hold a treatment, with the mouse, a letter key or your fingers, and its step closes for as long as you hold it; let go, and it opens again. It counts how many of the seven arrows into Cell death still run. It follows the arrows of this one drawing and says so: it doesn't tell how well a treatment works in people. Done, Esc or Back puts the drawing back as it was.
+
+Fixes:
+
+- The browser's Back button closes what is open first, one thing at a time: the help, a phone's detail sheet, Explore on the lab's page. Before, Back went to another box, or left the page, with the help still open over it.
+- On a phone turned on its side, the drawing fills the screen under the toolbar (329 of 390 px, up from 158), and the title block follows below it.
+- On touch screens, the rows of the search list, the "Start with" boxes and the lab's link are 44 px high, up from 33 px or less.
+- On touch screens, the detail sheet's labels (Comes from, Leads to, Treated by) sit level with their values. They were 12 px too high.
+- Enter in the search opens the first match, also when the mouse rests where the list opens. Before, it opened the row under the mouse: typing cGAS could open cGAS inhibitors.
+- Searching for a Greek letter finds only what has that letter. Before, β also listed MIF, PAR and others with a "b" in their full name.
+
 ## 0.9.0 2026-12-16
 
 From the 3-QA round of 15 December (user, developer, UI/UX and content reviews).
