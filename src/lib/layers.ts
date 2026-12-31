@@ -40,7 +40,8 @@ export function planLayers(cur: Entry, want: Layer[], newBox: boolean, framed: b
   if (closed) {
     const entry: Entry = { layers: want.slice(0, same), own: false, spent: at.own }
     // stepping back lands later (popstate): what is still missing is added then
-    if (at.own && closed === 1 && !framed) return [...ops, { op: 'back', entry }]
+    // one entry at a time: with more than one closed, the next step follows once this one has landed
+    if (at.own && !framed) return [...ops, { op: 'back', entry }]
     ops.push({ op: 'replace', entry })
     at = entry
   }

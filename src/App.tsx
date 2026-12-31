@@ -199,6 +199,9 @@ export default function App() {
   const hashSel = useRef(first.sel)
   const sheetUp = phone && !!sel && sheetOpen
   const stepping = useRef(false)
+  const stepTimer = useRef(0)
+  /** the entry the page is on, to know at popstate which one it left */
+  const here = useRef(entryOf(null))
   const [stepped, setStepped] = useState(0)
   useEffect(() => {
     // a step back is on its way: what follows is written once it has landed
@@ -214,6 +217,7 @@ export default function App() {
     const same = h === location.hash || (h === '' && !location.hash)
     const url = h || location.pathname + location.search
     // a spent step is used again only if the page around the frame hasn't taken one of its own since
+    if (!history.state) history.replaceState(entryOf(null), '')
     const len = (history.state as { len?: number } | null)?.len
     const cur = entryOf(history.state)
     const ops = planLayers({ ...cur, spent: cur.spent && len === history.length }, want, newBox && !same, EMBEDDED)
@@ -227,13 +231,15 @@ export default function App() {
         stepping.current = true
         history.back()
         // if the step never lands, carry on without it
-        window.setTimeout(() => {
+        window.clearTimeout(stepTimer.current)
+        stepTimer.current = window.setTimeout(() => {
           if (!stepping.current) return
           stepping.current = false
           setStepped((n) => n + 1)
         }, 1000)
       }
     }
+    here.current = entryOf(history.state)
   }, [sel, dirMode, theme, full, sheetUp, hold, help, stepped])
   useEffect(() => {
     const mq = window.matchMedia(PHONE)
@@ -312,7 +318,10 @@ export default function App() {
   }, [readAddress])
   useEffect(() => {
     const on = () => {
+      const left = here.current
+      here.current = entryOf(history.state)
       if (stepping.current) {
+        window.clearTimeout(stepTimer.current)
         stepping.current = false
         setStepped((n) => n + 1)
         return
@@ -328,7 +337,10 @@ export default function App() {
         })
       }
       // with the layers, before anything is written: the address effect would put the old box back over the new address
-      readAddress()
+      // Back that only closed something keeps the flow and look chosen meanwhile: the address is written from them. A
+      // pasted link comes with no state
+      if (left.own && history.state && readHash(location.hash, boxFor).sel === selRef.current) setStepped((n) => n + 1)
+      else readAddress()
     }
     window.addEventListener('popstate', on)
     return () => window.removeEventListener('popstate', on)

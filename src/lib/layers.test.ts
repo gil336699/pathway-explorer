@@ -32,6 +32,10 @@ describe('layers the Back button closes', () => {
     expect(plan(spent(), ['sheet'], false, true)).toEqual([{ op: 'replace', entry: made('sheet') }])
     expect(plan(spent(), [], true, true)).toEqual([{ op: 'replace', entry: box() }])
   })
+  it('steps back over several closed layers, one entry at a time', () => {
+    expect(plan(made('sheet', 'help'), []).map((o) => o.op)).toEqual(['back'])
+    expect(plan(made('sheet'), []).map((o) => o.op)).toEqual(['back'])
+  })
   it('reads any history state', () => {
     expect(entryOf(null)).toEqual(box())
     expect(entryOf({ layers: 'x' })).toEqual(box())
